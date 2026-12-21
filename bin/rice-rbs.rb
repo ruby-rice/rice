@@ -1,9 +1,8 @@
 #! /usr/bin/env ruby
 
-require 'bundler/setup'
-
-# Require rice
-require 'rice'
+# Require rice via a relative path so this script is invokable from any
+# cwd without needing a Gemfile that resolves the rice gem.
+require_relative '../lib/rice'
 
 # Now setup option parser
 require 'optparse'

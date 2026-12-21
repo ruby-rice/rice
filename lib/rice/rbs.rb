@@ -13,9 +13,14 @@ module Rice
     def generate
       STDOUT << "Writing rbs files to #{@output}" << "\n"
 
+      # Resolve a possibly-relative path against cwd so users can invoke
+      # rice-rbs with paths like `lib/4.0/extension.so`. Kernel#require by
+      # itself only searches $LOAD_PATH, not cwd.
+      extension_path = File.expand_path(self.extension)
+
       # Add the extension directory the path in case it ships with extra libraries
-      ENV["PATH"] = "#{File.dirname(self.extension)}#{File::PATH_SEPARATOR}#{ENV["PATH"]}"
-      require self.extension
+      ENV["PATH"] = "#{File.dirname(extension_path)}#{File::PATH_SEPARATOR}#{ENV["PATH"]}"
+      require extension_path
 
       types = Registries.instance.types
       types.klasses.each do |klass|
