@@ -34,6 +34,11 @@ For a complete, real-world example of a Rice extension, see [BitmapPlusPlus-ruby
 
 The well-commented binding code makes it a valuable learning resource for developers building their own C++ extensions.
 
+## Talks and Articles
+
+- [RubyKaigi talk about Rice](https://cfis.savagexi.com/2026/04/23/rubykaigi-talk-about-rice/) - "Building a Modern Ruby <-> C++ Toolchain", presented at RubyKaigi 2026 in Hakodate
+- [A Journey from Pybind11 Envy to Wrapping OpenCV](https://cfis.savagexi.com/2026/01/04/a-journey-from-pybind11-envy-to-wrapping-opencv/) - How wrapping OpenCV drove Rice's recent evolution
+
 ## Next Steps
 
 - [Installation](installation.md) - How to install Rice

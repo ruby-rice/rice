@@ -80,7 +80,7 @@ With the header-only foundation in place, Rice expanded its STL support to cover
 
 ## 2025: OpenCV-Driven Evolution
 
-In 2025, Rice underwent rapid evolution based on learnings from wrapping the OpenCV library. OpenCV exposes a large C++ API that makes heavy use of C++ templates, overloaded methods and constructors, C style callbacks and other C++ features. To successfully wrap the library required making numerous changes to Rice.
+In 2025, Rice underwent rapid evolution based on learnings from wrapping the OpenCV library. OpenCV exposes a large C++ API that makes heavy use of C++ templates, overloaded methods and constructors, C style callbacks and other C++ features. To successfully wrap the library required making numerous changes to Rice. The story is told in [A Journey from Pybind11 Envy to Wrapping OpenCV](https://cfis.savagexi.com/2026/01/04/a-journey-from-pybind11-envy-to-wrapping-opencv/).
 
 | Version | Date     | Major Features                                                   |
 |---------|----------|------------------------------------------------------------------|
