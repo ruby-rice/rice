@@ -1,7 +1,7 @@
 using namespace Rice;
 
 extern "C"
-void Init_Module_Registry()
+inline void Init_Module_Registry()
 {
   Module rb_mRice = define_module("Rice");
 
