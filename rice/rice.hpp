@@ -5,8 +5,10 @@
 #include "detail/ruby.hpp"
 
 // C++ headers have to come after Ruby on MacOS for reasons I do not understand
+#include <algorithm>
 #include <cstdio>
 #include <cstring> // For std::memset
+#include <exception>
 #include <map>
 #include <string>
 #include <typeinfo>
