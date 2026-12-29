@@ -93,6 +93,9 @@ namespace Rice
     //! Construct a new Proxy.
     Proxy(Hash* hash, Object key);
 
+    //! Copy constructor. The new Proxy refers to the same key.
+    Proxy(Proxy const& other) = default;
+
     //! Implicit conversion to VALUE.
     operator VALUE() const;
 
@@ -103,7 +106,12 @@ namespace Rice
     template<typename T>
     Object operator=(T const& value);
 
+    //! Assign the value that another Proxy refers to.
+    Object operator=(Proxy const& other);
+
   private:
+    friend class Hash::Entry;
+
     Hash* hash_;
     Object key_;
   };

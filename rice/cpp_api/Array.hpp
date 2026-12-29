@@ -155,6 +155,9 @@ namespace Rice
     //! Construct a new Proxy
     Proxy(Array array, detail::Length_T index);
 
+    //! Copy constructor. The new Proxy refers to the same element.
+    Proxy(Proxy const& other) = default;
+
     //! Implicit conversion to VALUE.
     operator VALUE() const;
 
@@ -164,6 +167,17 @@ namespace Rice
     //! Assignment operator.
     template<typename T>
     Object operator=(T const& value);
+
+    //! Assign the element that another Proxy refers to.
+    Object operator=(Proxy const& other);
+
+    //! Swap the elements that two Proxies refer to. Used by STL algorithms.
+    friend void swap(Proxy lhs, Proxy rhs)
+    {
+      Object temp(lhs.value());
+      lhs = rhs;
+      rhs = temp;
+    }
 
   private:
     Array array_;
@@ -176,10 +190,10 @@ namespace Rice
   {
   public:
     using iterator_category = std::random_access_iterator_tag;
-    using value_type = Value_T;
+    using value_type = Object;
     using difference_type = detail::Length_T;
     using pointer = Object*;
-    using reference = Value_T&;
+    using reference = Value_T;
 
     Iterator(Array_Ptr_T array, detail::Length_T index);
 
