@@ -340,10 +340,16 @@ TESTCASE(double)
   ASSERT_EQUAL(std::numeric_limits<double>::epsilon(),
     detail::From_Ruby<double>().convert(rb_float_new(std::numeric_limits<double>::epsilon())));
 
+#if RUBY_API_VERSION_CODE >= 40100
+  const char* expected = "no implicit conversion of String into Float";
+#else
+  const char* expected = "no implicit conversion to float from string";
+#endif
+
   ASSERT_EXCEPTION_CHECK(
     Exception,
     detail::From_Ruby<double>().convert(rb_str_new2("bad value")),
-    ASSERT_EQUAL("no implicit conversion to float from string", ex.what())
+    ASSERT_EQUAL(expected, ex.what())
   );
 }
 
@@ -375,10 +381,16 @@ TESTCASE(float)
   ASSERT_EQUAL(std::numeric_limits<float>::epsilon(),
     detail::From_Ruby<float>().convert(rb_float_new(std::numeric_limits<float>::epsilon())));
 
+#if RUBY_API_VERSION_CODE >= 40100
+  const char* expected = "no implicit conversion of String into Float";
+#else
+  const char* expected = "no implicit conversion to float from string";
+#endif
+
   ASSERT_EXCEPTION_CHECK(
     Exception,
     detail::From_Ruby<float>().convert(rb_str_new2("bad value")),
-    ASSERT_EQUAL("no implicit conversion to float from string", ex.what())
+    ASSERT_EQUAL(expected, ex.what())
   );
 }
 
@@ -542,10 +554,16 @@ TESTCASE(long_long)
   ASSERT_EQUAL(std::numeric_limits<long long>::max(),
                detail::From_Ruby<long long>().convert(LL2NUM(std::numeric_limits<long long>::max())));
 
+#if RUBY_API_VERSION_CODE >= 40100
+  const char* expected = "no implicit conversion of String into Integer";
+#else
+  const char* expected = "no implicit conversion from string";
+#endif
+
   ASSERT_EXCEPTION_CHECK(
     Exception,
     detail::From_Ruby<long long>().convert(rb_str_new2("bad value")),
-    ASSERT_EQUAL("no implicit conversion from string", ex.what())
+    ASSERT_EQUAL(expected, ex.what())
   );
 }
 
