@@ -474,6 +474,23 @@ TESTCASE(iterator_comparison_less_greater)
   ASSERT_EQUAL(true, mid >= begin);
 }
 
+TESTCASE(iterator_increment_postfix)
+{
+  Array a;
+  a.push(10, false);
+  a.push(20, false);
+  a.push(30, false);
+
+  Array::iterator it = a.begin();
+  Array::iterator prev = it++;
+  ASSERT_EQUAL(10, detail::From_Ruby<int>().convert((*prev).value()));
+  ASSERT_EQUAL(20, detail::From_Ruby<int>().convert((*it).value()));
+
+  *it++ = 25;
+  ASSERT_EQUAL(25, detail::From_Ruby<int>().convert(a[1].value()));
+  ASSERT_EQUAL(30, detail::From_Ruby<int>().convert((*it).value()));
+}
+
 TESTCASE(iterator_decrement)
 {
   Array a;
