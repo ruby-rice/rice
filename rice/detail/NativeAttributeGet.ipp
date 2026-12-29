@@ -1,5 +1,4 @@
 #include <array>
-#include <algorithm>
 
 namespace Rice::detail
 {
