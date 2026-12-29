@@ -149,6 +149,13 @@ namespace Rice
     return o;
   }
 
+  inline Object Array::Proxy::operator=(Proxy const& other)
+  {
+    // This does not replace this Proxy. It calls the templated operator= above with an
+    // Object, which stores the other element's value in the Array at this Proxy's index.
+    return *this = Object(other.value());
+  }
+
   template<typename Array_Ptr_T, typename Value_T>
   inline Array::Iterator<Array_Ptr_T, Value_T>::Iterator(Array_Ptr_T array, detail::Length_T index) :
     array_(array), index_(index)

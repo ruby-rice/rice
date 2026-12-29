@@ -106,6 +106,35 @@ TESTCASE(proxy_to_value)
   ASSERT_EQUAL(detail::to_ruby(5), v);
 }
 
+TESTCASE(assign_value_to_value)
+{
+  Hash h;
+  h[1] = 5;
+  h[6] = 9;
+
+  h[1] = h[6];
+  ASSERT_EQUAL(2u, h.size());
+  ASSERT_EQUAL(9, h.get<int>(1));
+  ASSERT_EQUAL(9, h.get<int>(6));
+}
+
+TESTCASE(iterate_does_not_change)
+{
+  Hash h;
+  h[1] = 5;
+  h[6] = 9;
+
+  int sum = 0;
+  for (Hash::iterator it = h.begin(); it != h.end(); ++it)
+  {
+    sum += detail::From_Ruby<int>().convert(it->second.value());
+  }
+  ASSERT_EQUAL(14, sum);
+  ASSERT_EQUAL(2u, h.size());
+  ASSERT_EQUAL(5, h.get<int>(1));
+  ASSERT_EQUAL(9, h.get<int>(6));
+}
+
 TESTCASE(construct_vector_from_hash_iterators)
 {
   Hash h;

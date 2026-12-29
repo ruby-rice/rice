@@ -34,6 +34,13 @@ namespace Rice
     return detail::protect(rb_hash_aset, hash_->value(), key_.value(), detail::To_Ruby<T>().convert(value));
   }
 
+  inline Object Hash::Proxy::operator=(Proxy const& other)
+  {
+    // This does not replace this Proxy. It calls the templated operator= above with an
+    // Object, which stores the other value in the Hash at this Proxy's key.
+    return *this = Object(other.value());
+  }
+
   template<typename Key_T>
   inline Hash::Proxy const Hash::operator[](Key_T const& key) const
   {
@@ -80,8 +87,9 @@ namespace Rice
   {
     const_cast<Object&>(key) = const_cast<Object&>(other.key);
 
-    this->value = other.value;
-    this->second = this->value;
+    // Refer to the other entry's value instead of assigning it to this entry's key
+    this->value.hash_ = other.value.hash_;
+    this->value.key_ = other.value.key_;
 
     return *this;
   }

@@ -592,6 +592,36 @@ TESTCASE(iterator_std_reverse)
   ASSERT_EQUAL(10, detail::From_Ruby<int>().convert(a[4].value()));
 }
 
+TESTCASE(assign_element_to_element)
+{
+  Array a;
+  a.push(1, false);
+  a.push(2, false);
+  a.push(3, false);
+
+  a[0] = a[1];
+  ASSERT_EQUAL("[2, 2, 3]", a.inspect().str());
+
+  Array::iterator it = a.begin();
+  *it = *(it + 2);
+  ASSERT_EQUAL("[3, 2, 3]", a.inspect().str());
+}
+
+TESTCASE(iterator_std_algorithms)
+{
+  Array a;
+  a.push(3, false);
+  a.push(1, false);
+  a.push(4, false);
+  a.push(2, false);
+
+  std::reverse(a.begin(), a.end());
+  ASSERT_EQUAL("[2, 4, 1, 3]", a.inspect().str());
+
+  std::iter_swap(a.begin(), a.begin() + 3);
+  ASSERT_EQUAL("[3, 4, 1, 2]", a.inspect().str());
+}
+
 TESTCASE(iterator_std_distance)
 {
   Array a;
