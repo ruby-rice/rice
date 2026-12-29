@@ -182,7 +182,7 @@ TESTCASE(custom_handler_lambda)
   std::string code = R"(begin
                           raise_custom_exception(ErrorCode::CPU)
                         rescue CustomException => exception
-                          $!
+                          exception
                         end)";
 
   Object object = m.instance_eval(code);

@@ -57,7 +57,7 @@ TESTCASE(StlExceptionCreate)
   std::string code = R"(begin
                           raise_my_exception
                         rescue MyException => exception
-                          $!
+                          exception
                         end)";
 
   Object object = m.instance_eval(code);
