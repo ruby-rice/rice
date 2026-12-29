@@ -265,6 +265,10 @@ namespace Rice
 
   bool operator==(Object const& lhs, Object const& rhs);
   bool operator!=(Object const& lhs, Object const& rhs);
+  bool operator==(Object const& lhs, VALUE rhs);
+  bool operator==(VALUE lhs, Object const& rhs);
+  bool operator!=(Object const& lhs, VALUE rhs);
+  bool operator!=(VALUE lhs, Object const& rhs);
   bool operator<(Object const& lhs, Object const& rhs);
   bool operator>(Object const& lhs, Object const& rhs);
 }

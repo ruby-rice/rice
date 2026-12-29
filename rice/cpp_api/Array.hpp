@@ -149,7 +149,10 @@ namespace Rice
   };
 
   //! A helper class so array[index]=value can work.
-  class Array::Proxy
+  /*! A Proxy is an Object that holds the value the element had when the Proxy was
+   *  created. Assigning to a Proxy updates both the Array and the Proxy.
+   */
+  class Array::Proxy : public Object
   {
   public:
     //! Construct a new Proxy
@@ -158,17 +161,11 @@ namespace Rice
     //! Copy constructor. The new Proxy refers to the same element.
     Proxy(Proxy const& other) = default;
 
-    //! Implicit conversion to VALUE.
-    operator VALUE() const;
-
-    //! Explicit conversion to VALUE.
-    VALUE value() const;
-
     //! Assignment operator.
     template<typename T>
     Object operator=(T const& value);
 
-    //! Assign the element that another Proxy refers to.
+    //! Assign the value that another Proxy holds.
     Object operator=(Proxy const& other);
 
     //! Swap the elements that two Proxies refer to. Used by STL algorithms.

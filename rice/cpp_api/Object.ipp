@@ -197,6 +197,26 @@ namespace Rice
     return !(lhs == rhs);
   }
 
+  inline bool operator==(Object const& lhs, VALUE rhs)
+  {
+    return lhs.is_equal(Object(rhs));
+  }
+
+  inline bool operator==(VALUE lhs, Object const& rhs)
+  {
+    return Object(lhs).is_equal(rhs);
+  }
+
+  inline bool operator!=(Object const& lhs, VALUE rhs)
+  {
+    return !(lhs == rhs);
+  }
+
+  inline bool operator!=(VALUE lhs, Object const& rhs)
+  {
+    return !(lhs == rhs);
+  }
+
   inline bool operator<(Object const& lhs, Object const& rhs)
   {
     Object result = lhs.call("<", rhs);
