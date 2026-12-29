@@ -106,6 +106,83 @@ TESTCASE(proxy_to_value)
   ASSERT_EQUAL(detail::to_ruby(5), v);
 }
 
+TESTCASE(proxy_is_object)
+{
+  Hash h;
+  h["a"] = "hello";
+  h["b"] = "hello";
+  h["nil"] = Object(Qnil);
+
+  ASSERT(h["a"]);
+  ASSERT(!h["nil"]);
+  ASSERT(!h["missing"]);
+  ASSERT(h["missing"].is_nil());
+  ASSERT((h["a"] == h["b"]));
+  ASSERT((h["a"] != h["nil"]));
+  ASSERT_EQUAL("hello", h["a"].to_s().str());
+  ASSERT_EQUAL("HELLO", h["a"].call("upcase").to_s().str());
+
+  std::ostringstream stream;
+  stream << h["a"];
+  ASSERT_EQUAL("hello", stream.str());
+}
+
+TESTCASE(proxy_holds_value)
+{
+  Hash h;
+  h["a"] = 1;
+  h["b"] = 2;
+
+  auto temp = h["a"];
+  h["a"] = h["b"];
+  h["b"] = temp;
+  ASSERT_EQUAL(2, h.get<int>("a"));
+  ASSERT_EQUAL(1, h.get<int>("b"));
+
+  temp = 5;
+  ASSERT_EQUAL("5", temp.to_s().str());
+  ASSERT_EQUAL(5, h.get<int>("a"));
+}
+
+TESTCASE(proxy_default_block)
+{
+  Module m(rb_mKernel);
+  Hash h(m.instance_eval("$default_calls = 0; Hash.new { |hash, key| $default_calls += 1; key * 2 }"));
+  auto calls = []() { return detail::From_Ruby<int>().convert(rb_gv_get("$default_calls")); };
+
+  h.call("[]=", 1, 5);
+  ASSERT_EQUAL(0, calls());
+
+  // Iterating does not call the block
+  for (Hash::iterator it = h.begin(); it != h.end(); it++)
+  {
+    ASSERT_EQUAL("5", it->second.to_s().str());
+    ASSERT_EQUAL("5", (*it).second.to_s().str());
+  }
+  ASSERT_EQUAL(0, calls());
+
+  // Reading a missing key does
+  Object value(h[2]);
+  ASSERT_EQUAL("4", value.to_s().str());
+  ASSERT_EQUAL(1, calls());
+
+  // Assigning a missing key stores the assigned value
+  h[3] = 7;
+  ASSERT_EQUAL(7, h.get<int>(3));
+  ASSERT_EQUAL(2u, h.size());
+}
+
+TESTCASE(const_bracket)
+{
+  Hash h;
+  h["a"] = 1;
+
+  Hash const& c = h;
+  ASSERT_EQUAL("1", c["a"].to_s().str());
+  ASSERT(c["missing"].is_nil());
+  ASSERT_EQUAL(1, c.get<int>("a"));
+}
+
 TESTCASE(assign_value_to_value)
 {
   Hash h;
