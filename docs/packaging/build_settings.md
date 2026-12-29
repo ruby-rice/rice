@@ -19,7 +19,7 @@ For MINGW:
 For Microsoft Visual C++ and Windows Clang:
 
 ```bash
-/std:c++17 /EHs /permissive- /bigobj /utf-8 /Zc:__cplusplus -D_ALLOW_KEYWORD_MACROS -D_CRT_SECURE_NO_DEPRECATE -D_CRT_NONSTDC_NO_DEPRECATE
+/std:c++17 /EHs /permissive- /bigobj /utf-8 /Zc:__cplusplus /Zc:preprocessor -D_ALLOW_KEYWORD_MACROS -D_CRT_SECURE_NO_DEPRECATE -D_CRT_NONSTDC_NO_DEPRECATE
 ```
 
 These options are described below:
@@ -39,6 +39,10 @@ Rice uses UTF-8 characters when [mapping](../stl/stl.md#automatically-generated-
 ### __cplusplus Macro
 
 By default, MSVC does not update the `__cplusplus` preprocessor macro to reflect the actual C++ standard in use — it always reports `199711L`. The `/Zc:__cplusplus` flag fixes this so that Rice's `#if __cplusplus` checks work correctly.
+
+### Conforming Preprocessor
+
+When compiling as C++20 or later, the headers in Ruby 4.1 and later use `__VA_OPT__`. MSVC only supports it with the `/Zc:preprocessor` flag.
 
 ### Exception Handling Model
 
