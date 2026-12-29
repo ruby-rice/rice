@@ -89,6 +89,20 @@ TESTCASE(is_nil)
   ASSERT_EQUAL(false, Object(Qundef).is_nil());
 }
 
+TESTCASE(compare_to_value)
+{
+  Object o(detail::to_ruby("hello"));
+  VALUE same = detail::to_ruby("hello");
+  VALUE different = detail::to_ruby("goodbye");
+
+  ASSERT((o == same));
+  ASSERT((same == o));
+  ASSERT((o != different));
+  ASSERT((different != o));
+  ASSERT((o != Qnil));
+  ASSERT((Object(Qnil) == Qnil));
+}
+
 TESTCASE(implicit_conversion_to_value)
 {
   // Compilers (g++, msvc) can't handle constructor-style inside the assert, which

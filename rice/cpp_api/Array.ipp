@@ -126,19 +126,10 @@ namespace Rice
   }
 
   inline Array::Proxy::Proxy(Array array, detail::Length_T index)
-    : array_(array)
+    : Object(detail::protect(rb_ary_entry, array.value(), index))
+    , array_(array)
     , index_(index)
   {
-  }
-
-  inline VALUE Array::Proxy::value() const
-  {
-    return detail::protect(rb_ary_entry, array_.value(), index_);
-  }
-
-  inline Array::Proxy::operator VALUE() const
-  {
-    return this->value();
   }
 
   template<typename T>
@@ -146,6 +137,7 @@ namespace Rice
   {
     Object o = detail::To_Ruby<T>().convert(value);
     detail::protect(rb_ary_store, array_.value(), index_, o.value());
+    this->set_value(o.value());
     return o;
   }
 
@@ -414,6 +406,25 @@ namespace Rice::detail
     VALUE convert(Array const* x)
     {
       return x->value();
+    }
+
+  private:
+    Arg* arg_ = nullptr;
+  };
+
+  template<>
+  class To_Ruby<Array::Proxy>
+  {
+  public:
+    To_Ruby() = default;
+
+    explicit To_Ruby(Arg* arg) : arg_(arg)
+    {
+    }
+
+    VALUE convert(Object const& x)
+    {
+      return x.value();
     }
 
   private:

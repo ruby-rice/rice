@@ -292,6 +292,65 @@ TESTCASE(proxy_to_value)
   ASSERT_EQUAL(detail::to_ruby(42), v);
 }
 
+TESTCASE(proxy_is_object)
+{
+  Array a;
+  a.push("hello", false);
+  a.push("hello", false);
+  a.push(Object(Qnil), false);
+
+  ASSERT(a[0]);
+  ASSERT(!a[2]);
+  ASSERT(a[2].is_nil());
+  ASSERT((a[0] == a[1]));
+  ASSERT((a[0] != a[2]));
+  ASSERT_EQUAL("hello", a[0].to_s().str());
+  ASSERT_EQUAL("HELLO", a[0].call("upcase").to_s().str());
+
+  std::ostringstream stream;
+  stream << a[0];
+  ASSERT_EQUAL("hello", stream.str());
+}
+
+TESTCASE(proxy_as_argument)
+{
+  Array a;
+  a.push(1, false);
+  a.push(2, false);
+
+  a.push(a[0], false);
+  ASSERT_EQUAL("[1, 2, 1]", a.inspect().str());
+  ASSERT_EQUAL("3", a[0].call("+", a[1]).to_s().str());
+}
+
+TESTCASE(proxy_holds_value)
+{
+  Array a;
+  a.push(1, false);
+  a.push(2, false);
+
+  auto temp = a[0];
+  a[0] = a[1];
+  a[1] = temp;
+  ASSERT_EQUAL("[2, 1]", a.inspect().str());
+
+  temp = 5;
+  ASSERT_EQUAL("5", temp.to_s().str());
+  ASSERT_EQUAL("[5, 1]", a.inspect().str());
+}
+
+TESTCASE(proxy_sort)
+{
+  Array a;
+  a.push(3, false);
+  a.push(1, false);
+  a.push(4, false);
+  a.push(2, false);
+
+  std::sort(a.begin(), a.end());
+  ASSERT_EQUAL("[1, 2, 3, 4]", a.inspect().str());
+}
+
 TESTCASE(proxy_to_wrapper_type)
 {
   // Create an inner array and push it into an outer array
