@@ -81,3 +81,6 @@ jobs:
   
       - run: cmake --preset ${{ matrix.preset }} -DCMAKE_CXX_STANDARD=${{ matrix.cpp_standard }}
       - run: cmake --build --preset ${{ matrix.preset }}
+      - name: Test
+        shell: bash
+        run: ./build/${{ matrix.preset }}/test/unittest
