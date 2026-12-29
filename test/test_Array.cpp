@@ -40,8 +40,16 @@ TESTCASE(construct_default)
 
 TESTCASE(construct_capacity)
 {
-  Array a((long)10);
+  Array a((detail::Length_T)10);
   ASSERT_EQUAL(0, RARRAY_LEN(a.value()));
+}
+
+TESTCASE(construct_capacity_from_size)
+{
+  Array a;
+  a.push(1, false);
+  Array b(a.size());
+  ASSERT_EQUAL(0, b.size());
 }
 
 TESTCASE(construct_from_vector_of_int)
@@ -551,8 +559,8 @@ TESTCASE(iterator_std_reverse)
   auto end = a.end() - 1;
   while (begin < end)
   {
-    long i = begin.index();
-    long j = end.index();
+    auto i = begin.index();
+    auto j = end.index();
     Object temp(a[i]);
     a[i] = detail::From_Ruby<int>().convert(a[j].value());
     a[j] = detail::From_Ruby<int>().convert(temp.value());

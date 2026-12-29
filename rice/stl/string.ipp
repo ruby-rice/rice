@@ -74,7 +74,7 @@ namespace Rice::detail
 
     VALUE convert(const std::string& x)
     {
-      return detail::protect(rb_external_str_new, x.data(), (long)x.size());
+      return detail::protect(rb_external_str_new, x.data(), (Length_T)x.size());
     }
 
   private:
@@ -93,7 +93,7 @@ namespace Rice::detail
 
     VALUE convert(const std::string& x)
     {
-      return detail::protect(rb_external_str_new, x.data(), (long)x.size());
+      return detail::protect(rb_external_str_new, x.data(), (Length_T)x.size());
     }
 
   private:
@@ -142,7 +142,7 @@ namespace Rice::detail
       }
       else
       {
-        return detail::protect(rb_external_str_new, value->data(), (long)value->size());
+        return detail::protect(rb_external_str_new, value->data(), (Length_T)value->size());
       }
     }
 
@@ -162,7 +162,7 @@ namespace Rice::detail
 
     VALUE convert(const std::string* x)
     {
-      return detail::protect(rb_external_str_new, x->data(), (long)x->size());
+      return detail::protect(rb_external_str_new, x->data(), (Length_T)x->size());
     }
 
   private:

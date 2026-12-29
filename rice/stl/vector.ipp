@@ -80,7 +80,7 @@ namespace Rice
           detail::From_Ruby<Value_T> fromRuby;
           data->reserve(array.size());
 
-          for (long i = 0; i < array.size(); i++)
+          for (detail::Length_T i = 0; i < array.size(); i++)
           {
             VALUE element = detail::protect(rb_ary_entry, array, i);
             data->push_back(fromRuby.convert(element));
@@ -497,7 +497,7 @@ namespace Rice
               // overloads (e.g., vector<A>& and vector<B>&), we must check if the array
               // elements can actually be converted to T. Otherwise all vector overloads
               // score equally and the wrong one may be selected.
-              long size = RARRAY_LEN(value);
+              Length_T size = RARRAY_LEN(value);
               if (size == 0)
               {
                 return Convertible::Exact;
@@ -565,7 +565,7 @@ namespace Rice
               // overloads (e.g., vector<A>& and vector<B>&), we must check if the array
               // elements can actually be converted to T. Otherwise all vector overloads
               // score equally and the wrong one may be selected.
-              long size = RARRAY_LEN(value);
+              Length_T size = RARRAY_LEN(value);
               if (size == 0)
               {
                 return Convertible::Exact;
@@ -638,7 +638,7 @@ namespace Rice
               // overloads (e.g., vector<A>& and vector<B>&), we must check if the array
               // elements can actually be converted to T. Otherwise all vector overloads
               // score equally and the wrong one may be selected.
-              long size = RARRAY_LEN(value);
+              Length_T size = RARRAY_LEN(value);
               if (size == 0)
               {
                 return Convertible::Exact;

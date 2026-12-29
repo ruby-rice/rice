@@ -7,7 +7,7 @@ namespace Rice
   {
   }
 
-  inline Array::Array(long capacity) : Object(detail::protect(rb_ary_new_capa, capacity))
+  inline Array::Array(detail::Length_T capacity) : Object(detail::protect(rb_ary_new_capa, capacity))
   {
   }
 
@@ -39,7 +39,7 @@ namespace Rice
     }
   }
 
-  inline long Array::size() const
+  inline detail::Length_T Array::size() const
   {
     return RARRAY_LEN(this->value());
   }
@@ -56,12 +56,12 @@ namespace Rice
     return this->call("pack", detail::RubyType<T>::packTemplate.c_str());
   }
 
-  inline Object Array::operator[](long index) const
+  inline Object Array::operator[](detail::Length_T index) const
   {
     return detail::protect(rb_ary_entry, value(), position_of(index));
   }
 
-  inline Array::Proxy Array::operator[](long index)
+  inline Array::Proxy Array::operator[](detail::Length_T index)
   {
     return Proxy(*this, position_of(index));
   }
@@ -95,7 +95,7 @@ namespace Rice
     return detail::protect(rb_ary_shift, value());
   }
 
-  inline long Array::position_of(long index) const
+  inline detail::Length_T Array::position_of(detail::Length_T index) const
   {
     if (index < 0)
     {
@@ -103,7 +103,7 @@ namespace Rice
     }
     else
     {
-      return static_cast<long>(index);
+      return index;
     }
   }
 
@@ -112,11 +112,11 @@ namespace Rice
   {
     std::vector<T> result;
 
-    long size = this->size();
+    detail::Length_T size = this->size();
     result.reserve(size);
 
     detail::From_Ruby<T> fromRuby;
-    for (long i = 0; i < size; i++)
+    for (detail::Length_T i = 0; i < size; i++)
     {
       VALUE element = detail::protect(rb_ary_entry, this->value(), i);
       result.push_back(fromRuby.convert(element));
@@ -125,7 +125,7 @@ namespace Rice
     return result;
   }
 
-  inline Array::Proxy::Proxy(Array array, long index)
+  inline Array::Proxy::Proxy(Array array, detail::Length_T index)
     : array_(array)
     , index_(index)
   {
@@ -150,7 +150,7 @@ namespace Rice
   }
 
   template<typename Array_Ptr_T, typename Value_T>
-  inline Array::Iterator<Array_Ptr_T, Value_T>::Iterator(Array_Ptr_T array, long index) :
+  inline Array::Iterator<Array_Ptr_T, Value_T>::Iterator(Array_Ptr_T array, detail::Length_T index) :
     array_(array), index_(index)
   {
   }
@@ -301,7 +301,7 @@ namespace Rice
   // Non-member operator+ (allows n + iterator syntax)
   template<typename Array_Ptr_T, typename Value_T>
   inline Array::Iterator<Array_Ptr_T, Value_T> operator+(
-    long n,
+    detail::Length_T n,
     Array::Iterator<Array_Ptr_T, Value_T> const& it)
   {
     return it + n;
@@ -314,7 +314,7 @@ namespace Rice
   }
 
   template<typename Array_Ptr_T, typename Value_T>
-  long Array::Iterator<Array_Ptr_T, Value_T>::index() const
+  detail::Length_T Array::Iterator<Array_Ptr_T, Value_T>::index() const
   {
     return index_;
   }

@@ -6,12 +6,12 @@ namespace Rice
 
   inline Identifier::Identifier(char const* name, Encoding encoding)
   {
-    this->id_ = detail::protect(rb_intern3, name, (long)strlen(name), encoding);
+    this->id_ = detail::protect(rb_intern3, name, (detail::Length_T)strlen(name), encoding);
   }
 
   inline Identifier::Identifier(const std::string& name, Encoding encoding)
   {
-    this->id_ = detail::protect(rb_intern3, name.c_str(), (long)name.size(), encoding);
+    this->id_ = detail::protect(rb_intern3, name.c_str(), (detail::Length_T)name.size(), encoding);
   }
 
   inline char const* Identifier::c_str() const

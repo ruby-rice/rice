@@ -59,5 +59,12 @@ extern "C" typedef VALUE (*RUBY_VALUE_FUNC)(VALUE);
   extern "C" typedef VALUE (*RUBY_METHOD_FUNC)(ANYARGS);
 #endif
 
+namespace Rice::detail
+{
+  // The type Ruby uses for String and Array lengths. It is long, except when using
+  // Ruby 4.1 or later built with Visual C++ where it is 64 bits but long is 32 bits.
+  using Length_T = decltype(RARRAY_LEN(VALUE()));
+}
+
 #endif // Rice__detail__ruby__hpp_
 

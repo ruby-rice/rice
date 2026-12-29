@@ -459,7 +459,7 @@ namespace Rice::detail
             {
               // Warning - the receiver needs to free this string!
               // TODO - raise an exception if the string has null values?
-              long len = RSTRING_LEN(value);
+              Length_T len = RSTRING_LEN(value);
               char* result = (char*)malloc(len + 1);
               memcpy(result, RSTRING_PTR(value), len);
               result[len] = '\0';
