@@ -1,5 +1,3 @@
-#include <algorithm>
-
 namespace Rice
 {
   inline Hash::Hash() : Object(detail::protect(rb_hash_new))

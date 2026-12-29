@@ -1,5 +1,3 @@
-#include <exception>
-
 namespace Rice::Libc
 {
   inline Class rb_cLibcFile;

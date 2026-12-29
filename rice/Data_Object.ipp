@@ -1,5 +1,4 @@
 
-#include <algorithm>
 
 namespace Rice
 {
