@@ -12,9 +12,9 @@ namespace Rice::detail
       {std::type_index(typeid(unsigned char)),      &ffi_type_uchar},
       {std::type_index(typeid(signed char)),        &ffi_type_schar},
       {std::type_index(typeid(uint8_t)),            &ffi_type_uint8},
-      {std::type_index(typeid(unsigned short)),     &ffi_type_uint8},
+      {std::type_index(typeid(unsigned short)),     &ffi_type_uint16},
       {std::type_index(typeid(int8_t)),             &ffi_type_sint8},
-      {std::type_index(typeid(short)),              &ffi_type_sint8},
+      {std::type_index(typeid(short)),              &ffi_type_sint16},
       {std::type_index(typeid(uint16_t)),           &ffi_type_uint16},
       {std::type_index(typeid(int16_t)),            &ffi_type_sint16},
       {std::type_index(typeid(uint32_t)),           &ffi_type_uint32},
@@ -31,12 +31,12 @@ namespace Rice::detail
       {std::type_index(typeid(long double)),        &ffi_type_longdouble}
     };
 
-    if (sizeof(long) == 32)
+    if constexpr (sizeof(long) == 4)
     {
       nativeToFfiMapping[std::type_index(typeid(unsigned long))] = &ffi_type_uint32;
       nativeToFfiMapping[std::type_index(typeid(long))] = &ffi_type_sint32;
     }
-    else if (sizeof(long) == 64)
+    else if constexpr (sizeof(long) == 8)
     {
       nativeToFfiMapping[std::type_index(typeid(unsigned long))] = &ffi_type_uint64;
       nativeToFfiMapping[std::type_index(typeid(long))] = &ffi_type_sint64;

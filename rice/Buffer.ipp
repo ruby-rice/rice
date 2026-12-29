@@ -64,7 +64,7 @@ namespace Rice
         else
         {
           detail::From_Ruby<Intrinsic_T> fromRuby;
-          for (int i = 0; i < array.size(); i++)
+          for (detail::Length_T i = 0; i < array.size(); i++)
           {
             this->m_buffer[0] = fromRuby.convert(array[i]);
           }
@@ -147,7 +147,7 @@ namespace Rice
           // Construct objects in allocated memory using move or copy construction
           if constexpr (std::is_move_constructible_v<T>)
           {
-            new (&this->m_buffer[i]) T(std::move(fromRuby.convert(array[(long)i].value())));
+            new (&this->m_buffer[i]) T(std::move(fromRuby.convert(array[(detail::Length_T)i].value())));
           }
           else if constexpr (std::is_copy_constructible_v<T>)
           {
@@ -284,7 +284,7 @@ namespace Rice
     }
     else
     {
-      long length = (long)(count * sizeof(T));
+      detail::Length_T length = (detail::Length_T)(count * sizeof(T));
       return detail::protect(rb_str_new_static, (const char*)this->m_buffer, length);
     }
   }
@@ -374,7 +374,7 @@ namespace Rice
         for (size_t i = 0; i < this->m_size; i++)
         {
           // Check the inner value is also an array
-          Array inner(outer[(long)i].value());
+          Array inner(outer[(detail::Length_T)i].value());
 
           // Allocate inner buffer
           this->m_buffer[i] = new T[inner.size()]();
@@ -516,7 +516,7 @@ namespace Rice
     else
     {
       T** begin = this->m_buffer;
-      long length = (long)(count * sizeof(T*));
+      detail::Length_T length = (detail::Length_T)(count * sizeof(T*));
       return detail::protect(rb_str_new_static, (const char*)*begin, length);
     }
   }
@@ -588,7 +588,7 @@ namespace Rice
 
         for (size_t i = 0; i < this->m_size; i++)
         {
-          this->m_buffer[i] = fromRuby.convert(array[(long)i].value());
+          this->m_buffer[i] = fromRuby.convert(array[(detail::Length_T)i].value());
         }
 
         this->m_owner = true;
@@ -708,7 +708,7 @@ namespace Rice
     else
     {
       T** begin = this->m_buffer;
-      long length = (long)(count * sizeof(T*));
+      detail::Length_T length = (detail::Length_T)(count * sizeof(T*));
       return detail::protect(rb_str_new_static, (const char*)*begin, length);
     }
   }
@@ -829,7 +829,7 @@ namespace Rice
     }
     else
     {
-      return detail::protect(rb_usascii_str_new, (const char*)this->m_buffer, (long)count);
+      return detail::protect(rb_usascii_str_new, (const char*)this->m_buffer, (detail::Length_T)count);
     }
   }
 

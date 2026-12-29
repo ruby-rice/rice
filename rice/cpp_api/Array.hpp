@@ -24,7 +24,7 @@ namespace Rice
     Array();
 
     //! Construct a new array with specified size
-    Array(long capacity);
+    Array(detail::Length_T capacity);
 
     //! Wrap an existing array
     /*! \param v a ruby object, which must be of type T_ARRAY.
@@ -51,7 +51,7 @@ namespace Rice
 
   public:
     //! Return the size of the array.
-    long size() const;
+    detail::Length_T size() const;
 
     //! Return the element at the given index.
     /*! \param index The index of the desired element.  The index may be
@@ -59,7 +59,7 @@ namespace Rice
      *  index is out of bounds, this function has undefined behavior.
      *  \return the element at the given index.
      */
-    Object operator[](long index) const;
+    Object operator[](detail::Length_T index) const;
 
     //! Converts a Ruby Array into a C++ array where the elements are
     //! contiguous. This is similar to a std::vector, but instead a
@@ -85,7 +85,7 @@ namespace Rice
      *  index is out of bounds, this function has undefined behavior.
      *  \return the element at the given index.
      */
-    Proxy operator[](long index);
+    Proxy operator[](detail::Length_T index);
 
     //! Push an element onto the end of the array
     /*! \param v an object to push onto the array.
@@ -119,10 +119,10 @@ namespace Rice
     // Friend declaration for non-member operator+
     template<typename Array_Ptr_T, typename Value_T>
     friend Iterator<Array_Ptr_T, Value_T> operator+(
-      long n,
+      detail::Length_T n,
       Iterator<Array_Ptr_T, Value_T> const& it);
 
-    long position_of(long index) const;
+    detail::Length_T position_of(detail::Length_T index) const;
 
   public:
     //! An iterator.
@@ -153,7 +153,7 @@ namespace Rice
   {
   public:
     //! Construct a new Proxy
-    Proxy(Array array, long index);
+    Proxy(Array array, detail::Length_T index);
 
     //! Implicit conversion to VALUE.
     operator VALUE() const;
@@ -167,7 +167,7 @@ namespace Rice
 
   private:
     Array array_;
-    long index_;
+    detail::Length_T index_;
   };
 
   //! A random-access iterator for Array.
@@ -177,11 +177,11 @@ namespace Rice
   public:
     using iterator_category = std::random_access_iterator_tag;
     using value_type = Value_T;
-    using difference_type = long;
+    using difference_type = detail::Length_T;
     using pointer = Object*;
     using reference = Value_T&;
 
-    Iterator(Array_Ptr_T array, long index);
+    Iterator(Array_Ptr_T array, detail::Length_T index);
 
     template<typename Array_Ptr_T_, typename Value_T_>
     Iterator(Iterator<Array_Ptr_T_, Value_T_> const& rhs);
@@ -227,11 +227,11 @@ namespace Rice
     bool operator>=(Iterator<Array_Ptr_T_, Value_T_> const& rhs) const;
 
     Array_Ptr_T array() const;
-    long index() const;
+    detail::Length_T index() const;
 
   private:
     Array_Ptr_T array_;
-    long index_;
+    detail::Length_T index_;
 
     Object tmp_;
   };
@@ -239,7 +239,7 @@ namespace Rice
   // Non-member operator+ for n + iterator (allows n + iterator syntax)
   template<typename Array_Ptr_T, typename Value_T>
   Array::Iterator<Array_Ptr_T, Value_T> operator+(
-    long n,
+    detail::Length_T n,
     Array::Iterator<Array_Ptr_T, Value_T> const& it);
 } // namespace Rice
 

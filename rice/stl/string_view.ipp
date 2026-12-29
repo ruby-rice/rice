@@ -28,7 +28,7 @@ namespace Rice::detail
 
     VALUE convert(std::string_view const& x)
     {
-      return detail::protect(rb_external_str_new, x.data(), (long)x.size());
+      return detail::protect(rb_external_str_new, x.data(), (Length_T)x.size());
     }
 
   private:
@@ -47,7 +47,7 @@ namespace Rice::detail
 
     VALUE convert(std::string_view const& x)
     {
-      return detail::protect(rb_external_str_new, x.data(), (long)x.size());
+      return detail::protect(rb_external_str_new, x.data(), (Length_T)x.size());
     }
 
   private:

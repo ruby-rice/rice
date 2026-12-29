@@ -137,6 +137,50 @@ TESTCASE(FunctionArg)
 
 namespace
 {
+  long longArg(long value, long(*f)(long))
+  {
+    return f(value);
+  }
+
+  unsigned long unsignedLongArg(unsigned long value, unsigned long(*f)(unsigned long))
+  {
+    return f(value);
+  }
+
+  short shortArg(short value, short(*f)(short))
+  {
+    return f(value);
+  }
+
+  unsigned short unsignedShortArg(unsigned short value, unsigned short(*f)(unsigned short))
+  {
+    return f(value);
+  }
+}
+
+TESTCASE(LongAndShortArgs)
+{
+  Module m = define_module("TestingLongAndShortArgs");
+  m.define_module_function("long_arg", longArg, Arg("value"), Arg("block")).
+    define_module_function("unsigned_long_arg", unsignedLongArg, Arg("value"), Arg("block")).
+    define_module_function("short_arg", shortArg, Arg("value"), Arg("block")).
+    define_module_function("unsigned_short_arg", unsignedShortArg, Arg("value"), Arg("block"));
+
+  Object result = m.module_eval("long_arg(-100_000) { |i| i * 2 }");
+  ASSERT_EQUAL(-200000, detail::From_Ruby<long>().convert(result));
+
+  result = m.module_eval("unsigned_long_arg(3_000_000_000) { |i| i + 1 }");
+  ASSERT_EQUAL(3000000001ul, detail::From_Ruby<unsigned long>().convert(result));
+
+  result = m.module_eval("short_arg(-1_000) { |i| i * 2 }");
+  ASSERT_EQUAL(-2000, detail::From_Ruby<short>().convert(result));
+
+  result = m.module_eval("unsigned_short_arg(30_000) { |i| i * 2 }");
+  ASSERT_EQUAL(60000, detail::From_Ruby<unsigned short>().convert(result));
+}
+
+namespace
+{
   using Callback_T2 = char*(*)();
   std::vector<Callback_T2> callbacks;
 

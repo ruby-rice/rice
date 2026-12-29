@@ -265,7 +265,7 @@ namespace Rice
           size_t symbolLength = strlen(data) - 1;
           char* symbol = new char[symbolLength];
           strncpy(symbol, data + 1, symbolLength);
-          ID id = protect(rb_intern2, symbol, (long)symbolLength);
+          ID id = protect(rb_intern2, symbol, (Length_T)symbolLength);
           delete[] symbol;
           return protect(rb_id2sym, id);
         }
@@ -281,7 +281,7 @@ namespace Rice
         else
         {
           // Does NOT copy the passed in buffer and does NOT free it when the string is GCed
-          long len = (long)strlen(data);
+          Length_T len = (Length_T)strlen(data);
           VALUE result = protect(rb_str_new_static, data, len);
           // Freeze the object so Ruby can't modify the C string
           return rb_obj_freeze(result);
@@ -334,7 +334,7 @@ namespace Rice
         }
         else
         {
-          long size = (long)strlen(buffer);
+          Length_T size = (Length_T)strlen(buffer);
           return protect(rb_usascii_str_new_static, buffer, size);
         }
       }

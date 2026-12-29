@@ -18,11 +18,11 @@ namespace Rice
   {
   }
 
-  inline String::String(std::string const& s) : Object(detail::protect(rb_utf8_str_new, s.data(), (long)s.length()))
+  inline String::String(std::string const& s) : Object(detail::protect(rb_utf8_str_new, s.data(), (detail::Length_T)s.length()))
   {
   }
 
-  inline String::String(std::string_view const& s) : Object(detail::protect(rb_utf8_str_new, s.data(), (long)s.length()))
+  inline String::String(std::string_view const& s) : Object(detail::protect(rb_utf8_str_new, s.data(), (detail::Length_T)s.length()))
   {
   }
 
