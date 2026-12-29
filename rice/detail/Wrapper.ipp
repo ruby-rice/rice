@@ -282,7 +282,7 @@ namespace Rice::detail
   template <typename T>
   inline T* unwrap(VALUE value, rb_data_type_t* rb_data_type, bool takeOwnership)
   {
-    if (!RTYPEDDATA_P(value))
+    if (rb_type(value) != RUBY_T_DATA || !RTYPEDDATA_P(value))
     {
       std::string message = "The Ruby object does not wrap a C++ object. It is actually a " +
         std::string(detail::protect(rb_obj_classname, value)) + ".";
@@ -330,7 +330,7 @@ namespace Rice::detail
 #pragma GCC diagnostic ignored "-Warray-bounds"
 #endif
 
-    if (!RTYPEDDATA_P(value))
+    if (rb_type(value) != RUBY_T_DATA || !RTYPEDDATA_P(value))
     {
       throw Exception(rb_eTypeError, "wrong argument type %s (expected %s)",
                       detail::protect(rb_obj_classname, value),
