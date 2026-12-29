@@ -46,6 +46,10 @@ namespace Rice::detail
     {
       return &ffi_type_pointer;
     }
+    else if constexpr (std::is_enum_v<Arg_T>)
+    {
+      return ffiType<std::underlying_type_t<Arg_T>>();
+    }
     else
     {
       const std::type_index& key = std::type_index(typeid(Arg_T));
@@ -181,7 +185,12 @@ namespace Rice::detail
     // First setup description of callback
     if (cif_.bytes == 0)
     {
-      ffi_prep_cif(&cif_, FFI_DEFAULT_ABI, sizeof...(Parameter_Ts), ffiType<Return_T>(), args_.data());
+      ffi_type* returnType = ffiType<Return_T>();
+      if (!returnType || std::find(args_.begin(), args_.end(), nullptr) != args_.end())
+      {
+        throw std::runtime_error("Callback has a parameter or return type that is not supported by libffi: " + TypeIndexParser(typeid(Callback_T)).name());
+      }
+      ffi_prep_cif(&cif_, FFI_DEFAULT_ABI, sizeof...(Parameter_Ts), returnType, args_.data());
     }
 
     // Now allocate memory
