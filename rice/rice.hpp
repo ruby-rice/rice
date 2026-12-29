@@ -1,6 +1,23 @@
 #ifndef Rice__hpp_
 #define Rice__hpp_
 
+#if defined(_MSC_VER) && !defined(__clang__)
+  // When Ruby is built with clang-cl its config.h advertises GNU extensions that
+  // MSVC does not support. Load config.h first and turn them off so that ruby.h
+  // uses its portable fallbacks. Load it via dllexport.h because ruby/version.h
+  // needs the macros defined there once config.h has been included.
+  #include <ruby/internal/dllexport.h>
+  #undef HAVE_STMT_AND_DECL_IN_EXPR
+  #undef HAVE_BUILTIN___BUILTIN_CONSTANT_P
+  #undef HAVE_BUILTIN___BUILTIN_CHOOSE_EXPR
+  #undef HAVE_BUILTIN___BUILTIN_CHOOSE_EXPR_CONSTANT_P
+  #undef HAVE_BUILTIN___BUILTIN_TYPES_COMPATIBLE_P
+  #undef HAVE_BUILTIN___BUILTIN_ASSUME_ALIGNED
+  #undef HAVE_BUILTIN___BUILTIN_POPCOUNT
+  #undef HAVE_BUILTIN___BUILTIN_CLZLL
+  #undef HAVE_BUILTIN___BUILTIN_TRAP
+#endif
+
 // Ruby
 #include "detail/ruby.hpp"
 
