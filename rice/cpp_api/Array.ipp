@@ -182,9 +182,9 @@ namespace Rice
   template<typename Array_Ptr_T, typename Value_T>
   inline Array::Iterator<Array_Ptr_T, Value_T> Array::Iterator<Array_Ptr_T, Value_T>::operator++(int)
   {
-    Array copy(*this);
+    Iterator copy(*this);
     ++(*this);
-    return *this;
+    return copy;
   }
 
   template<typename Array_Ptr_T, typename Value_T>
