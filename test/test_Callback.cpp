@@ -181,6 +181,72 @@ TESTCASE(LongAndShortArgs)
 
 namespace
 {
+  enum class CallbackColor { Red = 1, Green = 2 };
+  enum class CallbackSize : unsigned char { Small = 1, Large = 200 };
+
+  CallbackColor colorArg(CallbackColor value, CallbackColor(*f)(CallbackColor))
+  {
+    return f(value);
+  }
+
+  CallbackSize sizeArg(CallbackSize value, CallbackSize(*f)(CallbackSize))
+  {
+    return f(value);
+  }
+}
+
+TESTCASE(EnumArgs)
+{
+  Module m = define_module("TestingEnumArgs");
+
+  define_enum_under<CallbackColor>("Color", m).
+    define_value("Red", CallbackColor::Red).
+    define_value("Green", CallbackColor::Green);
+
+  define_enum_under<CallbackSize>("Size", m).
+    define_value("Small", CallbackSize::Small).
+    define_value("Large", CallbackSize::Large);
+
+  m.define_module_function("color_arg", colorArg, Arg("value"), Arg("block")).
+    define_module_function("size_arg", sizeArg, Arg("value"), Arg("block"));
+
+  Object result = m.module_eval("color_arg(Color::Red) { |color| color == Color::Red ? Color::Green : Color::Red }");
+  ASSERT((CallbackColor::Green == detail::From_Ruby<CallbackColor>().convert(result)));
+
+  result = m.module_eval("size_arg(Size::Large) { |size| size }");
+  ASSERT((CallbackSize::Large == detail::From_Ruby<CallbackSize>().convert(result)));
+}
+
+#ifdef HAVE_LIBFFI
+namespace
+{
+  struct CallbackStruct
+  {
+    int value = 0;
+  };
+
+  int structArg(int(*f)(CallbackStruct))
+  {
+    return f(CallbackStruct());
+  }
+}
+
+TESTCASE(UnsupportedArg)
+{
+  Module m = define_module("TestingUnsupportedArg");
+  define_class_under<CallbackStruct>(m, "CallbackStruct");
+  m.define_module_function("struct_arg", structArg, Arg("block"));
+
+  ASSERT_EXCEPTION_CHECK(
+    Exception,
+    m.module_eval("struct_arg { |value| 1 }"),
+    ASSERT((std::string(ex.what()).find("Callback has a parameter or return type that is not supported by libffi") == 0))
+  );
+}
+#endif
+
+namespace
+{
   using Callback_T2 = char*(*)();
   std::vector<Callback_T2> callbacks;
 
