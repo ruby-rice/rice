@@ -30,17 +30,15 @@ namespace Rice
     //! Return the number of elements in the hash.
     size_t size() const;
 
-  private:
     //! A helper class so hash[key]=value can work.
     class Proxy;
 
-  public:
     //! Get the value for the given key.
     /*! \param key the key whose value should be retrieved from the hash.
      *  \return the value associated with the given key.
      */
     template<typename Key_T>
-    Proxy const operator[](Key_T const& key) const;
+    Object const operator[](Key_T const& key) const;
 
     //! Get the value for the given key.
     /*! \param key the key whose value should be retrieved from the hash.
@@ -56,7 +54,7 @@ namespace Rice
      *  type Value_T.
      */
     template<typename Value_T, typename Key_T>
-    Value_T get(Key_T const& key);
+    Value_T get(Key_T const& key) const;
 
     //! A helper class for dereferencing iterators
     class Entry;
@@ -87,32 +85,33 @@ namespace Rice
   };
 
   //! A helper class so hash[key]=value can work.
-  class Hash::Proxy
+  /*! A Proxy is an Object that holds the value the key had when the Proxy was created.
+   *  Assigning to a Proxy updates both the Hash and the Proxy.
+   *
+   *  Creating a Proxy reads the Hash. Thus if a Hash has a default block, then
+   *  hash[key]=value calls it when the key is missing. To avoid that use
+   *  hash.call("[]=", key, value).
+   */
+  class Hash::Proxy : public Object
   {
   public:
     //! Construct a new Proxy.
-    Proxy(Hash* hash, Object key);
+    Proxy(Hash hash, Object key);
 
     //! Copy constructor. The new Proxy refers to the same key.
     Proxy(Proxy const& other) = default;
-
-    //! Implicit conversion to VALUE.
-    operator VALUE() const;
-
-    //! Explicit conversion to VALUE.
-    VALUE value() const;
 
     //! Assignment operator.
     template<typename T>
     Object operator=(T const& value);
 
-    //! Assign the value that another Proxy refers to.
+    //! Assign the value that another Proxy holds.
     Object operator=(Proxy const& other);
 
   private:
     friend class Hash::Entry;
 
-    Hash* hash_;
+    Hash hash_;
     Object key_;
   };
 
@@ -194,7 +193,8 @@ namespace Rice
     long current_index_;
     VALUE keys_;
 
-    mutable typename std::remove_const<Value_T>::type tmp_;
+    // The Entry returned by operator->
+    std::shared_ptr<Value_T> tmp_;
   };
 } // namespace Rice
 

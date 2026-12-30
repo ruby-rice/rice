@@ -14,24 +14,19 @@ namespace Rice
     return RHASH_SIZE(this->value());
   }
 
-  inline Hash::Proxy::Proxy(Hash* hash, Object key) : hash_(hash), key_(key)
+  inline Hash::Proxy::Proxy(Hash hash, Object key)
+    : Object(detail::protect(rb_hash_aref, hash.value(), key.value()))
+    , hash_(hash), key_(key)
   {
-  }
-
-  inline Hash::Proxy::operator VALUE() const
-  {
-    return value();
-  }
-
-  inline VALUE Hash::Proxy::value() const
-  {
-    return detail::protect(rb_hash_aref, hash_->value(), key_.value());
   }
 
   template<typename T>
   inline Object Hash::Proxy::operator=(T const& value)
   {
-    return detail::protect(rb_hash_aset, hash_->value(), key_.value(), detail::To_Ruby<T>().convert(value));
+    Object o = detail::To_Ruby<T>().convert(value);
+    detail::protect(rb_hash_aset, hash_.value(), key_.value(), o.value());
+    this->set_value(o.value());
+    return o;
   }
 
   inline Object Hash::Proxy::operator=(Proxy const& other)
@@ -42,19 +37,20 @@ namespace Rice
   }
 
   template<typename Key_T>
-  inline Hash::Proxy const Hash::operator[](Key_T const& key) const
+  inline Object const Hash::operator[](Key_T const& key) const
   {
-    return Proxy(*this, detail::To_Ruby<Key_T>().convert(key));
+    Object ruby_key(detail::To_Ruby<Key_T>().convert(key));
+    return detail::protect(rb_hash_aref, this->value(), ruby_key.value());
   }
 
   template<typename Key_T>
   inline Hash::Proxy Hash::operator[](Key_T const& key)
   {
-    return Proxy(this, detail::To_Ruby<Key_T>().convert(key));
+    return Proxy(*this, detail::To_Ruby<Key_T>().convert(key));
   }
 
   template<typename Value_T, typename Key_T>
-  inline Value_T Hash::get(Key_T const& key)
+  inline Value_T Hash::get(Key_T const& key) const
   {
     Object ruby_key(detail::To_Ruby<Key_T>().convert(key));
     Object value(operator[](ruby_key));
@@ -74,7 +70,7 @@ namespace Rice
   }
 
   inline Hash::Entry::Entry(Hash* hash, Object key) :
-    key(key), first(Hash::Entry::key), value(hash, key), second(Hash::Entry::value)
+    key(key), first(Hash::Entry::key), value(*hash, key), second(Hash::Entry::value)
   {
   }
 
@@ -90,26 +86,27 @@ namespace Rice
     // Refer to the other entry's value instead of assigning it to this entry's key
     this->value.hash_ = other.value.hash_;
     this->value.key_ = other.value.key_;
+    this->value.set_value(other.value.value());
 
     return *this;
   }
 
   template<typename Hash_Ptr_T, typename Value_T>
   inline Hash::Iterator<Hash_Ptr_T, Value_T>::Iterator(Hash_Ptr_T hash)
-    : hash_(hash), current_index_(0), keys_(Qnil), tmp_(const_cast<Hash*>(hash), Qnil)
+    : hash_(hash), current_index_(0), keys_(Qnil)
   {
   }
 
   template<typename Hash_Ptr_T, typename Value_T>
   inline Hash::Iterator<Hash_Ptr_T, Value_T>::Iterator(Hash_Ptr_T hash, int start_at)
-    : hash_(hash), current_index_(start_at), keys_(Qnil), tmp_(const_cast<Hash*>(hash), Qnil)
+    : hash_(hash), current_index_(start_at), keys_(Qnil)
   {
   }
 
   template<typename Hash_Ptr_T, typename Value_T>
   template<typename Iterator_T>
   inline Hash::Iterator<Hash_Ptr_T, Value_T>::Iterator(Iterator_T const& iterator) :
-    hash_(iterator.hash_), current_index_(iterator.current_index_), keys_(Qnil), tmp_(iterator.hash_, Qnil)
+    hash_(iterator.hash_), current_index_(iterator.current_index_), keys_(Qnil)
   {
   }
 
@@ -142,8 +139,8 @@ namespace Rice
   template<typename Hash_Ptr_T, typename Value_T>
   inline Value_T* Hash::Iterator<Hash_Ptr_T, Value_T>::operator->()
   {
-    this->tmp_ = Entry(const_cast<Hash*>(hash_), current_key());
-    return &tmp_;
+    this->tmp_ = std::make_shared<Entry>(const_cast<Hash*>(hash_), current_key());
+    return this->tmp_.get();
   }
 
   template<typename Hash_Ptr_T, typename Value_T>
@@ -265,6 +262,25 @@ namespace Rice::detail
     }
 
     VALUE convert(Hash const& x)
+    {
+      return x.value();
+    }
+
+  private:
+    Arg* arg_ = nullptr;
+  };
+
+  template<>
+  class To_Ruby<Hash::Proxy>
+  {
+  public:
+    To_Ruby() = default;
+
+    explicit To_Ruby(Arg* arg) : arg_(arg)
+    {
+    }
+
+    VALUE convert(Object const& x)
     {
       return x.value();
     }
