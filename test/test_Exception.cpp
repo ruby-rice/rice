@@ -280,3 +280,34 @@ TESTCASE(subclasses)
     ASSERT_EQUAL("My custom exception occurred!", ex.what())
   );
 }
+
+namespace
+{
+  VALUE throwsCppException(VALUE)
+  {
+    throw std::runtime_error("This is a C++ exception");
+  }
+
+  void throwsCppExceptionNoReturn(VALUE)
+  {
+    throw std::runtime_error("This is a C++ exception");
+  }
+}
+
+TESTCASE(protect_cpp_exception)
+{
+  ASSERT_EXCEPTION_CHECK(
+    std::runtime_error,
+    detail::protect(throwsCppException, Qnil),
+    ASSERT_EQUAL("This is a C++ exception", ex.what())
+  );
+}
+
+TESTCASE(protect_cpp_exception_no_return)
+{
+  ASSERT_EXCEPTION_CHECK(
+    std::runtime_error,
+    detail::protect(throwsCppExceptionNoReturn, Qnil),
+    ASSERT_EQUAL("This is a C++ exception", ex.what())
+  );
+}

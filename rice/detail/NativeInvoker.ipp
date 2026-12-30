@@ -137,6 +137,12 @@ namespace Rice::detail
     // Did anything go wrong?
     if (state == JumpException::RUBY_TAG_NONE)
     {
+      // The function may have thrown a C++ exception
+      if (invoker.exception())
+      {
+        std::rethrow_exception(invoker.exception());
+      }
+
       if constexpr (!std::is_same_v<Return_T, void>)
       {
         return invoker.result();
