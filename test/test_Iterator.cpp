@@ -567,3 +567,60 @@ TESTCASE(ValueReturningIterator)
   ASSERT_EQUAL(20, detail::From_Ruby<int>().convert(a[1].value()));
   ASSERT_EQUAL(30, detail::From_Ruby<int>().convert(a[2].value()));
 }
+
+namespace
+{
+  class DerivedContainerValues : public ContainerValues
+  {
+  };
+
+  void defineContainerValues()
+  {
+    define_class<Element>("Element").
+      define_constructor(Constructor<Element, uint32_t>());
+    define_class<ContainerValues>("ContainerValuesSize").
+      define_constructor(Constructor<ContainerValues>()).
+      define_iterator(&ContainerValues::begin, &ContainerValues::end).
+      define_iterator(&ContainerValues::cbegin, &ContainerValues::cend, "each_const");
+    define_class<DerivedContainerValues, ContainerValues>("DerivedContainerValuesSize").
+      define_constructor(Constructor<DerivedContainerValues>());
+  }
+
+  int enumeratorSize(std::string code)
+  {
+    defineContainerValues();
+    Object result = Module(rb_mKernel).module_eval(code);
+    return detail::From_Ruby<int>().convert(result);
+  }
+}
+
+TESTCASE(EnumeratorSize)
+{
+  ASSERT_EQUAL(3, enumeratorSize("ContainerValuesSize.new.each.size"));
+}
+
+TESTCASE(EnumeratorSizeCustomName)
+{
+  ASSERT_EQUAL(3, enumeratorSize("ContainerValuesSize.new.each_const.size"));
+  ASSERT_EQUAL(3, enumeratorSize("ContainerValuesSize.new.each_const.to_a.size"));
+  ASSERT_EQUAL(3, enumeratorSize("Class.new(ContainerValuesSize).new.each_const.size"));
+}
+
+TESTCASE(EnumeratorSizeRubySubclass)
+{
+  ASSERT_EQUAL(3, enumeratorSize("Class.new(ContainerValuesSize).new.each.size"));
+}
+
+TESTCASE(EnumeratorSizeWrappedSubclass)
+{
+  ASSERT_EQUAL(3, enumeratorSize("DerivedContainerValuesSize.new.each.size"));
+}
+
+TESTCASE(EnumeratorSizeSingletonMethod)
+{
+  std::string code = R"(container = ContainerValuesSize.new
+                        def container.foo
+                        end
+                        container.each.size)";
+  ASSERT_EQUAL(3, enumeratorSize(code));
+}
