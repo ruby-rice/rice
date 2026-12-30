@@ -177,17 +177,18 @@ namespace Rice::detail
       {
         Invoker_T* function = (Invoker_T*)functor;
         function->invoke();
-
-        if (function->exception())
-        {
-          std::rethrow_exception(function->exception());
-        }
-
         return nullptr;
       };
 
     // Create Invoker and call it via ruby
     rb_thread_call_without_gvl(trampoline, &invoker, nullptr, nullptr);
+
+    // Rethrow here and not in the trampoline, because an exception that passes through
+    // rb_thread_call_without_gvl stops Ruby from reacquiring the GVL
+    if (invoker.exception())
+    {
+      std::rethrow_exception(invoker.exception());
+    }
 
     if constexpr (!std::is_same_v<Return_T, void>)
     {
