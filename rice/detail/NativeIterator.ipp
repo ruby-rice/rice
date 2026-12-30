@@ -41,9 +41,9 @@ namespace Rice::detail
       return cpp_protect([&]
       {
         // Get the iterator instance
-        // Class is easy
-        VALUE klass = protect(rb_class_of, recv);
-        // Read the method_id from an attribute we added to the enumerator instance
+        // Read the class and method_id from attributes we added to the enumerator instance. Do not
+        // use the class of recv because it may be a subclass of the class that defines the iterator.
+        VALUE klass = protect(rb_ivar_get, eobj, rb_intern("rice_class"));
         Identifier identifier = protect(rb_ivar_get, eobj, rb_intern("rice_method"));
 
         const std::vector<std::unique_ptr<Native>>& natives = detail::Registries::instance.natives.lookup(klass, identifier.id());
@@ -64,8 +64,9 @@ namespace Rice::detail
     Identifier identifier(this->name());
     VALUE enumerator = protect(rb_enumeratorize_with_size, self, identifier.to_sym(), 0, nullptr, rb_size_function);
     
-    // Hack the enumerator object by storing name_ on the enumerator object so
-    // the rb_size_function above has access to it
+    // Hack the enumerator object by storing klass_ and name_ on the enumerator object so
+    // the rb_size_function above has access to them
+    protect(rb_ivar_set, enumerator, rb_intern("rice_class"), this->klass_);
     protect(rb_ivar_set, enumerator, rb_intern("rice_method"), identifier.id());
 
     return enumerator;
