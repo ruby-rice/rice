@@ -164,6 +164,65 @@ TESTCASE(instance_bracket_index)
   ASSERT_EQUAL(detail::to_ruby(3), p[2].value());
 }
 
+TESTCASE(instance_bracket_assign)
+{
+  int a[] = { 1, 2, 3 };
+  Array args(a);
+  Struct s(define_3d_point());
+  Struct::Instance p(s, args);
+
+  p["x"] = 9;
+  p[Identifier("y")] = "hello";
+  p[2] = p["x"];
+  ASSERT_EQUAL("9", p["x"].to_s().str());
+  ASSERT_EQUAL("hello", p["y"].to_s().str());
+  ASSERT_EQUAL("9", p["z"].to_s().str());
+}
+
+TESTCASE(instance_bracket_holds_value)
+{
+  int a[] = { 1, 2, 3 };
+  Array args(a);
+  Struct s(define_3d_point());
+  Struct::Instance p(s, args);
+
+  auto temp = p["x"];
+  p["x"] = p["y"];
+  p["y"] = temp;
+  ASSERT_EQUAL("2", p["x"].to_s().str());
+  ASSERT_EQUAL("1", p["y"].to_s().str());
+}
+
+TESTCASE(instance_bracket_const)
+{
+  int a[] = { 1, 2, 3 };
+  Array args(a);
+  Struct s(define_3d_point());
+  Struct::Instance const p(s, args);
+
+  ASSERT_EQUAL("1", p["x"].to_s().str());
+  ASSERT_EQUAL("2", p[Identifier("y")].to_s().str());
+  ASSERT_EQUAL("3", p[2].to_s().str());
+  ASSERT_EQUAL("3", p[-1].to_s().str());
+}
+
+TESTCASE(instance_bracket_missing)
+{
+  Struct s(define_3d_point());
+  Struct::Instance p(s);
+
+  ASSERT_EXCEPTION_CHECK(
+    Exception,
+    p["missing"],
+    ASSERT_EQUAL(rb_eNameError, ex.class_of())
+  );
+  ASSERT_EXCEPTION_CHECK(
+    Exception,
+    p[3],
+    ASSERT_EQUAL(rb_eIndexError, ex.class_of())
+  );
+}
+
 TESTCASE(instance_swap)
 {
   Struct s(define_3d_point());

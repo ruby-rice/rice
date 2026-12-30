@@ -93,16 +93,52 @@ namespace Rice
      */
     Instance(Struct const& type, Object s);
 
+    //! A helper class so instance[member]=value can work.
+    class Proxy;
+
     //! Get a member, given its offset.
     /*! \param index the (integral) index into the Struct's internal
      *  array or its name (an Identifier or char const *)
      *  \return the member.
      */
     template<typename T>
-    Object operator[](T index);
+    Object const operator[](T index) const;
+
+    //! Get a member, given its offset.
+    /*! \param index the (integral) index into the Struct's internal
+     *  array or its name (an Identifier or char const *)
+     *  \return the member. Assigning to it updates the Struct.
+     */
+    template<typename T>
+    Proxy operator[](T index);
 
   private:
     Struct type_;
+  };
+
+  //! A helper class so instance[member]=value can work.
+  /*! A Proxy is an Object that holds the value the member had when the Proxy was
+   *  created. Assigning to a Proxy updates both the Struct and the Proxy.
+   */
+  class Struct::Instance::Proxy : public Object
+  {
+  public:
+    //! Construct a new Proxy.
+    Proxy(Object instance, Object member);
+
+    //! Copy constructor. The new Proxy refers to the same member.
+    Proxy(Proxy const& other) = default;
+
+    //! Assignment operator.
+    template<typename T>
+    Object operator=(T const& value);
+
+    //! Assign the value that another Proxy holds.
+    Object operator=(Proxy const& other);
+
+  private:
+    Object instance_;
+    Object member_;
   };
 
   //! Define a new Struct

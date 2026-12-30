@@ -62,22 +62,51 @@ namespace Rice
     return Struct();
   }
 
+  inline Struct::Instance::Proxy::Proxy(Object instance, Object member)
+    : Object(detail::protect(rb_struct_aref, instance.value(), member.value()))
+    , instance_(instance), member_(member)
+  {
+  }
+
   template<typename T>
-  inline Object Struct::Instance::operator[](T index)
+  inline Object Struct::Instance::Proxy::operator=(T const& value)
   {
-    return rb_struct_aref(value(), ULONG2NUM(index));
+    Object o = detail::To_Ruby<T>().convert(value);
+    detail::protect(rb_struct_aset, instance_.value(), member_.value(), o.value());
+    this->set_value(o.value());
+    return o;
+  }
+
+  inline Object Struct::Instance::Proxy::operator=(Proxy const& other)
+  {
+    // This does not replace this Proxy. It calls the templated operator= above with an
+    // Object, which stores the other member's value in the Struct at this Proxy's member.
+    return *this = Object(other.value());
+  }
+
+  template<typename T>
+  inline Struct::Instance::Proxy Struct::Instance::operator[](T index)
+  {
+    return Proxy(*this, detail::To_Ruby<T>().convert(index));
   }
 
   template<>
-  inline Object Struct::Instance::operator[]<Identifier>(Identifier member)
+  inline Struct::Instance::Proxy Struct::Instance::operator[]<Identifier>(Identifier member)
   {
-    return rb_struct_aref(value(), Symbol(member));
+    return Proxy(*this, Symbol(member));
   }
 
   template<>
-  inline Object Struct::Instance::operator[]<char const*>(char const* name)
+  inline Struct::Instance::Proxy Struct::Instance::operator[]<char const*>(char const* name)
   {
     return (*this)[Identifier(name)];
+  }
+
+  template<typename T>
+  inline Object const Struct::Instance::operator[](T index) const
+  {
+    Instance instance(*this);
+    return instance[index];
   }
 }
 
@@ -95,5 +124,24 @@ namespace Rice::detail
     {
       return rb_cStruct;
     }
+  };
+
+  template<>
+  class To_Ruby<Struct::Instance::Proxy>
+  {
+  public:
+    To_Ruby() = default;
+
+    explicit To_Ruby(Arg* arg) : arg_(arg)
+    {
+    }
+
+    VALUE convert(Object const& x)
+    {
+      return x.value();
+    }
+
+  private:
+    Arg* arg_ = nullptr;
   };
 }
