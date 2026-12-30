@@ -7,6 +7,9 @@
 
 using namespace Rice;
 
+// Exported by Ruby but not declared in the headers of every version
+extern "C" int ruby_thread_has_gvl_p(void);
+
 TESTSUITE(GVL);
 
 SETUP(GVL)
@@ -84,6 +87,24 @@ TESTCASE(FunctionWithException)
     detail::no_gvl(&functionException),
     ASSERT_EQUAL("This is an exception from functionException", ex.what())
   );
+
+  // The GVL must be held again before the exception reaches the caller
+  ASSERT((ruby_thread_has_gvl_p() != 0));
+}
+
+TESTCASE(FunctionWithExceptionViaRuby)
+{
+  Module m = define_module("Testing");
+  m.define_module_function("function_exception", &functionException, NoGVL());
+
+  std::string code = R"(begin
+                          function_exception
+                        rescue => e
+                          e.message
+                        end)";
+  Object result = m.module_eval(code);
+  ASSERT_EQUAL("This is an exception from functionException", String(result).str());
+  ASSERT((ruby_thread_has_gvl_p() != 0));
 }
 
 TESTCASE(MemberFunction)
