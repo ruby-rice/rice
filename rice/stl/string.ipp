@@ -135,7 +135,11 @@ namespace Rice::detail
       bool isOwner = this->arg_ && this->arg_->isOwner();
       bool isBuffer = dynamic_cast<ReturnBuffer*>(this->arg_) ? true : false;
 
-      if (isBuffer)
+      if (value == nullptr)
+      {
+        return Qnil;
+      }
+      else if (isBuffer)
       {
         using Pointer_T = Pointer<std::string>;
         return detail::wrap(Data_Type<Pointer_T>::klass(), Data_Type<Pointer_T>::ruby_data_type(), value, isOwner);
@@ -162,6 +166,11 @@ namespace Rice::detail
 
     VALUE convert(const std::string* x)
     {
+      if (x == nullptr)
+      {
+        return Qnil;
+      }
+
       return detail::protect(rb_external_str_new, x->data(), (Length_T)x->size());
     }
 
