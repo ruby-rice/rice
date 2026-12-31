@@ -133,3 +133,28 @@ TESTCASE(std_string_pointer_null_vector)
   Array result = m.module_eval("[string_pointers[0], string_pointers[1], string_pointers.to_a]");
   ASSERT_EQUAL("[\"hello\", nil, [\"hello\", nil]]", result.inspect().str());
 }
+
+TESTCASE(std_string_pointer_buffer)
+{
+  Module m(rb_mKernel);
+  Array array = m.module_eval("[['short'], ['a string that is too long to be stored inside std::string']]");
+
+  Buffer<std::string*> buffer(array.value());
+  ASSERT_EQUAL(2u, buffer.size());
+  ASSERT_EQUAL("short", *buffer[0]);
+  ASSERT_EQUAL("a string that is too long to be stored inside std::string", *buffer[1]);
+}
+
+TESTCASE(std_string_pointer_buffer_ruby)
+{
+  define_buffer<std::string>();
+  Data_Type<Buffer<std::string*>> klass = define_buffer<std::string*>();
+
+  Module m = define_module("StringPointerBufferTest");
+  m.const_set("StringPointerBuffer", klass);
+
+  std::string code = R"(buffer = StringPointerBuffer.new([["one"], ["two"]])
+                        buffer.to_ary.map { |inner| inner.to_ary(1).first })";
+  Array result = m.module_eval(code);
+  ASSERT_EQUAL("[\"one\", \"two\"]", result.inspect().str());
+}
