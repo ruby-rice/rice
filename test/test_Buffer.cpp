@@ -350,6 +350,22 @@ TESTCASE(update_buffer_ptr)
   ASSERT_EQUAL(9, detail::From_Ruby<int>().convert(result));
 }
 
+TESTCASE(BytesCopies)
+{
+  define_buffer<int>();
+
+  Module m = define_module("BufferTesting");
+
+  // The string must not refer to the buffer's memory because it can outlive the buffer
+  std::string code = R"(buffer = Rice::Buffer≺int≻.new([1, 2, 3])
+                        bytes = buffer.bytes
+                        two = buffer.bytes(2)
+                        buffer[0] = 9
+                        [bytes.unpack("i*"), two.unpack("i*"), buffer.bytes.unpack("i*")])";
+  Array result = m.instance_eval(code);
+  ASSERT_EQUAL("[[1, 2, 3], [1, 2], [9, 2, 3]]", result.inspect().str());
+}
+
 TESTCASE(to_s)
 {
   define_buffer<unsigned char>();
