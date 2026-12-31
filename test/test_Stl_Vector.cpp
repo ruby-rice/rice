@@ -504,6 +504,29 @@ TESTCASE(DeleteAtEmpty)
   ASSERT_EQUAL("[nil, nil]", result.inspect().str());
 }
 
+TESTCASE(SliceNegativeLength)
+{
+  Class c = define_vector<std::int32_t>("IntVector");
+  Module m = define_module("Testing");
+
+  std::string code = R"(vector = Std::IntVector.new([1, 2, 3])
+                        [vector[1, -5], vector[0, -1], vector[-1, -1]])";
+  Array result = m.module_eval(code);
+  ASSERT_EQUAL("[nil, nil, nil]", result.inspect().str());
+}
+
+TESTCASE(SliceLongLength)
+{
+  Class c = define_vector<std::int32_t>("IntVector");
+  Module m = define_module("Testing");
+
+  // The second length is the largest signed 64 bit value
+  std::string code = R"(vector = Std::IntVector.new([1, 2, 3])
+                        [vector[1, 99], vector[1, 9_223_372_036_854_775_807], vector[1, 0]])";
+  Array result = m.module_eval(code);
+  ASSERT_EQUAL("[[2, 3], [2, 3], []]", result.inspect().str());
+}
+
 TESTCASE(Clone)
 {
   Module m = define_module("Testing");
