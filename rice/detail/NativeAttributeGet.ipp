@@ -44,50 +44,58 @@ namespace Rice::detail
   template<typename Attribute_T>
   inline VALUE NativeAttributeGet<Attribute_T>::operator()(std::map<std::string, VALUE>&, VALUE self)
   {
+    VALUE result = Qnil;
+
     if constexpr (std::is_member_object_pointer_v<Attribute_T>)
     {
       Receiver_T* nativeSelf = From_Ruby<Receiver_T*>().convert(self);
 
       if constexpr (std::is_fundamental_v<detail::intrinsic_type<To_Ruby_T>>)
       {
-        return To_Ruby<To_Ruby_T>(this->returnInfo_.get()).convert(nativeSelf->*attribute_);
+        result = To_Ruby<To_Ruby_T>(this->returnInfo_.get()).convert(nativeSelf->*attribute_);
       }
       else if constexpr (std::is_array_v<To_Ruby_T>)
       {
-        return To_Ruby<To_Ruby_T>(this->returnInfo_.get()).convert(nativeSelf->*attribute_);
+        result = To_Ruby<To_Ruby_T>(this->returnInfo_.get()).convert(nativeSelf->*attribute_);
       }
       else if constexpr (std::is_pointer_v<To_Ruby_T>)
       {
-        return To_Ruby<To_Ruby_T>(this->returnInfo_.get()).convert(nativeSelf->*attribute_);
+        result = To_Ruby<To_Ruby_T>(this->returnInfo_.get()).convert(nativeSelf->*attribute_);
       }
       else
       {
         // If the attribute is an object return a reference to avoid a copy (and avoid issues with
         // attributes that are not assignable, copy constructible or move constructible)
-        return To_Ruby<To_Ruby_T&>(this->returnInfo_.get()).convert(nativeSelf->*attribute_);
+        result = To_Ruby<To_Ruby_T&>(this->returnInfo_.get()).convert(nativeSelf->*attribute_);
       }
     }
     else
     {
       if constexpr (std::is_fundamental_v<detail::intrinsic_type<To_Ruby_T>>)
       {
-        return To_Ruby<To_Ruby_T>(this->returnInfo_.get()).convert(*attribute_);
+        result = To_Ruby<To_Ruby_T>(this->returnInfo_.get()).convert(*attribute_);
       }
       else if constexpr (std::is_array_v<To_Ruby_T>)
       {
-        return To_Ruby<To_Ruby_T>(this->returnInfo_.get()).convert(*attribute_);
+        result = To_Ruby<To_Ruby_T>(this->returnInfo_.get()).convert(*attribute_);
       }
       else if constexpr (std::is_pointer_v<To_Ruby_T>)
       {
-        return To_Ruby<To_Ruby_T>(this->returnInfo_.get()).convert(*attribute_);
+        result = To_Ruby<To_Ruby_T>(this->returnInfo_.get()).convert(*attribute_);
       }
       else
       {
         // If the attribute is an object return a reference to avoid a copy (and avoid issues with
         // attributes that are not assignable, copy constructible or move constructible)
-        return To_Ruby<To_Ruby_T&>(this->returnInfo_.get()).convert(*attribute_);
+        result = To_Ruby<To_Ruby_T&>(this->returnInfo_.get()).convert(*attribute_);
       }
     }
+
+    // Check if the attribute needs to keep the object it belongs to alive
+    std::vector<std::optional<VALUE>> rubyValues;
+    this->checkKeepAlive(self, result, rubyValues);
+
+    return result;
   }
 
   template<typename Attribute_T>
