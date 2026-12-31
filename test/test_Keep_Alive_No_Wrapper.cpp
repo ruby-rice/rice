@@ -51,6 +51,14 @@ namespace
       return pets;
     }
 
+    // Returns an array of arrays
+    Object getPetGroups(void)
+    {
+      Array groups;
+      groups.push(this->getPets(), false);
+      return groups;
+    }
+
     Object getPetsByName(void)
     {
       Hash pets;
@@ -90,6 +98,7 @@ TESTCASE(test_keep_alive_no_wrapper)
   define_class<Zoo>("Zoo")
     .define_constructor(Constructor<Zoo>())
     .define_method("get_pets", &Zoo::getPets, Return().keepAlive())
+    .define_method("get_pet_groups", &Zoo::getPetGroups, Return().keepAlive())
     .define_method("get_pets_by_name", &Zoo::getPetsByName, Return().keepAlive())
     .define_method("pet_count", &Zoo::petCount, Return().keepAlive());
 
@@ -97,19 +106,16 @@ TESTCASE(test_keep_alive_no_wrapper)
   Module m = define_module("TestingModule");
   Array pets = m.module_eval(R"(pets = 100.times.map { Zoo.new.get_pets.last }
                                 pets += 100.times.map { Zoo.new.get_pets_by_name["Lion"] }
+                                pets += 100.times.map { Zoo.new.get_pet_groups.first.last }
                                 GC.start
                                 pets)");
-  ASSERT_EQUAL(200, pets.size());
-  ASSERT_EQUAL(200, Zoo::count);
+  ASSERT_EQUAL(300, pets.size());
+  ASSERT_EQUAL(300, Zoo::count);
 
   Object names = m.instance_eval("Zoo.new.get_pets.map(&:get_name)");
   ASSERT_EQUAL(R"(["Bear", "Tiger", "Lion"])", names.inspect().str());
 
-  // Integers cannot keep a zoo alive
-  ASSERT_EXCEPTION_CHECK(
-    Exception,
-    m.module_eval("Zoo.new.pet_count"),
-    ASSERT_EQUAL("wrong argument type Integer (expected wrapped C++ object)",
-                 ex.what())
-  );
+  // Integers do not refer to the zoo, so keepAlive has no effect
+  Object count = m.module_eval("Zoo.new.pet_count");
+  ASSERT_EQUAL("3", count.inspect().str());
 }

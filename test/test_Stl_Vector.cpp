@@ -1837,3 +1837,28 @@ TESTCASE(IterateOptional)
   Array elements = m.module_eval("Testing.optional_vector.map { |element| element }");
   ASSERT_EQUAL("[1, nil]", elements.inspect().str());
 }
+
+namespace
+{
+  // Get elements using each of the methods that access a single element
+  std::string accessElements(std::string function)
+  {
+    Module m = define_module("Testing");
+    Object result = m.module_eval("vector = Testing." + function + "\n[vector.first, vector[1], vector.last]");
+    return result.inspect().str();
+  }
+}
+
+TESTCASE(AccessConvertedElements)
+{
+  Module m = define_module("Testing");
+  m.define_module_function("optionals", []() { return std::vector<std::optional<bool>>{ true, std::nullopt, false }; });
+  m.define_module_function("variants", []() { return std::vector<std::variant<int, std::string>>{ 1, std::string("two"), 3 }; });
+  m.define_module_function("string_views", []() { return std::vector<std::string_view>{ "one", "two", "three" }; });
+  m.define_module_function("objects", []() { return std::vector<Object>{ String("one"), Symbol("two"), String("three") }; });
+
+  ASSERT_EQUAL("[true, nil, false]", accessElements("optionals"));
+  ASSERT_EQUAL("[1, \"two\", 3]", accessElements("variants"));
+  ASSERT_EQUAL("[\"one\", \"two\", \"three\"]", accessElements("string_views"));
+  ASSERT_EQUAL("[\"one\", :two, \"three\"]", accessElements("objects"));
+}
