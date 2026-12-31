@@ -180,8 +180,8 @@ namespace Rice::detail
       }
     }
 
-    // Check return value
-    if (this->returnInfo_->isKeepAlive())
+    // Check return value. There is nothing to keep alive if it is nil.
+    if (this->returnInfo_->isKeepAlive() && returnValue != Qnil)
     {
       WrapperBase::addKeepAlive(returnValue, self);
     }
