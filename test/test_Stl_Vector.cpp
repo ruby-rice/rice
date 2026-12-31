@@ -601,6 +601,33 @@ TESTCASE(UniqueVector)
 
 namespace
 {
+  struct Item
+  {
+    int value = 1;
+  };
+}
+
+TESTCASE(MissingObjects)
+{
+  define_class<Item>("Item")
+    .define_constructor(Constructor<Item>());
+  define_vector<Item>("ItemVector");
+  define_vector<Item*>("ItemPointerVector");
+
+  Module m = define_module("Testing");
+
+  std::string code = R"(vector = Std::ItemVector.new
+                        [vector.first, vector.last, vector[0], vector[-1]])";
+  Array result = m.module_eval(code);
+  ASSERT_EQUAL("[nil, nil, nil, nil]", result.inspect().str());
+
+  Data_Object<std::vector<Item*>> pointers(new std::vector<Item*>{ nullptr }, true);
+  Object item = pointers.call("[]", 0);
+  ASSERT(item.is_nil());
+}
+
+namespace
+{
   class NotComparable
   {
   public:

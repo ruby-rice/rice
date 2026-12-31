@@ -153,3 +153,28 @@ TESTCASE(test_return)
   Object index = column.call("index");
   ASSERT_EQUAL(3, detail::From_Ruby<int>().convert(index));
 }
+
+namespace
+{
+  class Nest
+  {
+  public:
+    Listener* missing()
+    {
+      return nullptr;
+    }
+  };
+}
+
+TESTCASE(test_return_nil)
+{
+  define_class<Listener>("Listener");
+
+  define_class<Nest>("Nest")
+    .define_constructor(Constructor<Nest>())
+    .define_method("missing", &Nest::missing, Return().keepAlive());
+
+  Module m = define_module("TestingModule");
+  Object result = m.module_eval("Nest.new.missing");
+  ASSERT(result.is_nil());
+}
