@@ -19,7 +19,9 @@ namespace Rice::detail
     char* name = abi::__cxa_demangle(mangled_name, 0, 0, &status);
     if (name)
     {
-      return name;
+      std::string result = name;
+      free(name);
+      return result;
     }
     else
     {

@@ -55,6 +55,7 @@ namespace Rice::detail
     template<typename T, bool isBuffer>
     static void verify_type();
 
+    static Exception createArgumentError(const std::string& message);
     static std::map<std::string, VALUE> readRubyArgs(size_t argc, const VALUE* argv);
     std::vector<std::optional<VALUE>> getRubyValues(std::map<std::string, VALUE> values, bool validate);
     ParameterAbstract* getParameterByName(std::string name);
