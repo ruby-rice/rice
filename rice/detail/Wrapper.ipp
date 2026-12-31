@@ -93,7 +93,7 @@ namespace Rice::detail
   template <typename T>
   inline Wrapper<T&>::~Wrapper()
   {
-    Registries::instance.instances.remove(this->get(this->rb_data_type_));
+    Registries::instance.instances.remove(this->get(this->rb_data_type_), this->rb_data_type_);
   }
 
   template <typename T>
@@ -122,7 +122,7 @@ namespace Rice::detail
   template <typename T>
   inline Wrapper<T*>::~Wrapper()
   {
-    Registries::instance.instances.remove(this->get(this->rb_data_type_));
+    Registries::instance.instances.remove(this->get(this->rb_data_type_), this->rb_data_type_);
 
     if constexpr (is_complete_v<T>)
     {
@@ -165,7 +165,7 @@ namespace Rice::detail
   template <typename T>
   inline Wrapper<T**>::~Wrapper()
   {
-    Registries::instance.instances.remove(this->get(this->rb_data_type_));
+    Registries::instance.instances.remove(this->get(this->rb_data_type_), this->rb_data_type_);
 
     if constexpr (is_complete_v<T>)
     {
@@ -212,12 +212,12 @@ namespace Rice::detail
   template <typename T>
   inline VALUE wrapReference(VALUE klass, rb_data_type_t* rb_data_type, T& data, bool isOwner)
   {
-    VALUE result = Registries::instance.instances.lookup(&data, isOwner);
+    VALUE result = Registries::instance.instances.lookup(&data, rb_data_type, isOwner);
     if (result == Qnil)
     {
       WrapperBase* wrapper = new Wrapper<T&>(rb_data_type, data);
       result = TypedData_Wrap_Struct(klass, rb_data_type, wrapper);
-      Registries::instance.instances.add(&data, result, isOwner);
+      Registries::instance.instances.add(&data, rb_data_type, result, isOwner);
     }
     return result;
   }
@@ -272,7 +272,7 @@ namespace Rice::detail
   template <typename T>
   inline VALUE wrap(VALUE klass, rb_data_type_t* rb_data_type, T* data, bool isOwner)
   {
-    VALUE result = Registries::instance.instances.lookup(data, isOwner);
+    VALUE result = Registries::instance.instances.lookup(data, rb_data_type, isOwner);
 
     if (result != Qnil)
       return result;
@@ -280,7 +280,7 @@ namespace Rice::detail
     WrapperBase* wrapper = new Wrapper<T*>(rb_data_type, data, isOwner);
     result = TypedData_Wrap_Struct(klass, rb_data_type, wrapper);
 
-    Registries::instance.instances.add(data, result, isOwner);
+    Registries::instance.instances.add(data, rb_data_type, result, isOwner);
     return result;
   };
 
@@ -352,14 +352,14 @@ namespace Rice::detail
     TypedData_Get_Struct(value, Wrapper_T, rb_data_type, wrapper);
     if (wrapper)
     {
-      Registries::instance.instances.remove(wrapper->get(rb_data_type));
+      Registries::instance.instances.remove(wrapper->get(rb_data_type), wrapper->rb_data_type());
       delete wrapper;
     }
 
     wrapper = new Wrapper_T(rb_data_type, data, true);
     RTYPEDDATA_DATA(value) = wrapper;
 
-    Registries::instance.instances.add(data, value, true);
+    Registries::instance.instances.add(data, rb_data_type, value, true);
 
     // Copy keepAlive references from the source object (used by initialize_copy
     // so that cloned containers directly protect the same Ruby objects)

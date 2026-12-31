@@ -16,12 +16,12 @@ namespace Rice::detail
     };
 
     template <typename T>
-    VALUE lookup(T* cppInstance, bool isOwner);
+    VALUE lookup(T* cppInstance, rb_data_type_t* rb_data_type, bool isOwner);
 
     template <typename T>
-    void add(T* cppInstance, VALUE rubyInstance, bool isOwner);
+    void add(T* cppInstance, rb_data_type_t* rb_data_type, VALUE rubyInstance, bool isOwner);
 
-    void remove(void* cppInstance);
+    void remove(void* cppInstance, rb_data_type_t* rb_data_type);
     void clear();
 
   public:
@@ -30,7 +30,10 @@ namespace Rice::detail
   private:
     bool shouldTrack(bool isOwner) const;
 
-    std::map<void*, VALUE> objectMap_;
+    // The key includes the type because different objects can have the same address. For example,
+    // an object and its first member.
+    using Key_T = std::pair<void*, rb_data_type_t*>;
+    std::map<Key_T, VALUE> objectMap_;
   };
 } // namespace Rice::detail
 

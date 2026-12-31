@@ -74,7 +74,7 @@ namespace Rice::detail
   template<typename T>
   Wrapper<std::unique_ptr<T>>::~Wrapper()
   {
-    Registries::instance.instances.remove(this->get(this->rb_data_type_));
+    Registries::instance.instances.remove(this->get(this->rb_data_type_), this->rb_data_type_);
   }
 
   template<typename T>
