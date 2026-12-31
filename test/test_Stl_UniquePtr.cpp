@@ -300,3 +300,42 @@ TESTCASE(UniquePtrConstT)
   Object result = m.instance_eval(code);
   ASSERT_EQUAL(42, detail::From_Ruby<int>().convert(result.value()));
 }
+
+namespace
+{
+  std::unique_ptr<MyClass> emptyPointer()
+  {
+    return std::unique_ptr<MyClass>();
+  }
+}
+
+TESTCASE(RespondTo)
+{
+  Module m = define_module("RespondToTest");
+
+  // Check methods defined on the pointer, on the object it holds, and on neither
+  std::string code = R"(pointer = Factory.new.transfer
+                        [:get, :set_flag, :no_such_method].map { |name| pointer.respond_to?(name) })";
+  Array result = m.module_eval(code);
+  ASSERT_EQUAL("[true, true, false]", result.inspect().str());
+}
+
+TESTCASE(RespondToMethod)
+{
+  Module m = define_module("RespondToTest");
+
+  std::string code = R"(pointer = Factory.new.transfer
+                        pointer.method(:set_flag).call(5)
+                        pointer.get.respond_to?(:set_flag))";
+  Object result = m.module_eval(code);
+  ASSERT_EQUAL(Qtrue, result.value());
+}
+
+TESTCASE(RespondToEmpty)
+{
+  Module m = define_module("RespondToTest");
+  m.define_module_function("empty_pointer", &emptyPointer);
+
+  Array result = m.module_eval("[:get, :set_flag].map { |name| empty_pointer.respond_to?(name) }");
+  ASSERT_EQUAL("[true, false]", result.inspect().str());
+}
