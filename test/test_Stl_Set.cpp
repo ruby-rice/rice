@@ -966,3 +966,53 @@ TESTCASE(Count)
   Array result = m.module_eval(code);
   ASSERT_EQUAL("[3, 1, 0]", result.inspect().str());
 }
+
+namespace
+{
+  struct Animal
+  {
+    static inline int count = 0;
+
+    Animal(int legs) : legs(legs)
+    {
+      count++;
+    }
+
+    Animal(const Animal& other) : legs(other.legs)
+    {
+      count++;
+    }
+
+    ~Animal()
+    {
+      legs = -1;
+      count--;
+    }
+
+    bool operator<(const Animal& other) const
+    {
+      return legs < other.legs;
+    }
+
+    int legs;
+  };
+}
+
+TESTCASE(ToArrayObjects)
+{
+  define_class<Animal>("Animal")
+    .define_attr("legs", &Animal::legs, Rice::AttrAccess::Read);
+
+  Module m = define_module("Testing");
+  m.define_module_function("animals", []() { return std::set<Animal>{ Animal(2), Animal(4), Animal(6) }; });
+
+  Object legs = m.module_eval("Testing.animals.to_a.map(&:legs)");
+  ASSERT_EQUAL("[2, 4, 6]", legs.inspect().str());
+
+  // The elements keep their set alive
+  Array elements = m.module_eval(R"(elements = 100.times.flat_map { Testing.animals.to_a }
+                                    GC.start
+                                    elements)");
+  ASSERT_EQUAL(300, elements.size());
+  ASSERT((Animal::count >= 300));
+}
