@@ -71,7 +71,7 @@ namespace Rice
   template<typename T>
   inline Object Struct::Instance::Proxy::operator=(T const& value)
   {
-    Object o = detail::To_Ruby<T>().convert(value);
+    Object o = detail::To_Ruby<detail::remove_cv_recursive_t<T>>().convert(value);
     detail::protect(rb_struct_aset, instance_.value(), member_.value(), o.value());
     this->set_value(o.value());
     return o;
@@ -87,7 +87,7 @@ namespace Rice
   template<typename T>
   inline Struct::Instance::Proxy Struct::Instance::operator[](T index)
   {
-    return Proxy(*this, detail::To_Ruby<T>().convert(index));
+    return Proxy(*this, detail::To_Ruby<detail::remove_cv_recursive_t<T>>().convert(index));
   }
 
   template<>

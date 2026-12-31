@@ -87,7 +87,7 @@ namespace Rice
   template<typename T>
   inline Object Array::unshift(T const& obj)
   {
-    return detail::protect(rb_ary_unshift, value(), detail::To_Ruby<T>().convert(obj));
+    return detail::protect(rb_ary_unshift, value(), detail::To_Ruby<detail::remove_cv_recursive_t<T>>().convert(obj));
   }
 
   inline Object Array::shift()
@@ -135,7 +135,7 @@ namespace Rice
   template<typename T>
   Object Array::Proxy::operator=(T const& value)
   {
-    Object o = detail::To_Ruby<T>().convert(value);
+    Object o = detail::To_Ruby<detail::remove_cv_recursive_t<T>>().convert(value);
     detail::protect(rb_ary_store, array_.value(), index_, o.value());
     this->set_value(o.value());
     return o;

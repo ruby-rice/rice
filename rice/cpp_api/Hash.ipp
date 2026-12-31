@@ -23,7 +23,7 @@ namespace Rice
   template<typename T>
   inline Object Hash::Proxy::operator=(T const& value)
   {
-    Object o = detail::To_Ruby<T>().convert(value);
+    Object o = detail::To_Ruby<detail::remove_cv_recursive_t<T>>().convert(value);
     detail::protect(rb_hash_aset, hash_.value(), key_.value(), o.value());
     this->set_value(o.value());
     return o;
@@ -39,20 +39,20 @@ namespace Rice
   template<typename Key_T>
   inline Object const Hash::operator[](Key_T const& key) const
   {
-    Object ruby_key(detail::To_Ruby<Key_T>().convert(key));
+    Object ruby_key(detail::To_Ruby<detail::remove_cv_recursive_t<Key_T>>().convert(key));
     return detail::protect(rb_hash_aref, this->value(), ruby_key.value());
   }
 
   template<typename Key_T>
   inline Hash::Proxy Hash::operator[](Key_T const& key)
   {
-    return Proxy(*this, detail::To_Ruby<Key_T>().convert(key));
+    return Proxy(*this, detail::To_Ruby<detail::remove_cv_recursive_t<Key_T>>().convert(key));
   }
 
   template<typename Value_T, typename Key_T>
   inline Value_T Hash::get(Key_T const& key) const
   {
-    Object ruby_key(detail::To_Ruby<Key_T>().convert(key));
+    Object ruby_key(detail::To_Ruby<detail::remove_cv_recursive_t<Key_T>>().convert(key));
     Object value(operator[](ruby_key));
     try
     {

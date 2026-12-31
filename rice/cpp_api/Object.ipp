@@ -66,7 +66,7 @@ namespace Rice
   template<typename T>
   inline void Object::iv_set(Identifier name, T const& value)
   {
-    detail::protect(rb_ivar_set, this->validated_value(), name.id(), detail::To_Ruby<T>().convert(value));
+    detail::protect(rb_ivar_set, this->validated_value(), name.id(), detail::To_Ruby<detail::remove_cv_recursive_t<T>>().convert(value));
   }
 
   inline int Object::compare(Object const& other) const
