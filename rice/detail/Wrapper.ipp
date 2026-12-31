@@ -2,10 +2,14 @@
 
 namespace Rice::detail
 {
+  // Does nothing if the object does not wrap a C++ object, for example integers, strings and nil,
+  // because then it does not refer to memory owned by keepAlive
   inline void WrapperBase::addKeepAlive(VALUE object, VALUE keepAlive)
   {
-    WrapperBase* wrapper = getWrapper(object);
-    wrapper->addKeepAlive(keepAlive);
+    if (isWrapped(object))
+    {
+      getWrapper(object)->addKeepAlive(keepAlive);
+    }
   }
 
   inline bool WrapperBase::isConst(VALUE object)
@@ -287,7 +291,7 @@ namespace Rice::detail
   template <typename T>
   inline T* unwrap(VALUE value, rb_data_type_t* rb_data_type, bool takeOwnership)
   {
-    if (rb_type(value) != RUBY_T_DATA || !RTYPEDDATA_P(value) || RTYPEDDATA_TYPE(value)->data != RICE_DATA_TYPE)
+    if (!isWrapped(value))
     {
       std::string message = "The Ruby object does not wrap a C++ object. It is actually a " +
         std::string(detail::protect(rb_obj_classname, value)) + ".";
@@ -341,6 +345,12 @@ namespace Rice::detail
     #if defined(__GNUC__) || defined(__clang__)
     #pragma GCC diagnostic pop
     #endif
+  }
+
+  // Does the Ruby object wrap a C++ object?
+  inline bool isWrapped(VALUE value)
+  {
+    return rb_type(value) == RUBY_T_DATA && RTYPEDDATA_P(value) && RTYPEDDATA_TYPE(value)->data == RICE_DATA_TYPE;
   }
 
   template <typename T>

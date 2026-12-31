@@ -185,14 +185,46 @@ namespace Rice::detail
       Arg* arg = parameters_[i]->arg();
       if (arg->isKeepAlive())
       {
-        WrapperBase::addKeepAlive(self, rubyValues[i].value());
+        getWrapper(self)->addKeepAlive(rubyValues[i].value());
       }
     }
 
-    // Check return value. There is nothing to keep alive if it is nil.
-    if (this->returnInfo_->isKeepAlive() && returnValue != Qnil)
+    // Check return value
+    if (this->returnInfo_->isKeepAlive())
     {
-      WrapperBase::addKeepAlive(returnValue, self);
+      keepAliveReturn(returnValue, self);
+    }
+  }
+
+  inline void Native::keepAliveReturn(VALUE returnValue, VALUE self)
+  {
+    switch (rb_type(returnValue))
+    {
+      case T_NIL:
+        // There is nothing to keep alive
+        break;
+      case T_ARRAY:
+        // The elements refer to self, not the array
+        for (long i = 0; i < RARRAY_LEN(returnValue); i++)
+        {
+          WrapperBase::addKeepAlive(protect(rb_ary_entry, returnValue, i), self);
+        }
+        break;
+      case T_HASH:
+      {
+        // The keys and values refer to self, not the hash
+        using Function_T = void(*)(VALUE, int(*)(VALUE, VALUE, VALUE), VALUE);
+        auto block = [](VALUE key, VALUE value, VALUE self) -> int
+        {
+          WrapperBase::addKeepAlive(key, self);
+          WrapperBase::addKeepAlive(value, self);
+          return ST_CONTINUE;
+        };
+        protect<Function_T>(rb_hash_foreach, returnValue, block, self);
+        break;
+      }
+      default:
+        getWrapper(returnValue)->addKeepAlive(self);
     }
   }
 

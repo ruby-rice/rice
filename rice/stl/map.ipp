@@ -179,7 +179,7 @@ namespace Rice
           });
 
           return result;
-        }, Return().setValue());
+        }, Return().setValue().keepAlive());
       }
 
       void define_to_s()
