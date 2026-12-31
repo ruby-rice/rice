@@ -14,7 +14,6 @@ namespace Rice::detail
   {
   public:
     Wrapper(rb_data_type_t* rb_data_type, std::unique_ptr<T>&& data);
-    ~Wrapper();
     void* get(rb_data_type_t* requestedType) override;
 
   private:

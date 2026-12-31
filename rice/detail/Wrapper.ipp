@@ -87,7 +87,7 @@ namespace Rice::detail
   template <typename T>
   inline Wrapper<T&>::~Wrapper()
   {
-    Registries::instance.instances.remove(this->get(this->rb_data_type_), this->rb_data_type_);
+    Registries::instance.instances.remove(this);
   }
 
   template <typename T>
@@ -116,7 +116,7 @@ namespace Rice::detail
   template <typename T>
   inline Wrapper<T*>::~Wrapper()
   {
-    Registries::instance.instances.remove(this->get(this->rb_data_type_), this->rb_data_type_);
+    Registries::instance.instances.remove(this);
 
     if constexpr (is_complete_v<T>)
     {
@@ -159,7 +159,7 @@ namespace Rice::detail
   template <typename T>
   inline Wrapper<T**>::~Wrapper()
   {
-    Registries::instance.instances.remove(this->get(this->rb_data_type_), this->rb_data_type_);
+    Registries::instance.instances.remove(this);
 
     if constexpr (is_complete_v<T>)
     {
@@ -352,7 +352,7 @@ namespace Rice::detail
     TypedData_Get_Struct(value, Wrapper_T, rb_data_type, wrapper);
     if (wrapper)
     {
-      Registries::instance.instances.remove(wrapper->get(rb_data_type), wrapper->rb_data_type());
+      Registries::instance.instances.remove(wrapper);
       delete wrapper;
     }
 
