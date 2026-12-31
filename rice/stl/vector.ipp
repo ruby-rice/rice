@@ -301,9 +301,15 @@ namespace Rice
       void define_modify_methods()
       {
         klass_.define_method("clear", &T::clear)
-          .define_method("delete_at", [](T& vector, const size_t& pos) -> std::optional<Value_T>
+          .define_method("delete_at", [this](T& vector, Difference_T index) -> std::optional<Value_T>
           {
-            auto iter = vector.begin() + pos;
+            index = normalizeIndex(vector.size(), index);
+            if (index < 0 || index >= (Difference_T)vector.size())
+            {
+              return std::nullopt;
+            }
+
+            auto iter = vector.begin() + index;
 
             if constexpr (std::is_copy_assignable_v<Value_T>)
             {
