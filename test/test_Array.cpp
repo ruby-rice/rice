@@ -710,3 +710,14 @@ TESTCASE(iterator_std_advance)
   std::advance(it, -2);
   ASSERT_EQUAL(20, detail::From_Ruby<int>().convert(it->value()));
 }
+
+TESTCASE(const_char_pointer)
+{
+  const char* value = "value";
+
+  Array a;
+  a.push(value, false);
+  a.unshift(value);
+  a[2] = value;
+  ASSERT_EQUAL(R"(["value", "value", "value"])", a.inspect().str());
+}
