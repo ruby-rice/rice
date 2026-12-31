@@ -48,7 +48,7 @@ namespace Rice
         end
 
         define_method(:respond_to_missing?) do |method_name, include_private = false|
-          self.get.send(method_name, *args, &block)
+          self.get.respond_to?(method_name, include_private)
         end
       )");
     }
