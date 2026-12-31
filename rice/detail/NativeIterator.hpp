@@ -10,7 +10,9 @@ namespace Rice::detail
     using NativeIterator_T = NativeIterator<T, Iterator_Func_T>;
     using Iterator_T = typename function_traits<Iterator_Func_T>::return_type;
     using Value_T = typename std::iterator_traits<Iterator_T>::value_type;
-    using Reference_T = typename std::iterator_traits<Iterator_T>::reference;
+    // Do not use std::iterator_traits because its reference type can be wrong for iterators that
+    // return elements by value
+    using Reference_T = decltype(*std::declval<Iterator_T&>());
     using Difference_T = typename std::iterator_traits<Iterator_T>::difference_type;
     using To_Ruby_T = remove_cv_recursive_t<Reference_T>;
 
