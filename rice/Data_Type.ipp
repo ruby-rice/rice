@@ -65,8 +65,8 @@ namespace Rice
       rb_data_type_->parent = Data_Type<Base_T>::ruby_data_type();
     }
 
-    auto instances = unbound_instances();
-    for (auto instance: instances)
+    std::set<Data_Type<T>*>& instances = unbound_instances();
+    for (Data_Type<T>* instance: instances)
     {
       instance->set_value(klass);
     }
@@ -142,6 +142,12 @@ namespace Rice
     {
       unbound_instances().insert(this);
     }
+  }
+
+  template<typename T>
+  inline Data_Type<T>::~Data_Type()
+  {
+    unbound_instances().erase(this);
   }
 
   template<typename T>

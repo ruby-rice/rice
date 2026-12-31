@@ -28,6 +28,9 @@ namespace Rice
      */
     Data_Type(Module const & v);
 
+    //! Destructor. Stops tracking this instance if its type was never bound.
+    ~Data_Type();
+
     //! Return the Ruby class.
     /*! \return the ruby class to which the type is bound.
      */
