@@ -63,7 +63,14 @@ namespace Rice
       }
       case RUBY_T_STRING:
       {
-        this->m_size = RSTRING_LEN(value);
+        // Convert bytes to number of elements. Any leftover bytes get their own element, padded with zeros.
+        size_t length = RSTRING_LEN(value);
+        this->m_size = length / sizeof(T);
+        if (length % sizeof(T) != 0)
+        {
+          this->m_size++;
+        }
+
         if constexpr (std::is_same_v<T, char>)
         {
           // Add 2 for null characters (string and wstring)
@@ -73,7 +80,7 @@ namespace Rice
         {
           this->m_buffer = new T[this->m_size]();
         }
-        memcpy((void*)this->m_buffer, RSTRING_PTR(value), this->m_size);
+        memcpy((void*)this->m_buffer, RSTRING_PTR(value), length);
 
         this->m_owner = true;
         break;
