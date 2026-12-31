@@ -218,6 +218,12 @@ namespace Rice
 
         klass_.define_method("[]", [this](T& vector, Difference_T start, Difference_T length) -> VALUE
         {
+          // Same as a Ruby array
+          if (length < 0)
+          {
+            return Qnil;
+          }
+
           start = normalizeIndex(vector.size(), start);
           if (start < 0 || start >= (Difference_T)vector.size())
           {
@@ -229,7 +235,7 @@ namespace Rice
 
             // Ruby does not throw an exception when the length is too long
             Difference_T size = (Difference_T)vector.size();
-            if (start + length > size)
+            if (length > size - start)
             {
               length = size - start;
             }
