@@ -905,3 +905,44 @@ TESTCASE(KeepAliveMerge)
   ASSERT_EQUAL("instance1", detail::From_Ruby<std::string>().convert(result[0].value()));
   ASSERT_EQUAL("instance2", detail::From_Ruby<std::string>().convert(result[1].value()));
 }
+
+namespace
+{
+  // Returns the result of calling each method on {1, 2} with the sets {1, 2}, {1, 2, 3}, {1} and {1, 4}
+  std::string compareSets(std::string methods)
+  {
+    define_set<int>("IntSet");
+    Module m = define_module("SetComparisonTest");
+
+    std::string code = R"(create = lambda do |*values|
+                            values.each_with_object(Std::IntSet.new) { |value, set| set << value }
+                          end
+                          set = create.call(1, 2)
+                          others = [create.call(1, 2), create.call(1, 2, 3), create.call(1), create.call(1, 4)]
+                          )" + methods + R"(.map do |method|
+                            others.map { |other| set.send(method, other) }
+                          end)";
+    Array result = m.module_eval(code);
+    return result.inspect().str();
+  }
+}
+
+TESTCASE(CompareProperSubset)
+{
+  ASSERT_EQUAL("[[false, true, false, false], [false, true, false, false]]", compareSets("[:<, :proper_subset?]"));
+}
+
+TESTCASE(CompareProperSuperset)
+{
+  ASSERT_EQUAL("[[false, false, true, false], [false, false, true, false]]", compareSets("[:>, :proper_superset?]"));
+}
+
+TESTCASE(CompareSubset)
+{
+  ASSERT_EQUAL("[[true, true, false, false], [true, true, false, false]]", compareSets("[:<=, :subset?]"));
+}
+
+TESTCASE(CompareSuperset)
+{
+  ASSERT_EQUAL("[[true, false, true, false], [true, false, true, false]]", compareSets("[:>=, :superset?]"));
+}

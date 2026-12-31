@@ -154,14 +154,26 @@ namespace Rice
 
             return result;
           }, Arg("other"))
-          .define_method("<", [](const T& self, const T& other) -> bool
+          .define_method("<=", [](const T& self, const T& other) -> bool
           {
             return std::includes(other.begin(), other.end(),
                                  self.begin(), self.end());
           }, Arg("other"))
-          .define_method(">", [](const T& self, const T& other) -> bool
+          .define_method(">=", [](const T& self, const T& other) -> bool
           {
             return std::includes(self.begin(), self.end(),
+                                 other.begin(), other.end());
+          }, Arg("other"))
+          .define_method("<", [](const T& self, const T& other) -> bool
+          {
+            return self.size() < other.size() &&
+                   std::includes(other.begin(), other.end(),
+                                 self.begin(), self.end());
+          }, Arg("other"))
+          .define_method(">", [](const T& self, const T& other) -> bool
+          {
+            return self.size() > other.size() &&
+                   std::includes(self.begin(), self.end(),
                                  other.begin(), other.end());
           }, Arg("other"));
 
@@ -169,9 +181,9 @@ namespace Rice
         rb_define_alias(klass_, "union", "|");
         rb_define_alias(klass_, "difference", "-");
         rb_define_alias(klass_, "proper_subset?", "<");
-        rb_define_alias(klass_, "subset?", "<");
+        rb_define_alias(klass_, "subset?", "<=");
         rb_define_alias(klass_, "proper_superset?", ">");
-        rb_define_alias(klass_, "superset?", ">");
+        rb_define_alias(klass_, "superset?", ">=");
       }
 
       void define_enumerable()
