@@ -376,24 +376,24 @@ namespace Rice
           // Check the inner value is also an array
           Array inner(outer[(detail::Length_T)i].value());
 
-          // Allocate inner buffer
-          this->m_buffer[i] = new T[inner.size()]();
-
           if constexpr (std::is_fundamental_v<Intrinsic_T>)
           {
+            // Allocate inner buffer
+            this->m_buffer[i] = new T[inner.size()]();
+
             String packed = inner.pack<Intrinsic_T>();
             memcpy((void*)this->m_buffer[i], RSTRING_PTR(packed.value()), RSTRING_LEN(packed.value()));
           }
           // This is for std::string, should be a 1 length array
           else
           {
-            detail::From_Ruby<Intrinsic_T*> fromRuby;
             if (inner.size() != 1)
             {
               throw Exception(rb_eTypeError, "Expected inner array size 1 for type %s* but got %ld",
                 detail::TypeDetail<T>().name().c_str(), inner.size());
             }
-            this->m_buffer[i] = fromRuby.convert(inner[0].value());
+            // Copy the value since the buffer owns it
+            this->m_buffer[i] = new T(detail::From_Ruby<Intrinsic_T>().convert(inner[0].value()));
           }
         }
 
