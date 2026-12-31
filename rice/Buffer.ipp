@@ -274,7 +274,7 @@ namespace Rice
     else
     {
       detail::Length_T length = (detail::Length_T)(count * sizeof(T));
-      return detail::protect(rb_str_new_static, (const char*)this->m_buffer, length);
+      return detail::protect(rb_str_new, (const char*)this->m_buffer, length);
     }
   }
 
@@ -293,7 +293,9 @@ namespace Rice
     }
     else if constexpr (std::is_fundamental_v<T>)
     {
-      VALUE string = this->bytes(count);
+      // This string is only used here so it does not need to copy the buffer like bytes does
+      detail::Length_T length = (detail::Length_T)(count * sizeof(T));
+      VALUE string = detail::protect(rb_str_new_static, (const char*)this->m_buffer, length);
       return String(string).unpack<T>();
     }
     else
@@ -506,7 +508,7 @@ namespace Rice
     {
       T** begin = this->m_buffer;
       detail::Length_T length = (detail::Length_T)(count * sizeof(T*));
-      return detail::protect(rb_str_new_static, (const char*)*begin, length);
+      return detail::protect(rb_str_new, (const char*)*begin, length);
     }
   }
 
@@ -698,7 +700,7 @@ namespace Rice
     {
       T** begin = this->m_buffer;
       detail::Length_T length = (detail::Length_T)(count * sizeof(T*));
-      return detail::protect(rb_str_new_static, (const char*)*begin, length);
+      return detail::protect(rb_str_new, (const char*)*begin, length);
     }
   }
 
