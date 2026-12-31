@@ -9,8 +9,9 @@ namespace Rice
     wrapper->ruby_mark();
 
     // Get the underlying data and call custom mark function (if any)
-    // Use the wrapper's stored rb_data_type to avoid type mismatch
-    T* data = static_cast<T*>(wrapper->get(Data_Type<T>::ruby_data_type()));
+    // Use the wrapper's stored rb_data_type because T may have been unbound, or bound again, since
+    // the object was created. That would raise an exception during garbage collection.
+    T* data = static_cast<T*>(wrapper->get(wrapper->rb_data_type()));
     ruby_mark<T>(data);
   }
 

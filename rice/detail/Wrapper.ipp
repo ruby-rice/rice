@@ -23,6 +23,11 @@ namespace Rice::detail
     return this->isConst_;
   }
 
+  inline rb_data_type_t* WrapperBase::rb_data_type() const
+  {
+    return this->rb_data_type_;
+  }
+
   inline void WrapperBase::ruby_mark()
   {
     for (VALUE value : this->keepAlive_)
