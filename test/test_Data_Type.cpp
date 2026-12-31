@@ -15,6 +15,7 @@ namespace
   class MyClass2;
   class MyClass3;
   class KlassTestClass;
+  class Processor;
 }
 
 SETUP(Data_Type)
@@ -29,6 +30,7 @@ TEARDOWN(Data_Type)
   Data_Type<MyClass2>::unbind();
   Data_Type<MyClass3>::unbind();
   Data_Type<KlassTestClass>::unbind();
+  Data_Type<Processor>::unbind();
   rb_gc_start();
 }
 

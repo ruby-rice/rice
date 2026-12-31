@@ -19,6 +19,7 @@ namespace
   class MyClass8;
   class MyClass9;
   class MyClass10;
+  class Container;
 }
 
 SETUP(Overloads)
@@ -50,6 +51,7 @@ SETUP(Overloads)
 
 TEARDOWN(Overloads)
 {
+  Data_Type<Container>::unbind();
   rb_gc_start();
 }
 

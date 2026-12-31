@@ -12,6 +12,11 @@ TESTSUITE(Inheritance);
 
 namespace
 {
+  class Processor;
+}
+
+namespace
+{
   enum class NotificationType
   {
     Email,
@@ -82,6 +87,7 @@ SETUP(Inheritance)
 
 TEARDOWN(Inheritance)
 {
+  Data_Type<Processor>::unbind();
   rb_gc_start();
 }
 

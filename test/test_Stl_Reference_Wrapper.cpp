@@ -63,6 +63,7 @@ SETUP(ReferenceWrapper)
 
 TEARDOWN(ReferenceWrapper)
 {
+  Data_Type<MyClass>::unbind();
   rb_gc_start();
 }
 

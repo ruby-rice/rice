@@ -52,6 +52,7 @@ SETUP(Optional)
 
 TEARDOWN(Optional)
 {
+  Data_Type<MyClass>::unbind();
   rb_gc_start();
 }
 

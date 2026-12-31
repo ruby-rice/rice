@@ -9,6 +9,12 @@ using namespace Rice;
 
 TESTSUITE(Attribute);
 
+namespace
+{
+  class MyClass2;
+  class SomeClass;
+}
+
 SETUP(Attribute)
 {
   embed_ruby();
@@ -17,6 +23,8 @@ SETUP(Attribute)
 TEARDOWN(Attribute)
 {
   Rice::detail::Registries::instance.types.clearUnverifiedTypes();
+  Data_Type<MyClass2>::unbind();
+  Data_Type<SomeClass>::unbind();
   rb_gc_start();
 }
 

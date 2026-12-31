@@ -369,6 +369,7 @@ SETUP(Ownership)
 
 TEARDOWN(Ownership)
 {
+  Data_Type<Factory>::unbind();
   rb_gc_start();
   rb_eval_string("GC.stress = false");
 }

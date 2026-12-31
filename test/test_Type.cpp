@@ -127,7 +127,7 @@ TESTCASE(SimplifiedName)
 
   detail::TypeDetail<std::ostream> typeDetail17;
   className = typeDetail17.simplifiedName();
-#if defined(__GNUC__) && !defined(__clang__)
+#ifdef __GLIBCXX__
   ASSERT_EQUAL("std::ostream", className.c_str());
 #else
   ASSERT_EQUAL("std::basic_ostream<char>", className.c_str());
@@ -228,7 +228,7 @@ TESTCASE(RubyName)
 
   detail::TypeDetail<std::ostream> typeDetail21;
   className = typeDetail21.rubyName();
-#if defined(__GNUC__) && !defined(__clang__)
+#ifdef __GLIBCXX__
   ASSERT_EQUAL("Ostream", className.c_str());
 #else
   ASSERT_EQUAL("BasicOstream≺char≻", className.c_str());

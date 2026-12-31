@@ -10,6 +10,11 @@ using namespace Rice;
 
 TESTSUITE(Multimap);
 
+namespace
+{
+  class MyClass;
+}
+
 SETUP(Multimap)
 {
   embed_ruby();
@@ -17,6 +22,7 @@ SETUP(Multimap)
 
 TEARDOWN(Multimap)
 {
+  Data_Type<MyClass>::unbind();
   rb_gc_start();
 }
 
@@ -309,7 +315,7 @@ TESTCASE(ToEnumSize)
   ASSERT_EQUAL(5, detail::From_Ruby<int>().convert(result));
 }
 
-namespace
+namespace MultimapTest
 {
   class NotComparable
   {
@@ -323,6 +329,7 @@ namespace
     uint32_t value_;
   };
 }
+using namespace MultimapTest;
 
 TESTCASE(NotComparable)
 {
@@ -368,7 +375,7 @@ TESTCASE(NotPrintable)
   ASSERT_EQUAL("[Not printable]", detail::From_Ruby<std::string>().convert(result));
 }
 
-namespace
+namespace MultimapTest
 {
   class Comparable
   {
@@ -392,6 +399,7 @@ namespace
     return stream;
   }
 }
+using namespace MultimapTest;
 
 TESTCASE(Comparable)
 {
@@ -423,7 +431,7 @@ TESTCASE(Printable)
   multimap.call("insert", "three", Comparable(3));
 
   Object result = multimap.call("to_s");
-  ASSERT_EQUAL("<Multimap≺string‚ AnonymousNamespace꞉꞉Comparable≻:{one => Comparable(1), three => Comparable(3), two => Comparable(2)}>", 
+  ASSERT_EQUAL("<Multimap≺string‚ MultimapTest꞉꞉Comparable≻:{one => Comparable(1), three => Comparable(3), two => Comparable(2)}>", 
                 detail::From_Ruby<std::string>().convert(result));
 }
 
@@ -700,7 +708,7 @@ TESTCASE(HashToMultimapMixedTypes)
   );
 }
 
-namespace
+namespace MultimapTest
 {
   class MyClass2
   {
@@ -711,6 +719,7 @@ namespace
     std::string name;
   };
 }
+using namespace MultimapTest;
 
 TESTCASE(KeepAlive)
 {

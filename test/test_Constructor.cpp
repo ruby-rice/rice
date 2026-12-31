@@ -7,6 +7,11 @@ using namespace Rice;
 
 TESTSUITE(Constructor);
 
+namespace
+{
+  class MyClass;
+}
+
 SETUP(Constructor)
 {
   embed_ruby();
@@ -14,6 +19,7 @@ SETUP(Constructor)
 
 TEARDOWN(Constructor)
 {
+  Data_Type<MyClass>::unbind();
   rb_gc_start();
 }
 

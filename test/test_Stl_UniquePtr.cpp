@@ -11,6 +11,8 @@ TESTSUITE(UniquePtr);
 
 namespace
 {
+  class ConstTarget;
+
   class MyClass
   {
   public:
@@ -120,6 +122,10 @@ SETUP(UniquePtr)
 
 TEARDOWN(UniquePtr)
 {
+  Data_Type<MyClass>::unbind();
+  Data_Type<Factory>::unbind();
+  Data_Type<Sink>::unbind();
+  Data_Type<ConstTarget>::unbind();
   rb_gc_start();
 #if RUBY_API_VERSION_MAJOR == 3 && RUBY_API_VERSION_MINOR >= 2
   rb_eval_string("GC.stress = false");
@@ -311,7 +317,7 @@ namespace
 
 TESTCASE(RespondTo)
 {
-  Module m = define_module("RespondToTest");
+  Module m = define_module("UniquePtrRespondTo");
 
   // Check methods defined on the pointer, on the object it holds, and on neither
   std::string code = R"(pointer = Factory.new.transfer
@@ -322,7 +328,7 @@ TESTCASE(RespondTo)
 
 TESTCASE(RespondToMethod)
 {
-  Module m = define_module("RespondToTest");
+  Module m = define_module("UniquePtrRespondTo");
 
   std::string code = R"(pointer = Factory.new.transfer
                         pointer.method(:set_flag).call(5)
@@ -333,7 +339,7 @@ TESTCASE(RespondToMethod)
 
 TESTCASE(RespondToEmpty)
 {
-  Module m = define_module("RespondToTest");
+  Module m = define_module("UniquePtrRespondTo");
   m.define_module_function("empty_pointer", &emptyPointer);
 
   Array result = m.module_eval("[:get, :set_flag].map { |name| empty_pointer.respond_to?(name) }");

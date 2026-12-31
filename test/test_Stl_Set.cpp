@@ -9,6 +9,12 @@ using namespace Rice;
 
 TESTSUITE(Set);
 
+namespace
+{
+  class Factory;
+  class MyClass2;
+}
+
 SETUP(Set)
 {
   embed_ruby();
@@ -16,6 +22,8 @@ SETUP(Set)
 
 TEARDOWN(Set)
 {
+  Data_Type<Factory>::unbind();
+  Data_Type<MyClass2>::unbind();
   rb_gc_start();
 }
 
