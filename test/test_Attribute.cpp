@@ -630,3 +630,52 @@ TESTCASE(function_pointer_attribute)
   int result = funcPtrStruct->callback(5);
   ASSERT_EQUAL(10, result);
 }
+
+namespace
+{
+  struct Engine
+  {
+    int power = 5;
+  };
+
+  struct Car
+  {
+    static inline int count = 0;
+
+    Car()
+    {
+      count++;
+    }
+
+    Car(const Car&) = delete;
+
+    ~Car()
+    {
+      count--;
+    }
+
+    Engine engine;
+    Engine* enginePointer = &engine;
+  };
+}
+
+TESTCASE(ReturnKeepAlive)
+{
+  Module m = define_module("Testing");
+
+  define_class<Engine>("Engine")
+    .define_attr("power", &Engine::power);
+
+  define_class<Car>("Car")
+    .define_constructor(Constructor<Car>())
+    .define_attr("engine", &Car::engine, Rice::AttrAccess::Read, Return().keepAlive())
+    .define_attr("engine_pointer", &Car::enginePointer, Rice::AttrAccess::Read, Return().keepAlive());
+
+  // Only keep references to the engines, that should stop the cars from being garbage collected
+  Array engines = m.module_eval(R"(engines = 100.times.map { Car.new.engine }
+                                   pointers = 100.times.map { Car.new.engine_pointer }
+                                   GC.start
+                                   engines + pointers)");
+  ASSERT_EQUAL(200, engines.size());
+  ASSERT_EQUAL(200, Car::count);
+}
