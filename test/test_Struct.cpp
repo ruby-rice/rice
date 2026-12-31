@@ -258,3 +258,16 @@ namespace {
 TESTCASE(use_struct_in_wrapped_function) {
   define_global_function("test_struct_arg", &testStructArg);
 }
+
+TESTCASE(const_char_pointer)
+{
+  const char* member = "x";
+  const char* value = "value";
+
+  Struct s = define_struct().define_member("x").initialize(rb_cObject, "ConstCharPointer");
+  Array args;
+  args.push(1, false);
+  Struct::Instance instance(s, args);
+  instance[member] = value;
+  ASSERT_EQUAL("value", Object(instance[member].value()).to_s().str());
+}

@@ -341,3 +341,17 @@ TESTCASE(hash_lvalue_to_ruby)
 
   ASSERT_EQUAL(value.value(), detail::to_ruby(value));
 }
+
+TESTCASE(const_char_pointer)
+{
+  const char* key = "key";
+  const char* value = "value";
+
+  Hash h;
+  h[key] = value;
+  ASSERT_EQUAL("value", h[String("key")].to_s().str());
+
+  const Hash& constHash = h;
+  ASSERT_EQUAL("value", constHash[key].to_s().str());
+  ASSERT_EQUAL("value", h.get<Object>(key).to_s().str());
+}

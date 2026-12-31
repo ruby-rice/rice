@@ -355,3 +355,12 @@ TESTCASE(test_mark)
   rb_gc_start();
   ASSERT_EQUAL(42, detail::From_Ruby<int>().convert(o.value()));
 }
+
+TESTCASE(iv_set_const_char_pointer)
+{
+  const char* value = "value";
+
+  Object o = Module(rb_cObject).call("new");
+  o.iv_set("@foo", value);
+  ASSERT_EQUAL("value", o.iv_get("@foo").to_s().str());
+}
