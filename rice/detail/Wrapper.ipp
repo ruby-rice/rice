@@ -282,16 +282,10 @@ namespace Rice::detail
   template <typename T>
   inline T* unwrap(VALUE value, rb_data_type_t* rb_data_type, bool takeOwnership)
   {
-    if (rb_type(value) != RUBY_T_DATA || !RTYPEDDATA_P(value))
+    if (rb_type(value) != RUBY_T_DATA || !RTYPEDDATA_P(value) || RTYPEDDATA_TYPE(value)->data != RICE_DATA_TYPE)
     {
       std::string message = "The Ruby object does not wrap a C++ object. It is actually a " +
         std::string(detail::protect(rb_obj_classname, value)) + ".";
-      throw std::runtime_error(message);
-    }
-
-    if (protect(rb_obj_is_kind_of, value, rb_cProc))
-    {
-      std::string message = "The Ruby object is a proc or lambda and does not wrap a C++ object";
       throw std::runtime_error(message);
     }
 

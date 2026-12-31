@@ -619,6 +619,47 @@ TESTCASE(pointers)
 
 namespace
 {
+  bool isNullPointer(void* pointer)
+  {
+    return pointer == nullptr;
+  }
+
+  // Pass a Ruby object that does not wrap a C++ object to a void* parameter
+  void checkVoidPointer(std::string code, std::string className)
+  {
+    Module m = define_module("VoidPointerTest");
+    m.define_module_function("null_pointer?", &isNullPointer);
+
+    ASSERT_EXCEPTION_CHECK(
+      Exception,
+      m.module_eval("null_pointer?(" + code + ")"),
+      ASSERT_EQUAL("The Ruby object does not wrap a C++ object. It is actually a " + className + ".", ex.what())
+    );
+  }
+}
+
+TESTCASE(void_pointer_thread)
+{
+  checkVoidPointer("Thread.current", "Thread");
+}
+
+TESTCASE(void_pointer_mutex)
+{
+  checkVoidPointer("Mutex.new", "Thread::Mutex");
+}
+
+TESTCASE(void_pointer_time)
+{
+  checkVoidPointer("Time.now", "Time");
+}
+
+TESTCASE(void_pointer_method)
+{
+  checkVoidPointer("method(:puts)", "Method");
+}
+
+namespace
+{
   class NoexceptClass
   {
   public:

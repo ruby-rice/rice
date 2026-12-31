@@ -3,6 +3,11 @@
 
 namespace Rice::detail
 {
+  // Stored in the data field of every rb_data_type_t that Rice creates so that Ruby objects that
+  // wrap C++ objects can be told apart from other Ruby objects, such as a Thread. This is a fixed
+  // value ("RICE"), and not an address, so that it is the same in every extension.
+  inline void* const RICE_DATA_TYPE = reinterpret_cast<void*>(0x52494345);
+
   class WrapperBase
   {
   public:
