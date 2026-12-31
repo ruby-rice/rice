@@ -97,7 +97,7 @@ namespace Rice::detail
         auto&& value = *it;
         VALUE element = toRuby.convert(value);
 
-        WrapperBase::addKeepAlive(element, self);
+        keepAliveReturn(element, self);
         protect(rb_yield, element);
       }
 

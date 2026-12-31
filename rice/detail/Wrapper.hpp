@@ -11,7 +11,6 @@ namespace Rice::detail
   class WrapperBase
   {
   public:
-    static void addKeepAlive(VALUE object, VALUE keepAlive);
     static bool isConst(VALUE object);
 
   public:

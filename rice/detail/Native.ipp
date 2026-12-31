@@ -200,14 +200,11 @@ namespace Rice::detail
   {
     switch (rb_type(returnValue))
     {
-      case T_NIL:
-        // There is nothing to keep alive
-        break;
       case T_ARRAY:
         // The elements refer to self, not the array
         for (long i = 0; i < RARRAY_LEN(returnValue); i++)
         {
-          WrapperBase::addKeepAlive(protect(rb_ary_entry, returnValue, i), self);
+          keepAliveReturn(protect(rb_ary_entry, returnValue, i), self);
         }
         break;
       case T_HASH:
@@ -216,15 +213,22 @@ namespace Rice::detail
         using Function_T = void(*)(VALUE, int(*)(VALUE, VALUE, VALUE), VALUE);
         auto block = [](VALUE key, VALUE value, VALUE self) -> int
         {
-          WrapperBase::addKeepAlive(key, self);
-          WrapperBase::addKeepAlive(value, self);
-          return ST_CONTINUE;
+          return cpp_protect([&]
+          {
+            keepAliveReturn(key, self);
+            keepAliveReturn(value, self);
+            return ST_CONTINUE;
+          });
         };
         protect<Function_T>(rb_hash_foreach, returnValue, block, self);
         break;
       }
       default:
-        getWrapper(returnValue)->addKeepAlive(self);
+        // Other Ruby objects, such as integers and strings, do not refer to self
+        if (isWrapped(returnValue))
+        {
+          getWrapper(returnValue)->addKeepAlive(self);
+        }
     }
   }
 

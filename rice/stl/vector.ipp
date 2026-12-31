@@ -162,18 +162,9 @@ namespace Rice
             }
           };
 
-          if constexpr (detail::is_wrapped_v<Value_T>)
-          {
-            klass_.define_method("first", first_func, Return().keepAlive())
-                  .define_method("last", last_func, Return().keepAlive())
-                  .define_method("[]", index_func, Arg("pos"), Return().keepAlive());
-          }
-          else
-          {
-            klass_.define_method("first", first_func)
-                  .define_method("last", last_func)
-                  .define_method("[]", index_func, Arg("pos"));
-          }
+          klass_.define_method("first", first_func, Return().keepAlive())
+                .define_method("last", last_func, Return().keepAlive())
+                .define_method("[]", index_func, Arg("pos"), Return().keepAlive());
 
           klass_.template define_method<Value_T*(T::*)()>("data", &T::data, ReturnBuffer());
         }
