@@ -51,9 +51,9 @@ namespace Rice
       {
         klass_.define_method("empty?", &T::empty)
           .define_method("max_size", &T::max_size)
-          .define_method("size", &T::size);
+          .define_method("size", &T::size)
+          .define_method("count", &T::size);
         
-        rb_define_alias(klass_, "count", "size");
         rb_define_alias(klass_, "length", "size");
       }
 
@@ -72,6 +72,10 @@ namespace Rice
             }
 
             return result;
+          }, Arg("key"))
+          .define_method("count", [](T& multimap, Key_T& key) -> Size_T
+          {
+            return multimap.count(key);
           }, Arg("key"))
           .define_method("include?", [](T& multimap, Key_T& key) -> bool
           {
