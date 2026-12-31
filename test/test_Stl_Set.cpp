@@ -969,27 +969,27 @@ TESTCASE(Count)
 
 namespace
 {
-  struct Animal
+  struct Creature
   {
     static inline int count = 0;
 
-    Animal(int legs) : legs(legs)
+    Creature(int legs) : legs(legs)
     {
       count++;
     }
 
-    Animal(const Animal& other) : legs(other.legs)
+    Creature(const Creature& other) : legs(other.legs)
     {
       count++;
     }
 
-    ~Animal()
+    ~Creature()
     {
       legs = -1;
       count--;
     }
 
-    bool operator<(const Animal& other) const
+    bool operator<(const Creature& other) const
     {
       return legs < other.legs;
     }
@@ -1000,11 +1000,11 @@ namespace
 
 TESTCASE(ToArrayObjects)
 {
-  define_class<Animal>("Animal")
-    .define_attr("legs", &Animal::legs, Rice::AttrAccess::Read);
+  define_class<Creature>("Creature")
+    .define_attr("legs", &Creature::legs, Rice::AttrAccess::Read);
 
   Module m = define_module("Testing");
-  m.define_module_function("animals", []() { return std::set<Animal>{ Animal(2), Animal(4), Animal(6) }; });
+  m.define_module_function("animals", []() { return std::set<Creature>{ Creature(2), Creature(4), Creature(6) }; });
 
   Object legs = m.module_eval("Testing.animals.to_a.map(&:legs)");
   ASSERT_EQUAL("[2, 4, 6]", legs.inspect().str());
@@ -1014,5 +1014,5 @@ TESTCASE(ToArrayObjects)
                                     GC.start
                                     elements)");
   ASSERT_EQUAL(300, elements.size());
-  ASSERT((Animal::count >= 300));
+  ASSERT((Creature::count >= 300));
 }
