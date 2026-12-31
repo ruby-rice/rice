@@ -1063,3 +1063,48 @@ TESTCASE(dataType)
   String name = dataType.name();
   ASSERT_EQUAL("KlassTestClass", name.str());
 }
+
+namespace
+{
+  class UnboundDestroyed
+  {
+  };
+
+  class UnboundRebind
+  {
+  };
+}
+
+TESTCASE(unbound_destroyed)
+{
+  using DataType = Data_Type<UnboundDestroyed>;
+  alignas(DataType) unsigned char memory[sizeof(DataType)];
+
+  // Create and destroy a Data_Type before its class is defined
+  DataType* dataType = new (memory) DataType();
+  dataType->~DataType();
+  std::fill(std::begin(memory), std::end(memory), static_cast<unsigned char>(0));
+
+  // Defining the class must not write to the destroyed Data_Type
+  define_class<UnboundDestroyed>("UnboundDestroyed");
+  bool unchanged = std::all_of(std::begin(memory), std::end(memory), [](unsigned char byte)
+    {
+      return byte == 0;
+    });
+  ASSERT(unchanged);
+}
+
+TESTCASE(unbound_rebind)
+{
+  Data_Type<UnboundRebind> dataType;
+
+  Class c1 = define_class<UnboundRebind>("UnboundRebind1");
+  ASSERT_EQUAL(c1, dataType);
+
+  // dataType has its class now, so defining another one must not change it
+  Data_Type<UnboundRebind>::unbind();
+  Class c2 = define_class<UnboundRebind>("UnboundRebind2");
+  ASSERT_EQUAL(c1, dataType);
+
+  Data_Type<UnboundRebind>::unbind();
+}
