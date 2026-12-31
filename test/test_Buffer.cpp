@@ -697,3 +697,48 @@ TESTCASE(arg_buffer_void_default)
   Object result = m.module_eval(code);
   ASSERT_EQUAL(42, detail::From_Ruby<int>().convert(result));
 }
+
+TESTCASE(StringSize)
+{
+  define_buffer<short>();
+  define_buffer<int>();
+  define_buffer<double>();
+
+  Module m = define_module("BufferTesting");
+
+  std::string code = R"(bytes = [1, 2, 3].pack("s*")
+                        buffer = Rice::Buffer≺short≻.new(bytes)
+                        [buffer.size, buffer.to_ary, buffer.bytes == bytes])";
+  Array result = m.instance_eval(code);
+  ASSERT_EQUAL("[3, [1, 2, 3], true]", result.inspect().str());
+
+  code = R"(bytes = [1, 2, 3].pack("i*")
+            buffer = Rice::Buffer≺int≻.new(bytes)
+            [buffer.size, buffer.to_ary, buffer.bytes == bytes])";
+  result = m.instance_eval(code);
+  ASSERT_EQUAL("[3, [1, 2, 3], true]", result.inspect().str());
+
+  code = R"(bytes = [1.5, 2.5, 3.5].pack("d*")
+            buffer = Rice::Buffer≺double≻.new(bytes)
+            [buffer.size, buffer.to_ary, buffer.bytes == bytes])";
+  result = m.instance_eval(code);
+  ASSERT_EQUAL("[3, [1.5, 2.5, 3.5], true]", result.inspect().str());
+}
+
+TESTCASE(StringSizePartial)
+{
+  define_buffer<int>();
+
+  Module m = define_module("BufferTesting");
+
+  // 5 bytes need two ints, the second one is padded with zeros
+  std::string code = R"(buffer = Rice::Buffer≺int≻.new("12345")
+                        [buffer.size, buffer.bytes])";
+  Array result = m.instance_eval(code);
+  ASSERT_EQUAL(R"([2, "12345\x00\x00\x00"])", result.inspect().str());
+
+  code = R"(buffer = Rice::Buffer≺int≻.new("")
+            [buffer.size, buffer.bytes])";
+  result = m.instance_eval(code);
+  ASSERT_EQUAL(R"([0, ""])", result.inspect().str());
+}
