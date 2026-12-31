@@ -72,12 +72,6 @@ namespace Rice::detail
   }
 
   template<typename T>
-  Wrapper<std::unique_ptr<T>>::~Wrapper()
-  {
-    Registries::instance.instances.remove(this->get(this->rb_data_type_), this->rb_data_type_);
-  }
-
-  template<typename T>
   void* Wrapper<std::unique_ptr<T>>::get(rb_data_type_t* requestedType)
   {
     if (rb_typeddata_inherited_p(this->rb_data_type_, requestedType))

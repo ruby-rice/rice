@@ -17,7 +17,7 @@ namespace Rice::detail
     {
       if (rb_typeddata_inherited_p(it->first.second, rb_data_type))
       {
-        return it->second;
+        return it->second.value;
       }
     }
 
@@ -32,12 +32,19 @@ namespace Rice::detail
       return;
     }
 
-    this->objectMap_[Key_T((void*)cppInstance, rb_data_type)] = rubyInstance;
+    this->objectMap_[Key_T((void*)cppInstance, rb_data_type)] = Instance{ rubyInstance, getWrapper(rubyInstance) };
   }
 
-  inline void InstanceRegistry::remove(void* cppInstance, rb_data_type_t* rb_data_type)
+  // With Mode::Owned, Ruby objects that do not own their C++ object are not registered. When one of
+  // them is destroyed, do not remove the entry of the Ruby object that is the owner.
+  inline void InstanceRegistry::remove(WrapperBase* wrapper)
   {
-    this->objectMap_.erase(Key_T(cppInstance, rb_data_type));
+    rb_data_type_t* rb_data_type = wrapper->rb_data_type();
+    auto it = this->objectMap_.find(Key_T(wrapper->get(rb_data_type), rb_data_type));
+    if (it != this->objectMap_.end() && it->second.wrapper == wrapper)
+    {
+      this->objectMap_.erase(it);
+    }
   }
 
   inline void InstanceRegistry::clear()

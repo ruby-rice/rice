@@ -21,7 +21,7 @@ namespace Rice::detail
     template <typename T>
     void add(T* cppInstance, rb_data_type_t* rb_data_type, VALUE rubyInstance, bool isOwner);
 
-    void remove(void* cppInstance, rb_data_type_t* rb_data_type);
+    void remove(WrapperBase* wrapper);
     void clear();
 
   public:
@@ -33,7 +33,14 @@ namespace Rice::detail
     // The key includes the type because different objects can have the same address. For example,
     // an object and its first member.
     using Key_T = std::pair<void*, rb_data_type_t*>;
-    std::map<Key_T, VALUE> objectMap_;
+
+    struct Instance
+    {
+      VALUE value;
+      WrapperBase* wrapper;
+    };
+
+    std::map<Key_T, Instance> objectMap_;
   };
 } // namespace Rice::detail
 
