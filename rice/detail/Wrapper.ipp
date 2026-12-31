@@ -2,16 +2,6 @@
 
 namespace Rice::detail
 {
-  // Does nothing if the object does not wrap a C++ object, for example integers, strings and nil,
-  // because then it does not refer to memory owned by keepAlive
-  inline void WrapperBase::addKeepAlive(VALUE object, VALUE keepAlive)
-  {
-    if (isWrapped(object))
-    {
-      getWrapper(object)->addKeepAlive(keepAlive);
-    }
-  }
-
   inline bool WrapperBase::isConst(VALUE object)
   {
     WrapperBase* wrapper = getWrapper(object);

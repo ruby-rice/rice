@@ -240,7 +240,7 @@ puts engine.power
 
 If a method returns a Ruby `Array` or `Hash`, then `Return().keepAlive()` applies to the C++ objects it contains. Each of them keeps the object that returned the `Array` or `Hash` alive.
 
-Note that `Return().keepAlive()` does not work with other builtin types, such as integers and strings. An attempt to use it with them will result in a runtime exception.
+`Return().keepAlive()` has no effect when a method returns any other builtin type, such as an integer or string.
 
 ## C++ Referencing Ruby Objects
 
