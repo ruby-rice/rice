@@ -1110,3 +1110,29 @@ TESTCASE(unbound_rebind)
 
   Data_Type<UnboundRebind>::unbind();
 }
+
+namespace
+{
+  class MarkUnbound
+  {
+  };
+}
+
+TESTCASE(mark_unbound)
+{
+  Class c = define_class<MarkUnbound>("MarkUnbound")
+    .define_constructor(Constructor<MarkUnbound>());
+  Object object = c.call("new");
+
+  // Objects must survive garbage collection after their class is unbound
+  Data_Type<MarkUnbound>::unbind();
+  rb_gc_start();
+  ASSERT_EQUAL(c, object.class_of());
+
+  // And after it is bound again
+  define_class<MarkUnbound>("MarkUnbound");
+  rb_gc_start();
+  ASSERT_EQUAL(c, object.class_of());
+
+  Data_Type<MarkUnbound>::unbind();
+}

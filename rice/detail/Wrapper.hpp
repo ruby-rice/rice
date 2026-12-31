@@ -19,6 +19,7 @@ namespace Rice::detail
     virtual ~WrapperBase() = default;
     virtual void* get(rb_data_type_t* requestedType) = 0;
     bool isConst();
+    rb_data_type_t* rb_data_type() const;
 
     void ruby_mark();
     void addKeepAlive(VALUE value);
