@@ -203,6 +203,41 @@ define_class<Database>("Database")
   .define_method("get_column", &Database::getColumn, Return().keepAlive())
 ```
 
+`Return().keepAlive()` is also supported for attributes. When an attribute is a C++ object, Rice returns a reference to it instead of a copy. That reference is no longer valid once the object that the attribute belongs to is freed. For example:
+
+```cpp
+class Engine
+{
+public:
+  int power = 5;
+};
+
+class Car
+{
+public:
+  Engine engine;
+};
+```
+
+To keep a car alive for as long as Ruby uses its engine, add `Return().keepAlive()` to the attribute:
+
+```cpp
+define_class<Engine>("Engine")
+  .define_attr("power", &Engine::power);
+
+define_class<Car>("Car")
+  .define_constructor(Constructor<Car>())
+  .define_attr("engine", &Car::engine, AttrAccess::Read, Return().keepAlive());
+```
+
+The following Ruby code is now safe, even though nothing else refers to the car:
+
+```ruby
+engine = Car.new.engine
+GC.start
+puts engine.power
+```
+
 Note that `Return().keepAlive()` will work with external types only. An attempt to use it with builtin type will result in a runtime exception.
 
 ## C++ Referencing Ruby Objects
