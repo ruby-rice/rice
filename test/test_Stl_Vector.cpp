@@ -471,6 +471,39 @@ TESTCASE(Modify)
   ASSERT(result.is_nil());
 }
 
+TESTCASE(DeleteAtNegativeIndex)
+{
+  Class c = define_vector<std::int32_t>("IntVector");
+  Module m = define_module("Testing");
+
+  std::string code = R"(vector = Std::IntVector.new([1, 2, 3, 4])
+                        [vector.delete_at(-1), vector.delete_at(-3), vector.to_a])";
+  Array result = m.module_eval(code);
+  ASSERT_EQUAL("[4, 1, [2, 3]]", result.inspect().str());
+}
+
+TESTCASE(DeleteAtOutOfRange)
+{
+  Class c = define_vector<std::int32_t>("IntVector");
+  Module m = define_module("Testing");
+
+  std::string code = R"(vector = Std::IntVector.new([1, 2, 3])
+                        [3, 100_000_000, -4].map { |index| vector.delete_at(index) } << vector.to_a)";
+  Array result = m.module_eval(code);
+  ASSERT_EQUAL("[nil, nil, nil, [1, 2, 3]]", result.inspect().str());
+}
+
+TESTCASE(DeleteAtEmpty)
+{
+  Class c = define_vector<std::int32_t>("IntVector");
+  Module m = define_module("Testing");
+
+  std::string code = R"(vector = Std::IntVector.new
+                        [vector.delete_at(0), vector.delete_at(-1)])";
+  Array result = m.module_eval(code);
+  ASSERT_EQUAL("[nil, nil]", result.inspect().str());
+}
+
 TESTCASE(Clone)
 {
   Module m = define_module("Testing");
