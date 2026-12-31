@@ -220,7 +220,7 @@ namespace Rice::detail
 
       if (index == -1)
       {
-        rb_raise(rb_eArgError, "Could not find converter for variant");
+        throw Exception(rb_eArgError, "Could not find converter for variant");
       }
 
       return index;
@@ -253,7 +253,7 @@ namespace Rice::detail
       }
       else
       {
-        rb_raise(rb_eArgError, "Could not find converter for variant");
+        throw Exception(rb_eArgError, "Could not find converter for variant");
       }
     }
 

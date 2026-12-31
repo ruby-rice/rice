@@ -1331,3 +1331,96 @@ TESTCASE(MethodBlock)
   String result = m.module_eval(code);
   ASSERT_EQUAL("Method Block", result.c_str());
 }
+
+namespace
+{
+  class Modulo
+  {
+  public:
+    int modulo(int value)
+    {
+      return value;
+    }
+
+    int modulo(std::string)
+    {
+      return 0;
+    }
+  };
+}
+
+TESTCASE(invalid_parameters_percent)
+{
+  Module m = define_module("Testing");
+
+  define_class<Modulo>("Modulo")
+    .define_constructor(Constructor<Modulo>())
+    .define_method<int(Modulo::*)(int)>("%", &Modulo::modulo)
+    .define_method<int(Modulo::*)(std::string)>("%", &Modulo::modulo);
+
+  std::string expected = R"(Could not resolve method call for Modulo#%
+  2 overload(s) were evaluated based on the types of Ruby parameters provided:
+     int AnonymousNamespace::Modulo*::%(int)
+     int AnonymousNamespace::Modulo*::%(std::string))";
+
+  ASSERT_EXCEPTION_CHECK(
+    Exception,
+    m.module_eval("Modulo.new % []"),
+    ASSERT_EQUAL(expected.c_str(), ex.what()));
+
+  String encoding = m.module_eval(R"(begin
+                                       Modulo.new % []
+                                     rescue ArgumentError => error
+                                       error.message.encoding.to_s
+                                     end)");
+  ASSERT_EQUAL("UTF-8", encoding.str());
+}
+
+#ifdef __linux__
+namespace
+{
+  class InvalidCalls
+  {
+  public:
+    void overload(int)
+    {
+    }
+
+    void overload(std::string)
+    {
+    }
+
+    void variant(std::variant<int, std::string>)
+    {
+    }
+  };
+}
+
+TESTCASE(invalid_parameters_memory)
+{
+  Module m = define_module("Testing");
+
+  define_class<InvalidCalls>("InvalidCalls")
+    .define_constructor(Constructor<InvalidCalls>())
+    .define_method<void(InvalidCalls::*)(int)>("overload", &InvalidCalls::overload)
+    .define_method<void(InvalidCalls::*)(std::string)>("overload", &InvalidCalls::overload)
+    .define_method("variant", &InvalidCalls::variant);
+
+  // Returns how much memory, in kilobytes, the process gains by repeating a call that raises an exception
+  Object growth = m.module_eval(R"(-> (name, count) do
+                                     object = InvalidCalls.new
+                                     memory = -> { GC.start; File.read("/proc/self/status")[/VmRSS:\s+(\d+)/, 1].to_i }
+                                     run = -> { count.times { object.send(name, []) rescue ArgumentError } }
+                                     run.call
+                                     before = memory.call
+                                     run.call
+                                     memory.call - before
+                                   end)");
+
+  int overload = detail::From_Ruby<int>().convert(growth.call("call", "overload", 1000));
+  ASSERT((overload < 500));
+
+  int variant = detail::From_Ruby<int>().convert(growth.call("call", "variant", 50000));
+  ASSERT((variant < 500));
+}
+#endif

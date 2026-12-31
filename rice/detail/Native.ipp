@@ -60,7 +60,8 @@ namespace Rice::detail
       else if (natives.size() == 0)
       {
         Identifier identifier(methodId);
-        rb_enc_raise(rb_utf8_encoding(), rb_eArgError, "Could not find method call for %s#%s", rb_class2name(klass), identifier.c_str());
+        std::string className = detail::protect(rb_class2name, klass);
+        throw createArgumentError("Could not find method call for " + className + "#" + identifier.str());
       }
       else
       {
@@ -118,15 +119,15 @@ namespace Rice::detail
           else
           {
             std::ostringstream message;
-            message << "Could not resolve method call for %s#%s" << "\n"
-                    << "  %d overload(s) were evaluated based on the types of Ruby parameters provided:";
+            message << "Could not resolve method call for " << detail::protect(rb_class2name, klass) << "#" << identifier.str() << "\n"
+                    << "  " << natives.size() << " overload(s) were evaluated based on the types of Ruby parameters provided:";
 
             for (Resolved& resolve: resolves)
             {
               message << "\n     " << resolve.native->toString();
             }
 
-            rb_enc_raise(rb_utf8_encoding(), rb_eArgError, message.str().c_str(), rb_class2name(klass), identifier.c_str(), natives.size());
+            throw createArgumentError(message.str());
           }
         }
       }
@@ -155,6 +156,14 @@ namespace Rice::detail
   {
     return this->name_;
   }
+
+  // Throw the result instead of calling rb_raise, which skips the destructors of C++ objects
+  inline Exception Native::createArgumentError(const std::string& message)
+  {
+    VALUE rubyMessage = detail::protect(rb_utf8_str_new, message.c_str(), (Length_T)message.size());
+    return Exception(detail::protect(rb_exc_new_str, rb_eArgError, rubyMessage));
+  }
+
   inline ParameterAbstract* Native::getParameterByName(std::string name)
   {
     for (std::unique_ptr<ParameterAbstract>& parameter : this->parameters_)
