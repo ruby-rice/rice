@@ -80,3 +80,56 @@ TESTCASE(std_string_from_ruby_with_binary)
   ASSERT_EQUAL(5ul, got.length());
   ASSERT_EQUAL(std::string("\000test", 5), got);
 }
+
+namespace
+{
+  std::string* nullString()
+  {
+    return nullptr;
+  }
+
+  std::string* helloString()
+  {
+    static std::string result("hello");
+    return &result;
+  }
+
+  struct StringHolder
+  {
+    std::string* text = nullptr;
+  };
+
+  std::vector<std::string*> stringPointers()
+  {
+    return { helloString(), nullptr };
+  }
+}
+
+TESTCASE(std_string_pointer_null)
+{
+  Module m = define_module("StringPointerTest");
+  m.define_module_function("null_string", &nullString);
+  m.define_module_function("hello_string", &helloString);
+
+  Array result = m.module_eval("[null_string, hello_string]");
+  ASSERT_EQUAL("[nil, \"hello\"]", result.inspect().str());
+}
+
+TESTCASE(std_string_pointer_null_attribute)
+{
+  Class c = define_class<StringHolder>("StringHolder").
+    define_constructor(Constructor<StringHolder>()).
+    define_attr("text", &StringHolder::text, AttrAccess::Read);
+
+  Object result = c.call("new").call("text");
+  ASSERT(result.is_nil());
+}
+
+TESTCASE(std_string_pointer_null_vector)
+{
+  Module m = define_module("StringPointerTest");
+  m.define_module_function("string_pointers", &stringPointers);
+
+  Array result = m.module_eval("[string_pointers[0], string_pointers[1], string_pointers.to_a]");
+  ASSERT_EQUAL("[\"hello\", nil, [\"hello\", nil]]", result.inspect().str());
+}
