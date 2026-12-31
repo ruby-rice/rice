@@ -198,13 +198,13 @@ namespace Rice
         klass_.define_method("to_a", [](T& self) -> VALUE
         {
           Array array;
-          for (auto element: self)
+          for (const auto& element: self)
           {
             array.push(element, false);
           }
 
           return array.value();
-        }, Return().setValue());
+        }, Return().setValue().keepAlive());
       }
 
       void define_to_s()
