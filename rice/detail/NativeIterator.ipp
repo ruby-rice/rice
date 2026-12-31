@@ -95,7 +95,10 @@ namespace Rice::detail
         // - If *it is a prvalue (T), auto&& deduces to T&&, value binds to the temporary for the scope of this loop iteration.
         // This also avoids MSVC C4239 when convert expects a non-const lvalue reference.
         auto&& value = *it;
-        protect(rb_yield, toRuby.convert(value));
+        VALUE element = toRuby.convert(value);
+
+        WrapperBase::addKeepAlive(element, self);
+        protect(rb_yield, element);
       }
 
       return self;

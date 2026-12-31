@@ -69,6 +69,7 @@ namespace Rice::detail
 
     // Do we need to keep alive any arguments?
     void checkKeepAlive(VALUE self, VALUE returnValue, std::vector<std::optional<VALUE>>& rubyValues);
+    static void keepAliveReturn(VALUE returnValue, VALUE self);
 
   private:
     template<typename Parameter_Tuple, typename Arg_Tuple, std::size_t ...Indices>

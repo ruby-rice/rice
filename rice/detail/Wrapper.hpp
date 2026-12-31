@@ -105,6 +105,8 @@ namespace Rice::detail
   Wrapper_T* getWrapper(VALUE value, rb_data_type_t* rb_data_type);
 
   WrapperBase* getWrapper(VALUE value);
+
+  bool isWrapped(VALUE value);
 }
 #endif // Rice__detail__Wrapper__hpp_
  

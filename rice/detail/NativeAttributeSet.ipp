@@ -82,7 +82,7 @@ namespace Rice::detail
     // Check if we need to prevent the value from being garbage collected
     if (this->parameter_->arg()->isKeepAlive())
     {
-      WrapperBase::addKeepAlive(self, value);
+      getWrapper(self)->addKeepAlive(value);
     }
 
     return value;
