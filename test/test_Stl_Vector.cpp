@@ -9,6 +9,14 @@ using namespace Rice;
 
 TESTSUITE(Vector);
 
+namespace
+{
+  class MyClass;
+  class SomeClass;
+  class Factory;
+  class MyClass2;
+}
+
 SETUP(Vector)
 {
   embed_ruby();
@@ -17,6 +25,10 @@ SETUP(Vector)
 TEARDOWN(Vector)
 {
   Rice::detail::Registries::instance.natives.reset(rb_mKernel);
+  Data_Type<MyClass>::unbind();
+  Data_Type<SomeClass>::unbind();
+  Data_Type<Factory>::unbind();
+  Data_Type<MyClass2>::unbind();
   rb_gc_start();
 }
 

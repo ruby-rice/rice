@@ -181,6 +181,8 @@ SETUP(Variant)
 
 TEARDOWN(Variant)
 {
+  Data_Type<MyClass>::unbind();
+  Data_Type<MyClass2>::unbind();
   rb_gc_start();
 }
 

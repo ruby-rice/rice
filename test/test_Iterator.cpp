@@ -160,6 +160,7 @@ SETUP(Iterator)
 
 TEARDOWN(Iterator)
 {
+  Data_Type<Container>::unbind();
   rb_gc_start();
 }
 

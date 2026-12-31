@@ -100,6 +100,8 @@ SETUP(Instance_Registry)
 TEARDOWN(Instance_Registry)
 {
   detail::Registries::instance.instances.mode = detail::InstanceRegistry::Mode::Owned;
+  Data_Type<MyClass>::unbind();
+  Data_Type<Factory>::unbind();
   rb_gc_start();
 }
 

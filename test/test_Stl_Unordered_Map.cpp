@@ -10,6 +10,11 @@ using namespace Rice;
 
 TESTSUITE(UnorderedMap);
 
+namespace
+{
+  class MyClass;
+}
+
 SETUP(UnorderedMap)
 {
   embed_ruby();
@@ -17,6 +22,7 @@ SETUP(UnorderedMap)
 
 TEARDOWN(UnorderedMap)
 {
+  Data_Type<MyClass>::unbind();
   rb_gc_start();
 }
 
@@ -307,7 +313,7 @@ TESTCASE(ToEnumSize)
 }
 
 
-namespace
+namespace UnorderedMapTest
 {
   class NotComparable
   {
@@ -321,6 +327,7 @@ namespace
     uint32_t value_;
   };
 }
+using namespace UnorderedMapTest;
 
 TESTCASE(NotComparable)
 {
@@ -422,7 +429,7 @@ TESTCASE(NoDefaultConstructor)
   ASSERT_EQUAL(1, detail::From_Ruby<int32_t>().convert(result));
 }
 
-namespace
+namespace UnorderedMapTest
 {
   class Comparable
   {
@@ -446,6 +453,7 @@ namespace
     return stream;
   }
 }
+using namespace UnorderedMapTest;
 
 TESTCASE(Comparable)
 {
@@ -770,7 +778,7 @@ TESTCASE(UnorderedMapToHash)
   ASSERT_EQUAL("3", detail::From_Ruby<std::string>().convert(hash["Three"].value()));
 }
 
-namespace
+namespace UnorderedMapTest
 {
   class MyClass2
   {
@@ -781,6 +789,7 @@ namespace
     std::string name;
   };
 }
+using namespace UnorderedMapTest;
 
 TESTCASE(KeepAlive)
 {

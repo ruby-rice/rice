@@ -10,6 +10,11 @@ using namespace Rice;
 
 TESTSUITE(Map);
 
+namespace
+{
+  class MyClass;
+}
+
 SETUP(Map)
 {
   embed_ruby();
@@ -17,6 +22,7 @@ SETUP(Map)
 
 TEARDOWN(Map)
 {
+  Data_Type<MyClass>::unbind();
   rb_gc_start();
 }
 
@@ -315,7 +321,7 @@ TESTCASE(ToEnumSize)
   ASSERT_EQUAL(4, detail::From_Ruby<int>().convert(result));
 }
 
-namespace
+namespace MapTest
 {
   class NotComparable
   {
@@ -329,6 +335,7 @@ namespace
     uint32_t value_;
   };
 }
+using namespace MapTest;
 
 TESTCASE(NotComparable)
 {
@@ -430,7 +437,7 @@ TESTCASE(NoDefaultConstructor)
   ASSERT_EQUAL(1, detail::From_Ruby<int32_t>().convert(result));
 }
 
-namespace
+namespace MapTest
 {
   class Comparable
   {
@@ -454,6 +461,7 @@ namespace
     return stream;
   }
 }
+using namespace MapTest;
 
 TESTCASE(Comparable)
 {
@@ -771,7 +779,7 @@ TESTCASE(MapToHash)
   ASSERT_EQUAL("3", detail::From_Ruby<std::string>().convert(hash["Three"].value()));
 }
 
-namespace
+namespace MapTest
 {
   class MyClass2
   {
@@ -782,6 +790,7 @@ namespace
     std::string name;
   };
 }
+using namespace MapTest;
 
 TESTCASE(KeepAlive)
 {
