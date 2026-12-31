@@ -946,3 +946,15 @@ TESTCASE(CompareSuperset)
 {
   ASSERT_EQUAL("[[true, false, true, false], [true, false, true, false]]", compareSets("[:>=, :superset?]"));
 }
+
+TESTCASE(Count)
+{
+  define_set<int>("IntSet");
+  Module m = define_module("CountTest");
+
+  std::string code = R"(set = Std::IntSet.new
+                        set << 1 << 2 << 3
+                        [set.count, set.count(3), set.count(9)])";
+  Array result = m.module_eval(code);
+  ASSERT_EQUAL("[3, 1, 0]", result.inspect().str());
+}

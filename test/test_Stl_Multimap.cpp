@@ -779,3 +779,17 @@ TESTCASE(KeepAliveCopyConstructor)
   ASSERT_EQUAL("instance1", detail::From_Ruby<std::string>().convert(result[0].value()));
   ASSERT_EQUAL("instance2", detail::From_Ruby<std::string>().convert(result[1].value()));
 }
+
+TESTCASE(Count)
+{
+  define_multimap<std::string, int>("StringIntMultimap");
+  Module m = define_module("CountTest");
+
+  std::string code = R"(map = Std::StringIntMultimap.new
+                        map.insert("one", 1)
+                        map.insert("two", 2)
+                        map.insert("two", 22)
+                        [map.count, map.count("two"), map.count("nine")])";
+  Array result = m.module_eval(code);
+  ASSERT_EQUAL("[3, 2, 0]", result.inspect().str());
+}

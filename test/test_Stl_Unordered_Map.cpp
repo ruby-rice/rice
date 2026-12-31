@@ -849,3 +849,16 @@ TESTCASE(KeepAliveCopyConstructor)
   ASSERT_EQUAL("instance1", detail::From_Ruby<std::string>().convert(result[0].value()));
   ASSERT_EQUAL("instance2", detail::From_Ruby<std::string>().convert(result[1].value()));
 }
+
+TESTCASE(Count)
+{
+  define_unordered_map<std::string, int>("StringIntUnorderedMap");
+  Module m = define_module("CountTest");
+
+  std::string code = R"(map = Std::StringIntUnorderedMap.new
+                        map["one"] = 1
+                        map["two"] = 2
+                        [map.count, map.count("two"), map.count("nine")])";
+  Array result = m.module_eval(code);
+  ASSERT_EQUAL("[2, 1, 0]", result.inspect().str());
+}

@@ -114,9 +114,9 @@ namespace Rice
           .define_method("capacity", &T::capacity)
           .define_method("max_size", &T::max_size)
           .define_method("reserve", &T::reserve, Arg("new_cap"))
-          .define_method("size", &T::size);
+          .define_method("size", &T::size)
+          .define_method("count", &T::size);
 
-        rb_define_alias(klass_, "count", "size");
         rb_define_alias(klass_, "length", "size");
       }
 
@@ -266,6 +266,10 @@ namespace Rice
           {
             return vector == other;
           }, Arg("other"))
+          .define_method("count", [](T& vector, Parameter_T element) -> Difference_T
+          {
+            return std::count(vector.begin(), vector.end(), element);
+          }, Arg("value"))
           .define_method("delete", [](T& vector, Parameter_T element) -> std::optional<Value_T>
           {
             auto iter = std::find(vector.begin(), vector.end(), element);
