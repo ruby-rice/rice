@@ -567,6 +567,11 @@ TESTCASE(ValueReturningIterator)
   ASSERT_EQUAL(10, detail::From_Ruby<int>().convert(a[0].value()));
   ASSERT_EQUAL(20, detail::From_Ruby<int>().convert(a[1].value()));
   ASSERT_EQUAL(30, detail::From_Ruby<int>().convert(a[2].value()));
+
+  // The elements are copies so they are still valid after iterating
+  a = m.module_eval(R"(elements = ContainerWithValueIterator.new.each.map { |x| x }
+                       elements.map { |x| x.index })");
+  ASSERT_EQUAL("[10, 20, 30]", a.inspect().str());
 }
 
 namespace
