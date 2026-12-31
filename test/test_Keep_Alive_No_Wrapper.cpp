@@ -21,8 +21,11 @@ namespace
   class Zoo
   {
     public:
+      static inline int count = 0;
+
       Zoo(void)
       {
+        count++;
         pets_.push_back(new Animal("Bear"));
         pets_.push_back(new Animal("Tiger"));
         pets_.push_back(new Animal("Lion"));
@@ -30,6 +33,7 @@ namespace
 
       ~Zoo()
       {
+        count--;
         for(auto pet : pets_)
         {
          delete pet;
@@ -45,6 +49,21 @@ namespace
         pets.push(p, false);
       }
       return pets;
+    }
+
+    Object getPetsByName(void)
+    {
+      Hash pets;
+      for(auto p: pets_)
+      {
+        pets[String(p->getName())] = p;
+      }
+      return pets;
+    }
+
+    int petCount(void)
+    {
+      return (int)pets_.size();
     }
 
     private:
@@ -70,21 +89,27 @@ TESTCASE(test_keep_alive_no_wrapper)
 
   define_class<Zoo>("Zoo")
     .define_constructor(Constructor<Zoo>())
-    .define_method("get_pets", &Zoo::getPets, Return().keepAlive());
+    .define_method("get_pets", &Zoo::getPets, Return().keepAlive())
+    .define_method("get_pets_by_name", &Zoo::getPetsByName, Return().keepAlive())
+    .define_method("pet_count", &Zoo::petCount, Return().keepAlive());
 
+  // The pets in arrays and hashes keep their zoo alive
   Module m = define_module("TestingModule");
-  Object zoo = m.module_eval("@zoo = Zoo.new");
+  Array pets = m.module_eval(R"(pets = 100.times.map { Zoo.new.get_pets.last }
+                                pets += 100.times.map { Zoo.new.get_pets_by_name["Lion"] }
+                                GC.start
+                                pets)");
+  ASSERT_EQUAL(200, pets.size());
+  ASSERT_EQUAL(200, Zoo::count);
 
-  std::string code = R"(@zoo.get_pets.each do |pet|
-                          puts pet.get_name
-                        end)";
+  Object names = m.instance_eval("Zoo.new.get_pets.map(&:get_name)");
+  ASSERT_EQUAL(R"(["Bear", "Tiger", "Lion"])", names.inspect().str());
 
-  // get_pets returns an Array (builtin type) so Return().keepAlive()
-  // should result in std::runtime_error
+  // Integers cannot keep a zoo alive
   ASSERT_EXCEPTION_CHECK(
     Exception,
-    m.module_eval(code),
-    ASSERT_EQUAL("wrong argument type Array (expected wrapped C++ object)",
+    m.module_eval("Zoo.new.pet_count"),
+    ASSERT_EQUAL("wrong argument type Integer (expected wrapped C++ object)",
                  ex.what())
   );
 }

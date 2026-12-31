@@ -1709,3 +1709,131 @@ TESTCASE(Count)
   Array result = m.module_eval(code);
   ASSERT_EQUAL("[4, 2, 0]", result.inspect().str());
 }
+
+namespace
+{
+  // Each test uses its own type so that it only counts its own objects
+  template<int N>
+  struct Counted
+  {
+    static inline int count = 0;
+
+    Counted()
+    {
+      count++;
+    }
+
+    Counted(const Counted&)
+    {
+      count++;
+    }
+
+    ~Counted()
+    {
+      count--;
+    }
+  };
+
+  template<int N>
+  struct CountedContainer
+  {
+    typename std::vector<Counted<N>>::iterator begin()
+    {
+      return this->items.begin();
+    }
+
+    typename std::vector<Counted<N>>::iterator end()
+    {
+      return this->items.end();
+    }
+
+    std::vector<Counted<N>> items = std::vector<Counted<N>>(3);
+  };
+
+  // Runs code that returns 3 elements of a new container 100 times. Holding on to the elements
+  // should stop the containers, and thus the elements, from being garbage collected.
+  Array collectElements(std::string code)
+  {
+    Module m = define_module("Testing");
+    return m.module_eval("elements = 100.times.flat_map { " + code + " }\nGC.start\nelements");
+  }
+}
+
+TESTCASE(KeepAliveIterator)
+{
+  define_class<Counted<0>>("Counted0");
+  define_class<CountedContainer<0>>("CountedContainer")
+    .define_constructor(Constructor<CountedContainer<0>>())
+    .define_iterator(&CountedContainer<0>::begin, &CountedContainer<0>::end);
+
+  Array elements = collectElements("CountedContainer.new.each.map { |element| element }");
+  ASSERT_EQUAL(300, elements.size());
+  ASSERT_EQUAL(300, Counted<0>::count);
+}
+
+TESTCASE(KeepAliveVectorEach)
+{
+  define_class<Counted<1>>("Counted1");
+  define_module("Testing").define_module_function("counted_vector", []() { return std::vector<Counted<1>>(3); });
+
+  Array elements = collectElements("Testing.counted_vector.map { |element| element }");
+  ASSERT_EQUAL(300, elements.size());
+  ASSERT_EQUAL(300, Counted<1>::count);
+}
+
+TESTCASE(KeepAliveVectorToArray)
+{
+  define_class<Counted<2>>("Counted2");
+  define_module("Testing").define_module_function("counted_array", []() { return std::vector<Counted<2>>(3); });
+
+  Array elements = collectElements("Testing.counted_array.to_a");
+  ASSERT_EQUAL(300, elements.size());
+  ASSERT_EQUAL(300, Counted<2>::count);
+}
+
+namespace
+{
+  template<typename Map_T>
+  Map_T createMap()
+  {
+    Map_T map;
+    for (int i = 0; i < 3; i++)
+    {
+      map.emplace(i, typename Map_T::mapped_type());
+    }
+    return map;
+  }
+}
+
+TESTCASE(KeepAliveMapToHash)
+{
+  define_class<Counted<3>>("Counted3");
+  define_module("Testing").define_module_function("counted_map", &createMap<std::map<int, Counted<3>>>);
+
+  Array elements = collectElements("Testing.counted_map.to_h.values");
+  ASSERT_EQUAL(300, elements.size());
+  ASSERT_EQUAL(300, Counted<3>::count);
+}
+
+TESTCASE(KeepAliveUnorderedMapToHash)
+{
+  define_class<Counted<4>>("Counted4");
+  define_module("Testing").define_module_function("counted_unordered_map", &createMap<std::unordered_map<int, Counted<4>>>);
+
+  Array elements = collectElements("Testing.counted_unordered_map.to_h.values");
+  ASSERT_EQUAL(300, elements.size());
+  ASSERT_EQUAL(300, Counted<4>::count);
+}
+
+TESTCASE(IterateOptional)
+{
+  define_module("Testing").define_module_function("optional_vector", []()
+  {
+    return std::vector<std::optional<int>>{ 1, std::nullopt };
+  });
+
+  // Elements that are converted to Ruby objects do not refer to the container
+  Module m = define_module("Testing");
+  Array elements = m.module_eval("Testing.optional_vector.map { |element| element }");
+  ASSERT_EQUAL("[1, nil]", elements.inspect().str());
+}
