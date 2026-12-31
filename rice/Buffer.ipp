@@ -56,19 +56,8 @@ namespace Rice
         this->m_size = array.size();
         this->m_buffer = new T[this->m_size]();
 
-        if constexpr (std::is_fundamental_v<T>)
-        {
-          String packed = array.pack<Intrinsic_T>();
-          memcpy((void*)this->m_buffer, RSTRING_PTR(packed.value()), RSTRING_LEN(packed.value()));
-        }
-        else
-        {
-          detail::From_Ruby<Intrinsic_T> fromRuby;
-          for (detail::Length_T i = 0; i < array.size(); i++)
-          {
-            this->m_buffer[0] = fromRuby.convert(array[i]);
-          }
-        }
+        String packed = array.pack<Intrinsic_T>();
+        memcpy((void*)this->m_buffer, RSTRING_PTR(packed.value()), RSTRING_LEN(packed.value()));
         this->m_owner = true;
         break;
       }
