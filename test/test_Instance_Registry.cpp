@@ -363,3 +363,49 @@ TESTCASE(BaseClass)
                                    TestingModule.to_vehicle(truck).equal?(truck))");
   ASSERT_EQUAL(Qtrue, result.value());
 }
+
+namespace
+{
+  // Ruby is told that it owns this object, but does not delete it, so that the test does not
+  // crash if there is more than one owner
+  struct Shared
+  {
+    static void operator delete(void*)
+    {
+    }
+
+    Wheel wheel;
+  };
+
+  Shared shared;
+
+  Shared* takeShared()
+  {
+    return &shared;
+  }
+
+  Shared* borrowShared()
+  {
+    return &shared;
+  }
+}
+
+TESTCASE(OwnerStaysRegistered)
+{
+  detail::Registries::instance.instances.mode = detail::InstanceRegistry::Mode::Owned;
+
+  define_class<Wheel>("Wheel");
+  define_class<Shared>("Shared")
+    .define_attr("wheel", &Shared::wheel, Rice::AttrAccess::Read);
+
+  Module m = define_module("TestingModule");
+  m.define_module_function("take_shared", &takeShared, Return().takeOwnership());
+  m.define_module_function("borrow_shared", &borrowShared);
+
+  // Garbage collecting Ruby objects that borrow a C++ object does not affect its owner
+  Object result = m.module_eval(R"(owner = TestingModule.take_shared
+                                   1000.times { TestingModule.borrow_shared.wheel }
+                                   GC.start
+                                   TestingModule.take_shared.equal?(owner))");
+  ASSERT_EQUAL(Qtrue, result.value());
+}
