@@ -35,12 +35,13 @@ jobs:
         path: test/mkmf.log
 
   cmake:
-    name: cmake (${{ matrix.os }}, C++${{ matrix.cpp_standard }})
+    name: cmake (${{ matrix.os }}, C++${{ matrix.cpp_standard }}${{ matrix.compiler == 'clang' && ', clang' || '' }})
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest, windows-2025]
         cpp_standard: ['17', '20', '23']
+        compiler: [default]
         include:
           - os: ubuntu-latest
             preset: linux-debug
@@ -51,6 +52,11 @@ jobs:
           - os: windows-2025
             preset: msvc-debug
             ruby: mswin
+          - os: ubuntu-latest
+            cpp_standard: '23'
+            compiler: clang
+            preset: linux-debug
+            ruby: '4.1'
   
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
@@ -64,6 +70,11 @@ jobs:
   
       - if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libffi-dev
+  
+      - if: matrix.compiler == 'clang'
+        run: |
+          echo "CC=clang" >> $GITHUB_ENV
+          echo "CXX=clang++" >> $GITHUB_ENV
   
       - if: runner.os == 'macOS'
         run: brew install libffi
