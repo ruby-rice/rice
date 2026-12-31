@@ -1659,3 +1659,14 @@ TESTCASE(VectorOverloadResolution)
   result = m.module_eval(code);
   ASSERT_EQUAL("ClassB", detail::From_Ruby<std::string>().convert(result));
 }
+
+TESTCASE(Count)
+{
+  define_vector<int>("IntVector");
+  Module m = define_module("CountTest");
+
+  std::string code = R"(vector = Std::IntVector.new([1, 2, 3, 3])
+                        [vector.count, vector.count(3), vector.count(9)])";
+  Array result = m.module_eval(code);
+  ASSERT_EQUAL("[4, 2, 0]", result.inspect().str());
+}
