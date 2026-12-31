@@ -308,3 +308,58 @@ TESTCASE(AllMode_CppFreeUnderRubyWrapper_CrashRepro)
   ASSERT_NOT_EQUAL(123, detail::From_Ruby<int>().convert(result.value()));
 }
 */
+
+namespace
+{
+  struct Wheel
+  {
+    int size = 1;
+  };
+
+  struct Vehicle
+  {
+    Wheel wheel;
+  };
+
+  struct Truck : Vehicle
+  {
+  };
+
+  Vehicle* toVehicle(Truck* truck)
+  {
+    return truck;
+  }
+}
+
+TESTCASE(SameAddress)
+{
+  detail::Registries::instance.instances.mode = detail::InstanceRegistry::Mode::All;
+
+  define_class<Wheel>("Wheel");
+  define_class<Vehicle>("Vehicle")
+    .define_constructor(Constructor<Vehicle>())
+    .define_attr("wheel", &Vehicle::wheel, Rice::AttrAccess::Read);
+
+  // A vehicle and its first member, wheel, have the same address
+  Module m = define_module("TestingModule");
+  Array result = m.module_eval(R"(vehicle = Vehicle.new
+                                  wheel = vehicle.wheel
+                                  [wheel.class, wheel.equal?(vehicle.wheel)])");
+  ASSERT_EQUAL("[Wheel, true]", result.inspect().str());
+}
+
+TESTCASE(BaseClass)
+{
+  detail::Registries::instance.instances.mode = detail::InstanceRegistry::Mode::All;
+
+  define_class<Vehicle>("Vehicle");
+  define_class<Truck, Vehicle>("Truck")
+    .define_constructor(Constructor<Truck>());
+
+  // Returning a pointer to a base class finds the Ruby object for the derived class
+  Module m = define_module("TestingModule");
+  m.define_module_function("to_vehicle", &toVehicle);
+  Object result = m.module_eval(R"(truck = Truck.new
+                                   TestingModule.to_vehicle(truck).equal?(truck))");
+  ASSERT_EQUAL(Qtrue, result.value());
+}

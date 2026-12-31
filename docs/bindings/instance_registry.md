@@ -2,7 +2,7 @@
 
 ## What It Does
 
-The instance registry is a global `std::map<void*, VALUE>` that maps C++ instance addresses to their Ruby wrapper objects. Its purpose is deduplication: when the same C++ pointer or reference is returned to Ruby multiple times, the registry ensures the same Ruby object is returned each time rather than creating a new wrapper.
+The instance registry is a global `std::map` that maps C++ instances, identified by their address and type, to their Ruby wrapper objects. Its purpose is deduplication: when the same C++ pointer or reference is returned to Ruby multiple times, the registry ensures the same Ruby object is returned each time rather than creating a new wrapper.
 
 Without the registry, every time a C++ method returns a pointer or reference, Rice creates a new Ruby wrapper object. This means multiple Ruby objects may end up pointing at the same C++ object. For Ruby-owned objects, this creates a dangerous aliasing problem - when one Ruby wrapper is garbage collected it frees the C++ object, leaving the other wrappers with a dangling pointer.
 
