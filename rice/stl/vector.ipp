@@ -166,7 +166,7 @@ namespace Rice
                 .define_method("last", last_func, Return().keepAlive())
                 .define_method("[]", index_func, Arg("pos"), Return().keepAlive());
 
-          klass_.template define_method<Value_T*(T::*)()>("data", &T::data, ReturnBuffer());
+          klass_.template define_method<Value_T*(T::*)()>("data", &T::data, ReturnBuffer().keepAlive());
         }
         else
         {

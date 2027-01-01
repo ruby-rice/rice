@@ -517,6 +517,50 @@ TESTCASE(pointer_of_objects)
   ASSERT_EQUAL(3, detail::From_Ruby<int>().convert(result));
 }
 
+TESTCASE(KeepAlive)
+{
+  define_buffer<int>();
+  define_buffer<int*>();
+  define_buffer<MyClassBuf>();
+  define_buffer<MyClassBuf*>();
+
+  define_class<MyClassBuf>("MyClassBuf").
+    define_constructor(Constructor<MyClassBuf, int>());
+
+  // Each expression returns an object that uses memory that belongs to other objects, so they must stay alive
+  Module m = define_module("Testing");
+  for (const auto& [klass, count, expression] : {
+    std::tuple<std::string, int, std::string>
+    { "Rice::Buffer≺int≻", 1, "Rice::Buffer≺int≻.new([1, 2]).data" },
+    { "Rice::Buffer≺int≻", 2, "Rice::Buffer≺int≻.new([1, 2]).data.buffer" },
+    { "Rice::Buffer≺int≻", 2, "Rice::Buffer≺int≻.new(Rice::Buffer≺int≻.new([1, 2]).data, 2)" },
+    { "Rice::Buffer≺int∗≻", 1, "Rice::Buffer≺int∗≻.new([[1, 2]])[0]" },
+    { "Rice::Buffer≺int∗≻", 1, "Rice::Buffer≺int∗≻.new([[1, 2]]).to_ary[0]" },
+    { "Rice::Buffer≺AnonymousNamespace꞉꞉MyClassBuf≻", 1, "Rice::Buffer≺AnonymousNamespace꞉꞉MyClassBuf≻.new([MyClassBuf.new(1)])[0]" },
+    { "Rice::Buffer≺AnonymousNamespace꞉꞉MyClassBuf≻", 1, "Rice::Buffer≺AnonymousNamespace꞉꞉MyClassBuf≻.new([MyClassBuf.new(1)]).to_ary[0]" },
+    { "MyClassBuf", 1, "Rice::Buffer≺AnonymousNamespace꞉꞉MyClassBuf∗≻.new([MyClassBuf.new(1)])" } })
+  {
+    std::string code = R"(
+      3.times { GC.start }
+      before = ObjectSpace.each_object()" + klass + R"().count
+      objects = 100.times.map { )" + expression + R"( }
+      3.times { GC.start }
+      ObjectSpace.each_object()" + klass + R"().count - before
+    )";
+    Object alive = m.module_eval(code);
+
+    // A few objects from before the test can be freed during the test
+    ASSERT((detail::From_Ruby<int>().convert(alive) >= 100 * count - 10));
+  }
+}
+
+TESTCASE(ReturnBufferOptions)
+{
+  // Setting an option must not change a ReturnBuffer to a Return
+  ASSERT((std::is_same_v<decltype(ReturnBuffer().keepAlive()), ReturnBuffer&>));
+  ASSERT((std::is_same_v<decltype(ReturnBuffer().takeOwnership()), ReturnBuffer&>));
+}
+
 TESTCASE(update_pointer_of_objects)
 {
   define_buffer<MyClassBuf*>();

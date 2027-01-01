@@ -17,6 +17,11 @@ namespace Rice
 
   class ReturnBuffer : public Return
   {
+  public:
+    ReturnBuffer& keepAlive() override;
+    ReturnBuffer& setValue() override;
+    ReturnBuffer& setOpaque() override;
+    ReturnBuffer& takeOwnership() override;
   };
 } // Rice
 

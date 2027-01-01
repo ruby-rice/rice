@@ -936,12 +936,12 @@ namespace Rice
     if constexpr (std::is_void_v<T>)
     {
       return define_class_under<Buffer_T>(rb_mRice, klassName).
-        define_constructor(Constructor<Buffer_T, VALUE>(), Arg("value").setValue()).
-        define_constructor(Constructor<Buffer_T, VALUE, size_t>(), Arg("value").setValue(), Arg("size")).
+        define_constructor(Constructor<Buffer_T, VALUE>(), Arg("value").setValue().keepAlive()).
+        define_constructor(Constructor<Buffer_T, VALUE, size_t>(), Arg("value").setValue().keepAlive(), Arg("size")).
         define_method("size", &Buffer_T::size).
         template define_method<VALUE(Buffer_T::*)(size_t) const>("bytes", &Buffer_T::bytes, Return().setValue()).
         template define_method<VALUE(Buffer_T::*)() const>("bytes", &Buffer_T::bytes, Return().setValue()).
-        define_method("data", &Buffer_T::ptr, ReturnBuffer()).
+        define_method("data", &Buffer_T::ptr, ReturnBuffer().keepAlive()).
         define_method("release", &Buffer_T::release, ReturnBuffer());
     }
     // void* - minimal wrapper, no Ruby array conversion support
@@ -949,22 +949,30 @@ namespace Rice
     {
       return define_class_under<Buffer_T>(rb_mRice, klassName).
         define_method("size", &Buffer_T::size).
-        define_method("data", &Buffer_T::ptr, ReturnBuffer()).
+        define_method("data", &Buffer_T::ptr, ReturnBuffer().keepAlive()).
         define_method("release", &Buffer_T::release, ReturnBuffer());
     }
     else
     {
+      // Arrays of fundamental types do not use the buffer's memory
+      Return toArrayReturn;
+      toArrayReturn.setValue();
+      if constexpr (!std::is_fundamental_v<T>)
+      {
+        toArrayReturn.keepAlive();
+      }
+
       Data_Type<Buffer_T> klass = define_class_under<Buffer_T>(rb_mRice, klassName).
-        define_constructor(Constructor<Buffer_T, VALUE>(), Arg("value").setValue()).
-        define_constructor(Constructor<Buffer_T, VALUE, size_t>(), Arg("value").setValue(), Arg("size")).
+        define_constructor(Constructor<Buffer_T, VALUE>(), Arg("value").setValue().keepAlive()).
+        define_constructor(Constructor<Buffer_T, VALUE, size_t>(), Arg("value").setValue().keepAlive(), Arg("size")).
         define_method("size", &Buffer_T::size).
         template define_method<VALUE(Buffer_T::*)() const>("to_s", &Buffer_T::toString, Return().setValue()).
         template define_method<VALUE(Buffer_T::*)(size_t) const>("bytes", &Buffer_T::bytes, Return().setValue()).
         template define_method<VALUE(Buffer_T::*)() const>("bytes", &Buffer_T::bytes, Return().setValue()).
-        template define_method<Array(Buffer_T::*)(size_t) const>("to_ary", &Buffer_T::toArray, Return().setValue()).
-        template define_method<Array(Buffer_T::*)() const>("to_ary", &Buffer_T::toArray, Return().setValue()).
-        define_method("[]", &Buffer_T::operator[], Arg("index")).
-        define_method("data", &Buffer_T::ptr, ReturnBuffer()).
+        template define_method<Array(Buffer_T::*)(size_t) const>("to_ary", &Buffer_T::toArray, toArrayReturn).
+        template define_method<Array(Buffer_T::*)() const>("to_ary", &Buffer_T::toArray, toArrayReturn).
+        define_method("[]", &Buffer_T::operator[], Arg("index"), Return().keepAlive()).
+        define_method("data", &Buffer_T::ptr, ReturnBuffer().keepAlive()).
         define_method("release", &Buffer_T::release, ReturnBuffer());
 
       if constexpr (detail::is_complete_v<detail::intrinsic_type<T>>)
