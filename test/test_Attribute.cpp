@@ -672,10 +672,13 @@ TESTCASE(ReturnKeepAlive)
     .define_attr("engine_pointer", &Car::enginePointer, Rice::AttrAccess::Read, Return().keepAlive());
 
   // Only keep references to the engines, that should stop the cars from being garbage collected
-  Array engines = m.module_eval(R"(engines = 100.times.map { Car.new.engine }
-                                   pointers = 100.times.map { Car.new.engine_pointer }
-                                   GC.start
-                                   engines + pointers)");
+  std::string code = R"(
+    engines = 100.times.map { Car.new.engine }
+    pointers = 100.times.map { Car.new.engine_pointer }
+    GC.start
+    engines + pointers
+  )";
+  Array engines = m.module_eval(code);
   ASSERT_EQUAL(200, engines.size());
   ASSERT_EQUAL(200, Car::count);
 }

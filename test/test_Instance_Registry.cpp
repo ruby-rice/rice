@@ -342,9 +342,12 @@ TESTCASE(SameAddress)
 
   // A vehicle and its first member, wheel, have the same address
   Module m = define_module("TestingModule");
-  Array result = m.module_eval(R"(vehicle = Vehicle.new
-                                  wheel = vehicle.wheel
-                                  [wheel.class, wheel.equal?(vehicle.wheel)])");
+  std::string code = R"(
+    vehicle = Vehicle.new
+    wheel = vehicle.wheel
+    [wheel.class, wheel.equal?(vehicle.wheel)]
+  )";
+  Array result = m.module_eval(code);
   ASSERT_EQUAL("[Wheel, true]", result.inspect().str());
 }
 
@@ -359,8 +362,11 @@ TESTCASE(BaseClass)
   // Returning a pointer to a base class finds the Ruby object for the derived class
   Module m = define_module("TestingModule");
   m.define_module_function("to_vehicle", &toVehicle);
-  Object result = m.module_eval(R"(truck = Truck.new
-                                   TestingModule.to_vehicle(truck).equal?(truck))");
+  std::string code = R"(
+    truck = Truck.new
+    TestingModule.to_vehicle(truck).equal?(truck)
+  )";
+  Object result = m.module_eval(code);
   ASSERT_EQUAL(Qtrue, result.value());
 }
 
@@ -403,9 +409,12 @@ TESTCASE(OwnerStaysRegistered)
   m.define_module_function("borrow_shared", &borrowShared);
 
   // Garbage collecting Ruby objects that borrow a C++ object does not affect its owner
-  Object result = m.module_eval(R"(owner = TestingModule.take_shared
-                                   1000.times { TestingModule.borrow_shared.wheel }
-                                   GC.start
-                                   TestingModule.take_shared.equal?(owner))");
+  std::string code = R"(
+    owner = TestingModule.take_shared
+    1000.times { TestingModule.borrow_shared.wheel }
+    GC.start
+    TestingModule.take_shared.equal?(owner)
+  )";
+  Object result = m.module_eval(code);
   ASSERT_EQUAL(Qtrue, result.value());
 }
