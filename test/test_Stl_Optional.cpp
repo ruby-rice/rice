@@ -103,3 +103,48 @@ TESTCASE(OptionalAttribute)
   result = myClass.call("optional_attr=", std::nullopt);
   ASSERT(result.is_nil());
 }
+
+namespace
+{
+  // Stores an array that contains a wrapped object
+  class Shelf
+  {
+  public:
+    static inline int count = 0;
+
+    struct Book {};
+
+    Shelf()
+    {
+      count++;
+      this->books_.push(new Book(), true);
+    }
+    Shelf(const Shelf&) = delete;
+    ~Shelf() { count--; }
+
+    std::optional<Array*> books() { return &this->books_; }
+
+  private:
+    Array books_;
+  };
+}
+
+TESTCASE(PointersToRubyObjectsAreFreed)
+{
+  define_class<Shelf::Book>("Book");
+  define_class<Shelf>("Shelf")
+    .define_constructor(Constructor<Shelf>())
+    .define_method("books", &Shelf::books, Return().keepAlive());
+
+  Module m = define_module("Testing");
+  Object size = m.module_eval("Shelf.new.books.size");
+  ASSERT_EQUAL(1, detail::From_Ruby<int>().convert(size));
+
+  // A few shelves can stay alive because there are still references to them on the stack
+  std::string code = R"(
+    500.times { Shelf.new.books; nil }
+    3.times { GC.start }
+  )";
+  m.module_eval(code);
+  ASSERT((Shelf::count < 50));
+}
