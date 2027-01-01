@@ -89,13 +89,14 @@ namespace Rice
             // This is conservative — duplicate elements that remain in source will also
             // have their keepAlive references copied, keeping them alive longer than
             // strictly necessary. This is safe (better than premature GC).
-            detail::WrapperBase* selfWrapper = detail::getWrapper(self);
-
-            // Copy the list because self and source can be the same set
-            const std::vector<VALUE> keepAlive = detail::getWrapper(source)->getKeepAlive();
-            for (VALUE element : keepAlive)
+            // There is nothing to copy when a set is merged with itself.
+            if (self != source)
             {
-              selfWrapper->addKeepAlive(element);
+              detail::WrapperBase* selfWrapper = detail::getWrapper(self);
+              for (VALUE element : detail::getWrapper(source)->getKeepAlive())
+              {
+                selfWrapper->addKeepAlive(element);
+              }
             }
 
             return self;
