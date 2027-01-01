@@ -247,6 +247,18 @@ TESTCASE(CLone)
   ASSERT_NOT_EQUAL(map.size(), mapClone.size());
 }
 
+TESTCASE(CharPointers)
+{
+  Module m = define_module("Testing");
+  m.define_module_function("char_pointer_map", []()
+  {
+    return std::map<const char*, const char*>{ { "key", "value" } };
+  });
+
+  Hash result = m.module_eval("Testing.char_pointer_map.to_h");
+  ASSERT_EQUAL("value", String(result["key"].value()).str());
+}
+
 TESTCASE(Iterate)
 {
   Module m = define_module("Testing");

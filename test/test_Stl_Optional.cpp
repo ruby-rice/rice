@@ -77,6 +77,18 @@ TESTCASE(NulloptToRubyReference)
   ASSERT_EQUAL(Qnil, result);
 }
 
+TESTCASE(CharPointers)
+{
+  Module m = define_module("Testing");
+  m.define_module_function("optional_char_pointer", []()
+  {
+    return std::optional<const char*>("text");
+  });
+
+  String result = m.call("optional_char_pointer");
+  ASSERT_EQUAL("text", result.str());
+}
+
 TESTCASE(OptionalArgument)
 {
   Module m = define_module("Testing");

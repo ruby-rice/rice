@@ -374,6 +374,18 @@ TESTCASE(RoundtripConstRef)
   ASSERT(instance2.is_nil());
 }
 
+TESTCASE(CharPointers)
+{
+  Module m = define_module("Testing");
+  m.define_module_function("variant_char_pointer", []()
+  {
+    return std::variant<int, const char*>("text");
+  });
+
+  String result = m.call("variant_char_pointer");
+  ASSERT_EQUAL("text", result.str());
+}
+
 TESTCASE(Klass)
 {
   detail::TypeDetail<Variant_T> typeDetail;
