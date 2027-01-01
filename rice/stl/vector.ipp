@@ -326,15 +326,10 @@ namespace Rice
           }, Arg("pos"), detail::keepAliveElement<Value_T>())
           .define_method("insert", [this](T& vector, Difference_T index, Parameter_T element) -> T&
           {
-            size_t normalized = normalizeIndex(vector.size(), index, true);
-            // For a Ruby array a positive index means insert the element before the index. But
-            // a negative index means insert the element *after* the index. std::vector
-            // inserts *before* the index. So add 1 if this is a negative index.
-            if (index < 0)
-            {
-              normalized++;
-            }
-            auto iter = vector.begin() + normalized;
+            // There is one more place to insert an element than there are elements, because an element can also
+            // be inserted after the last one. Like a Ruby array, that place is index size or -1.
+            index = normalizeIndex(vector.size() + 1, index, true);
+            auto iter = vector.begin() + index;
             vector.insert(iter, std::move(element));
             return vector;
           }, Arg("pos"), Arg("value").keepAlive())
