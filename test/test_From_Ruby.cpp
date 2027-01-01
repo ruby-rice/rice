@@ -647,3 +647,60 @@ TESTCASE(nullptr_t)
     ASSERT_EQUAL("wrong argument type String (expected nil)", ex.what())
   );
 }
+
+namespace
+{
+  class Track
+  {
+  public:
+    Track(int length) : length(length)
+    {
+    }
+
+    int length;
+  };
+
+  int trackLength(Track* track)
+  {
+    return track ? track->length : -1;
+  }
+
+  int constPointerReference(Track* const& track, Track* const& other)
+  {
+    return trackLength(track) * 10 + trackLength(other);
+  }
+
+  int pointerToConstReference(const Track* const& track, const Track* const& other)
+  {
+    return trackLength(const_cast<Track*>(track)) * 10 + trackLength(const_cast<Track*>(other));
+  }
+
+  int pointerReference(Track*& track, Track*& other)
+  {
+    std::swap(track, other);
+    return trackLength(track) * 10 + trackLength(other);
+  }
+}
+
+TESTCASE(references_to_pointers)
+{
+  define_class<Track>("Track")
+    .define_constructor(Constructor<Track, int>());
+
+  Module m = define_module("Testing");
+  m.define_module_function("const_pointer_reference", constPointerReference)
+    .define_module_function("pointer_to_const_reference", pointerToConstReference)
+    .define_module_function("pointer_reference", pointerReference);
+
+  Object result = m.module_eval("Testing.const_pointer_reference(Track.new(4), Track.new(2))");
+  ASSERT_EQUAL(42, detail::From_Ruby<int>().convert(result));
+
+  result = m.module_eval("Testing.pointer_to_const_reference(Track.new(4), Track.new(2))");
+  ASSERT_EQUAL(42, detail::From_Ruby<int>().convert(result));
+
+  result = m.module_eval("Testing.pointer_reference(Track.new(4), Track.new(2))");
+  ASSERT_EQUAL(24, detail::From_Ruby<int>().convert(result));
+
+  result = m.module_eval("Testing.const_pointer_reference(Track.new(4), nil)");
+  ASSERT_EQUAL(39, detail::From_Ruby<int>().convert(result));
+}
