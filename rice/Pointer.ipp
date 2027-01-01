@@ -25,7 +25,7 @@ namespace Rice
         T* ptr = detail::unwrap<T>(self, Data_Type<Pointer<T>>::ruby_data_type(), false);
         Buffer<T> buffer(ptr);
         return buffer;
-      });
+      }, Return().keepAlive());
 
     // Define a buffer to read the pointer's data
     define_buffer<T>();

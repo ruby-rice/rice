@@ -74,5 +74,34 @@ namespace Rice
   {
   }
 
+  template<typename Arg_Type>
+  inline ArgBuffer& ArgBuffer::operator=(Arg_Type val)
+  {
+    Arg::operator=(std::move(val));
+    return *this;
+  }
 
+  inline ArgBuffer& ArgBuffer::keepAlive()
+  {
+    Arg::keepAlive();
+    return *this;
+  }
+
+  inline ArgBuffer& ArgBuffer::setValue()
+  {
+    Arg::setValue();
+    return *this;
+  }
+
+  inline ArgBuffer& ArgBuffer::setOpaque()
+  {
+    Arg::setOpaque();
+    return *this;
+  }
+
+  inline ArgBuffer& ArgBuffer::takeOwnership()
+  {
+    Arg::takeOwnership();
+    return *this;
+  }
 } // Rice

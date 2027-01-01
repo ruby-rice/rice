@@ -97,7 +97,14 @@ namespace Rice
   {
   public:
     ArgBuffer(std::string name);
-    using Arg::operator=;  // Inherit the templated operator=
+
+    template<typename Arg_Type>
+    ArgBuffer& operator=(Arg_Type val);
+
+    ArgBuffer& keepAlive() override;
+    ArgBuffer& setValue() override;
+    ArgBuffer& setOpaque() override;
+    ArgBuffer& takeOwnership() override;
   };
 } // Rice
 
