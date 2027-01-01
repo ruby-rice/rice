@@ -2048,3 +2048,21 @@ TESTCASE(PointersToRubyObjectsAreFreed)
     ASSERT((Album::count < 50));
   }
 }
+
+TESTCASE(DataKeepsVectorAlive)
+{
+  define_vector<double>("DoubleVector");
+
+  Module m = define_module("Testing");
+  std::string code = R"(
+    3.times { GC.start }
+    before = ObjectSpace.each_object(Std::DoubleVector).count
+    pointers = 100.times.map { Std::DoubleVector.new(3, 1.5).data }
+    3.times { GC.start }
+    ObjectSpace.each_object(Std::DoubleVector).count - before
+  )";
+  Object alive = m.module_eval(code);
+
+  // A few vectors from before the test can be freed during the test
+  ASSERT((detail::From_Ruby<int>().convert(alive) >= 90));
+}
