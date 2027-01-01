@@ -1803,7 +1803,11 @@ namespace
   Array collectElements(std::string code)
   {
     Module m = define_module("Testing");
-    return m.module_eval("elements = 100.times.flat_map { " + code + " }\nGC.start\nelements");
+    return m.module_eval(R"(
+      elements = 100.times.flat_map { )" + code + R"( }
+      GC.start
+      elements
+    )");
   }
 }
 
@@ -1892,7 +1896,10 @@ namespace
   std::string accessElements(std::string function)
   {
     Module m = define_module("Testing");
-    Object result = m.module_eval("vector = Testing." + function + "\n[vector.first, vector[1], vector.last]");
+    Object result = m.module_eval(R"(
+      vector = Testing.)" + function + R"(
+      [vector.first, vector[1], vector.last]
+    )");
     return result.inspect().str();
   }
 }
@@ -1942,7 +1949,10 @@ TESTCASE(RubyObjectsAreFreed)
   {
     // The first garbage collection frees the containers and the next one frees their objects. A few
     // objects can stay alive because there are still references to them on the stack.
-    m.module_eval("500.times { Testing." + access + "; nil }\n3.times { GC.start }");
+    m.module_eval(R"(
+      500.times { Testing.)" + access + R"(; nil }
+      3.times { GC.start }
+    )");
     ASSERT((Counted<5>::count < 50));
   }
 }
@@ -1975,6 +1985,10 @@ TESTCASE(KeepAliveContainerOfRubyObjects)
     .define_method("settings_object", &Playlist::settingsObject, Return().keepAlive());
 
   Module m = define_module("Testing");
-  m.module_eval("$settings = 100.times.map { [Playlist.new.settings, Playlist.new.settings_object] }\n3.times { GC.start }");
+  Object settings = m.module_eval(R"(
+    settings = 100.times.map { [Playlist.new.settings, Playlist.new.settings_object] }
+    3.times { GC.start }
+    settings
+  )");
   ASSERT((Playlist::count == 200));
 }

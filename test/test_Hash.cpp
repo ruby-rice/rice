@@ -147,11 +147,13 @@ TESTCASE(proxy_holds_value)
 TESTCASE(proxy_default_block)
 {
   Module m(rb_mKernel);
-  Hash h(m.instance_eval("$default_calls = 0; Hash.new { |hash, key| $default_calls += 1; key * 2 }"));
-  auto calls = []() { return detail::From_Ruby<int>().convert(rb_gv_get("$default_calls")); };
+  // The block adds each missing key to calls
+  Array result(m.instance_eval("calls = []; [Hash.new { |hash, key| calls << key; key * 2 }, calls]"));
+  Hash h(result[0].value());
+  Array calls(result[1].value());
 
   h.call("[]=", 1, 5);
-  ASSERT_EQUAL(0, calls());
+  ASSERT_EQUAL(0, calls.size());
 
   // Iterating does not call the block
   for (Hash::iterator it = h.begin(); it != h.end(); it++)
@@ -159,12 +161,12 @@ TESTCASE(proxy_default_block)
     ASSERT_EQUAL("5", it->second.to_s().str());
     ASSERT_EQUAL("5", (*it).second.to_s().str());
   }
-  ASSERT_EQUAL(0, calls());
+  ASSERT_EQUAL(0, calls.size());
 
   // Reading a missing key does
   Object value(h[2]);
   ASSERT_EQUAL("4", value.to_s().str());
-  ASSERT_EQUAL(1, calls());
+  ASSERT_EQUAL(1, calls.size());
 
   // Assigning a missing key stores the assigned value
   h[3] = 7;

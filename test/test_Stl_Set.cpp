@@ -1044,19 +1044,29 @@ TESTCASE(OperatorsKeepElementsAlive)
   for (std::string code : { "full | empty", "empty | full", "empty | Set.new([Coin.new])", "full ^ empty", "empty ^ full",
                             "full & full", "full - empty" })
   {
-    Object freed = m.module_eval("def self.coin\n"
-                                 "  empty = Std::CoinSet.new\n"
-                                 "  full = Std::CoinSet.new\n"
-                                 "  full << Coin.new\n"
-                                 "  (" + code + ").to_a[0]\n"
-                                 "end\n"
-                                 "coins = 100.times.map { coin }\n3.times { GC.start }\ncoins.count(&:freed?)");
+    Object freed = m.module_eval(R"(
+      def self.coin
+        empty = Std::CoinSet.new
+        full = Std::CoinSet.new
+        full << Coin.new
+        result = )" + code + R"(
+        result.to_a[0]
+      end
+
+      coins = 100.times.map { coin }
+      3.times { GC.start }
+      coins.count(&:freed?)
+    )");
     ASSERT_EQUAL(0, detail::From_Ruby<int>().convert(freed));
   }
 
   // Previous sets are freed
-  Object sets = m.module_eval("set = Std::CoinSet.new\n200.times { set |= Std::CoinSet.new }\n3.times { GC.start }\n"
-                              "ObjectSpace.each_object(Std::CoinSet).count");
+  Object sets = m.module_eval(R"(
+    set = Std::CoinSet.new
+    200.times { set |= Std::CoinSet.new }
+    3.times { GC.start }
+    ObjectSpace.each_object(Std::CoinSet).count
+  )");
   ASSERT((detail::From_Ruby<int>().convert(sets) < 50));
 
   ASSERT_EXCEPTION_CHECK(Exception, m.module_eval("Std::CoinSet.new | 5"), ASSERT(!std::string(ex.what()).empty()));

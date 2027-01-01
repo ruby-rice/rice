@@ -929,8 +929,15 @@ TESTCASE(ElementsKeepCollectionAlive)
     "vector = Std::SongPointerVector.new; vector << Song.new; vector.delete_at(0)",
     "vector = Std::SongPointerVector.new; vector << Song.new; vector.delete(vector[0])" })
   {
-    Object freed = m.module_eval("def self.song\n" + code + "\nend\n"
-                                 "songs = 100.times.map { song }\n3.times { GC.start }\nsongs.count(&:freed?)");
+    Object freed = m.module_eval(R"(
+      def self.song
+        )" + code + R"(
+      end
+
+      songs = 100.times.map { song }
+      3.times { GC.start }
+      songs.count(&:freed?)
+    )");
     ASSERT_EQUAL(0, detail::From_Ruby<int>().convert(freed));
   }
 }
