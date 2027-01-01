@@ -68,7 +68,7 @@ namespace Rice::detail
     {
       if (data.has_value())
       {
-        return To_Ruby<T>().convert(data.value());
+        return To_Ruby<remove_cv_recursive_t<T>>().convert(data.value());
       }
       else
       {
@@ -80,7 +80,7 @@ namespace Rice::detail
     {
       if (data.has_value())
       {
-        return To_Ruby<T>().convert(data.value());
+        return To_Ruby<remove_cv_recursive_t<T>>().convert(data.value());
       }
       else
       {
@@ -106,7 +106,7 @@ namespace Rice::detail
     {
       if (data.has_value())
       {
-        return To_Ruby<T>().convert(data.value());
+        return To_Ruby<remove_cv_recursive_t<T>>().convert(data.value());
       }
       else
       {

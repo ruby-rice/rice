@@ -237,7 +237,7 @@ namespace Rice
             for (auto iter = begin; iter != finish; iter++)
             {
               const Reference_T element = *iter;
-              VALUE value = detail::To_Ruby<Reference_T>().convert(element);
+              VALUE value = detail::To_Ruby<To_Ruby_T>().convert(element);
               rb_ary_push(result, value);
             }
 
@@ -382,7 +382,7 @@ namespace Rice
           VALUE result = rb_ary_new();
           std::for_each(vector.begin(), vector.end(), [&result](const Reference_T element)
           {
-            VALUE value = detail::To_Ruby<Reference_T>().convert(element);
+            VALUE value = detail::To_Ruby<To_Ruby_T>().convert(element);
             rb_ary_push(result, value);
           });
 

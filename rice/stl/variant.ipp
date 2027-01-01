@@ -44,7 +44,7 @@ namespace Rice::detail
       {
         arg.takeOwnership();
       }
-      return To_Ruby<V>(&arg).convert(std::forward<V>(std::get<V>(data)));
+      return To_Ruby<remove_cv_recursive_t<V>>(&arg).convert(std::forward<V>(std::get<V>(data)));
     }
 
     template<typename U, std::size_t... I>
@@ -130,11 +130,11 @@ namespace Rice::detail
 
       if constexpr (std::is_const_v<U>)
       {
-        return To_Ruby<V>(&arg).convert(std::get<V>(data));
+        return To_Ruby<remove_cv_recursive_t<V>>(&arg).convert(std::get<V>(data));
       }
       else
       {
-        return To_Ruby<V>(&arg).convert(std::forward<V>(std::get<V>(data)));
+        return To_Ruby<remove_cv_recursive_t<V>>(&arg).convert(std::forward<V>(std::get<V>(data)));
       }
     }
 

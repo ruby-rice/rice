@@ -29,7 +29,7 @@ namespace Rice::detail
 
     VALUE convert(const std::reference_wrapper<T>& data)
     {
-      return To_Ruby<T&>().convert(data.get());
+      return To_Ruby<remove_cv_recursive_t<T>&>().convert(data.get());
     }
 
   private:
@@ -47,7 +47,7 @@ namespace Rice::detail
 
     VALUE convert(const std::reference_wrapper<T>& data)
     {
-      return To_Ruby<T&>().convert(data.get());
+      return To_Ruby<remove_cv_recursive_t<T>&>().convert(data.get());
     }
 
   private:
