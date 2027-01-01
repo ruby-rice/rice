@@ -1,5 +1,32 @@
 namespace Rice
 {
+  namespace detail
+  {
+    // Can Ruby's Array#pack and String#unpack convert T? They have no directives for bool and long double.
+    template<typename T>
+    constexpr bool is_packable_v = std::is_fundamental_v<T> && !std::is_same_v<T, bool> && !std::is_same_v<T, long double>;
+
+    // Copies the elements of a Ruby array of fundamental types to a buffer that is big enough to hold them
+    template<typename T>
+    inline void copyArray(Array array, T* buffer)
+    {
+      using Intrinsic_T = intrinsic_type<T>;
+
+      if constexpr (is_packable_v<Intrinsic_T>)
+      {
+        String packed = array.pack<Intrinsic_T>();
+        memcpy((void*)buffer, RSTRING_PTR(packed.value()), RSTRING_LEN(packed.value()));
+      }
+      else
+      {
+        for (Length_T i = 0; i < array.size(); i++)
+        {
+          buffer[i] = (T)protect(RubyType<Intrinsic_T>::fromRuby, array[i].value());
+        }
+      }
+    }
+  }
+
   // ----  Buffer<T> ------- 
   template<typename T>
   inline Buffer<T, std::enable_if_t<!std::is_pointer_v<T> && !std::is_void_v<T>>>::Buffer(T* pointer) : m_buffer(pointer)
@@ -56,8 +83,7 @@ namespace Rice
         this->m_size = array.size();
         this->m_buffer = new T[this->m_size]();
 
-        String packed = array.pack<Intrinsic_T>();
-        memcpy((void*)this->m_buffer, RSTRING_PTR(packed.value()), RSTRING_LEN(packed.value()));
+        detail::copyArray(array, this->m_buffer);
         this->m_owner = true;
         break;
       }
@@ -298,7 +324,7 @@ namespace Rice
     {
       return Qnil;
     }
-    else if constexpr (std::is_fundamental_v<T>)
+    else if constexpr (detail::is_packable_v<detail::remove_cv_recursive_t<T>>)
     {
       // This string is only used here so it does not need to copy the buffer like bytes does
       detail::Length_T length = (detail::Length_T)(count * sizeof(T));
@@ -379,8 +405,7 @@ namespace Rice
             // Allocate inner buffer
             this->m_buffer[i] = new T[inner.size()]();
 
-            String packed = inner.pack<Intrinsic_T>();
-            memcpy((void*)this->m_buffer[i], RSTRING_PTR(packed.value()), RSTRING_LEN(packed.value()));
+            detail::copyArray(inner, this->m_buffer[i]);
           }
           // This is for std::string, should be a 1 length array
           else
