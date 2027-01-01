@@ -222,6 +222,22 @@ TESTCASE(KeysAndValues)
   ASSERT_EQUAL(3, values->operator[](2));
 }
 
+TESTCASE(CountBlock)
+{
+  define_unordered_map<int, int>("CountBlockUnorderedMap");
+
+  Module m = define_module("Testing");
+  std::string code = R"(
+    map = Std::CountBlockUnorderedMap.new
+    map.store(1, 10)
+    map.store(2, 20)
+    map.store(3, 30)
+    [map.count, map.count(2), map.count { |pair| pair.second > 10 }]
+  )";
+  Array result = m.module_eval(code);
+  ASSERT_EQUAL("[3, 1, 2]", result.inspect().str());
+}
+
 TESTCASE(Clone)
 {
   Module m = define_module("Testing");

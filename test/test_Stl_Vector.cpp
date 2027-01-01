@@ -1812,6 +1812,34 @@ namespace
   }
 }
 
+namespace
+{
+  // Does not define operator==, so its vectors only have a count method that takes no arguments
+  struct Ticket
+  {
+    Ticket(int price) : price(price) {}
+    int price;
+  };
+}
+
+TESTCASE(CountBlock)
+{
+  define_class<Ticket>("Ticket")
+    .define_constructor(Constructor<Ticket, int>(), Arg("price"))
+    .define_attr("price", &Ticket::price);
+  define_vector<Ticket>("TicketVector");
+  define_vector<int>("IntVector");
+
+  Module m = define_module("Testing");
+  std::string code = R"(
+    numbers = Std::IntVector.new([1, 2, 3])
+    tickets = Std::TicketVector.new([Ticket.new(5), Ticket.new(10), Ticket.new(20)])
+    [numbers.count { |number| number > 1 }, tickets.count { |ticket| ticket.price > 5 }, tickets.count]
+  )";
+  Array result = m.module_eval(code);
+  ASSERT_EQUAL("[2, 2, 3]", result.inspect().str());
+}
+
 TESTCASE(KeepAliveIterator)
 {
   define_class<Counted<0>>("Counted0");
