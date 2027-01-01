@@ -391,7 +391,7 @@ namespace Rice
                 detail::TypeDetail<T>().name().c_str(), inner.size());
             }
             // Copy the value since the buffer owns it
-            this->m_buffer[i] = new T(detail::From_Ruby<Intrinsic_T>().convert(inner[0].value()));
+            this->m_buffer[i] = new T[1]{ detail::From_Ruby<Intrinsic_T>().convert(inner[0].value()) };
           }
         }
 
@@ -426,7 +426,7 @@ namespace Rice
     {
       for (size_t i = 0; i < this->m_size; i++)
       {
-        delete this->m_buffer[i];
+        delete[] this->m_buffer[i];
       }
 
       delete[] this->m_buffer;
