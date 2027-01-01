@@ -10,8 +10,8 @@ namespace Rice
       using First_T = typename T::first_type;
       using Second_T = typename T::second_type;
       // For pointer types, use the pointer directly; for non-pointer types, use a reference
-      using First_Parameter_T = std::conditional_t<std::is_pointer_v<First_T>, First_T, First_T&>;
-      using Second_Parameter_T = std::conditional_t<std::is_pointer_v<Second_T>, Second_T, Second_T&>;
+      using First_Parameter_T = std::conditional_t<std::is_pointer_v<First_T>, std::remove_cv_t<First_T>, First_T&>;
+      using Second_Parameter_T = std::conditional_t<std::is_pointer_v<Second_T>, std::remove_cv_t<Second_T>, Second_T&>;
 
     public:
       PairHelper(Data_Type<T> klass) : klass_(klass)
@@ -40,7 +40,7 @@ namespace Rice
       void define_attributes()
       {
         // Access methods
-        if constexpr (std::is_const_v<std::remove_reference_t<std::remove_pointer_t<First_T>>>)
+        if constexpr (std::is_const_v<First_T> || detail::is_const_any_v<First_T>)
         {
           klass_.define_attr("first", &T::first, Rice::AttrAccess::Read, Return().keepAlive());
         }
@@ -49,7 +49,7 @@ namespace Rice
           klass_.define_attr("first", &T::first, Rice::AttrAccess::ReadWrite, Arg("value").keepAlive(), Return().keepAlive());
         }
 
-        if constexpr (std::is_const_v<std::remove_reference_t<std::remove_pointer_t<Second_T>>>)
+        if constexpr (std::is_const_v<Second_T> || detail::is_const_any_v<Second_T>)
         {
           klass_.define_attr("second", &T::second, Rice::AttrAccess::Read, Return().keepAlive());
         }

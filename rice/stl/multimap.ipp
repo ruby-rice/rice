@@ -15,6 +15,7 @@ namespace Rice
       using Difference_T = typename T::difference_type;
       using To_Ruby_T = typename detail::remove_cv_recursive_t<Mapped_T>;
       // For pointer types, use the pointer directly; for non-pointer types, use a reference
+      using Key_Parameter_T = std::conditional_t<std::is_pointer_v<Key_T>, Key_T, const Key_T&>;
       using Mapped_Parameter_T = std::conditional_t<std::is_pointer_v<Mapped_T>, Mapped_T, Mapped_T&>;
 
     public:
@@ -61,7 +62,7 @@ namespace Rice
       {
         // Access methods
         klass_.
-          define_method("[]", [](T& multimap, const Key_T& key) -> Array
+          define_method("[]", [](T& multimap, Key_Parameter_T key) -> Array
           {
             Array result;
             auto range = multimap.equal_range(key);
@@ -73,11 +74,11 @@ namespace Rice
 
             return result;
           }, Arg("key"), detail::keepAliveElement<Mapped_T>())
-          .define_method("count", [](T& multimap, Key_T& key) -> Size_T
+          .define_method("count", [](T& multimap, Key_Parameter_T key) -> Size_T
           {
             return multimap.count(key);
           }, Arg("key"))
-          .define_method("include?", [](T& multimap, Key_T& key) -> bool
+          .define_method("include?", [](T& multimap, Key_Parameter_T key) -> bool
           {
               return multimap.find(key) != multimap.end();
           }, Arg("key"))
@@ -91,7 +92,7 @@ namespace Rice
                 });
 
               return result;
-            })
+            }, Return().keepAlive())
           .define_method("values", [](T& multimap) -> std::vector<Mapped_T>
             {
               std::vector<Mapped_T> result;
@@ -134,7 +135,7 @@ namespace Rice
       void define_modify_methods()
       {
         klass_.define_method("clear", &T::clear)
-          .define_method("delete", [](T& multimap, Key_T& key) -> std::optional<Mapped_T>
+          .define_method("delete", [](T& multimap, Key_Parameter_T key) -> std::optional<Mapped_T>
           {
             auto iter = multimap.find(key);
 

@@ -942,3 +942,69 @@ TESTCASE(ElementsKeepCollectionAlive)
     ASSERT_EQUAL(0, detail::From_Ruby<int>().convert(freed));
   }
 }
+
+TESTCASE(PointerKeys)
+{
+  define_class<Song>("Song")
+    .define_constructor(Constructor<Song>())
+    .define_method("freed?", &Song::freed);
+
+  define_map<Song*, int>("SongKeyMap");
+  define_unordered_map<Song*, int>("SongKeyUnorderedMap");
+  define_multimap<Song*, int>("SongKeyMultimap");
+
+  Module m = define_module("Testing");
+  for (std::string klass : { "SongKeyMap", "SongKeyUnorderedMap", "SongKeyMultimap" })
+  {
+    std::string insert = klass == "SongKeyMultimap" ? "insert" : "store";
+    std::string code = R"(
+      song = Song.new
+      map = Std::)" + klass + R"(.new
+      map.)" + insert + R"((song, 5)
+      pair = map.first
+      result = [map[song], map.include?(song), map.include?(Song.new), map.count(song), map.keys.size, pair.second,
+                pair.respond_to?(:first=), map.delete(song), map.size]
+      result.flatten.inspect
+    )";
+    String result = m.module_eval(code);
+    ASSERT_EQUAL("[5, true, false, 1, 1, 5, false, 5, 0]", result.str());
+
+    // The map keeps its keys alive, and the keys keep the map alive
+    for (std::string access : { "map", "map.keys[0]", "map.first.first" })
+    {
+      code = R"(
+        def self.song_key
+          map = Std::)" + klass + R"(.new
+          map.)" + insert + R"((Song.new, 5)
+          )" + access + R"(
+        end
+
+        keys = 100.times.map { song_key }
+        3.times { GC.start }
+        keys.count { |key| (key.is_a?(Song) ? key : key.first.first).freed? }
+      )";
+      Object freed = m.module_eval(code);
+      ASSERT_EQUAL(0, detail::From_Ruby<int>().convert(freed));
+    }
+  }
+}
+
+TESTCASE(PointerKeysFromHash)
+{
+  define_class<Song>("Song")
+    .define_constructor(Constructor<Song>());
+
+  Module m = define_module("Testing");
+  m.define_module_function("sum_songs", [](std::map<Song*, int> map)
+  {
+    int result = 0;
+    for (const auto& pair : map)
+    {
+      result += pair.second;
+    }
+    return result;
+  });
+
+  Object sum = m.module_eval("Testing.sum_songs({ Song.new => 2, Song.new => 3 })");
+  ASSERT_EQUAL(5, detail::From_Ruby<int>().convert(sum));
+}
