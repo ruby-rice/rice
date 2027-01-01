@@ -106,9 +106,12 @@ namespace Rice
       {
         detail::From_Ruby<T&> selfFromRuby;
         detail::From_Ruby<T&> otherFromRuby;
+        const T& left = selfFromRuby.convert(self);
+        const T& right = otherFromRuby.convert(other);
 
+        // operation calls one of the std::set_* algorithms, which inserts its output into result
         T result;
-        operation(selfFromRuby.convert(self), otherFromRuby.convert(other), std::inserter(result, result.begin()));
+        operation(left, right, std::inserter(result, result.begin()));
 
         VALUE value = detail::To_Ruby<T>().convert(std::move(result));
         detail::WrapperBase* wrapper = detail::getWrapper(value);
