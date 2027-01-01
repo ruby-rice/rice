@@ -1862,3 +1862,60 @@ TESTCASE(AccessConvertedElements)
   ASSERT_EQUAL("[\"one\", \"two\", \"three\"]", accessElements("string_views"));
   ASSERT_EQUAL("[\"one\", :two, \"three\"]", accessElements("objects"));
 }
+
+TESTCASE(RubyObjectsAreFreed)
+{
+  define_class<Counted<5>>("Counted5")
+    .define_constructor(Constructor<Counted<5>>());
+
+  Module m = define_module("Testing");
+  m.define_module_function("object_vector", []()
+  {
+    return std::vector<Object>{ Class(rb_const_get(rb_cObject, rb_intern("Counted5"))).create() };
+  });
+  m.define_module_function("object_map", []()
+  {
+    return std::map<int, Object>{ { 1, Class(rb_const_get(rb_cObject, rb_intern("Counted5"))).create() } };
+  });
+
+  for (std::string access : { "object_vector.first", "object_vector.last", "object_vector[0]",
+                              "object_vector.each { |object| object }", "object_vector.to_a", "object_map.to_h" })
+  {
+    // The first garbage collection frees the containers and the next one frees their objects. A few
+    // objects can stay alive because there are still references to them on the stack.
+    m.module_eval("500.times { Testing." + access + "; nil }\n3.times { GC.start }");
+    ASSERT((Counted<5>::count < 50));
+  }
+}
+
+namespace
+{
+  struct Settings
+  {
+    int volume = 5;
+  };
+
+  class Playlist : public Counted<6>
+  {
+  public:
+    using value_type = Object;
+    Settings& settings() { return settings_; }
+    Object settingsObject() { return Data_Object<Settings>(&settings_, false); }
+
+  private:
+    Settings settings_;
+  };
+}
+
+TESTCASE(KeepAliveContainerOfRubyObjects)
+{
+  define_class<Settings>("Settings");
+  define_class<Playlist>("Playlist")
+    .define_constructor(Constructor<Playlist>())
+    .define_method("settings", &Playlist::settings, Return().keepAlive())
+    .define_method("settings_object", &Playlist::settingsObject, Return().keepAlive());
+
+  Module m = define_module("Testing");
+  m.module_eval("$settings = 100.times.map { [Playlist.new.settings, Playlist.new.settings_object] }\n3.times { GC.start }");
+  ASSERT((Playlist::count == 200));
+}
