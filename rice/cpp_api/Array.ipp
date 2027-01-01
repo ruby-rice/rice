@@ -394,25 +394,6 @@ namespace Rice::detail
   };
 
   template<>
-  class To_Ruby<Array*>
-  {
-  public:
-    To_Ruby() = default;
-
-    explicit To_Ruby(Arg* arg) : arg_(arg)
-    {
-    }
-
-    VALUE convert(Array const* x)
-    {
-      return x->value();
-    }
-
-  private:
-    Arg* arg_ = nullptr;
-  };
-
-  template<>
   class To_Ruby<Array::Proxy>
   {
   public:
