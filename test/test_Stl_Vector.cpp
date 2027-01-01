@@ -1996,3 +1996,55 @@ TESTCASE(KeepAliveContainerOfRubyObjects)
   Object settings = m.module_eval(code);
   ASSERT((Playlist::count == 200));
 }
+
+namespace
+{
+  // Stores an array that contains a wrapped object
+  class Album : public Counted<7>
+  {
+  public:
+    Album()
+    {
+      this->array_.push(new Settings(), true);
+      this->arrays_[1] = &this->array_;
+    }
+
+    Album(const Album&) = delete;
+
+    Array* pointer() { return &this->array_; }
+    const Array* constPointer() { return &this->array_; }
+    std::map<int, Array*>& arrays() { return this->arrays_; }
+
+    Array* attribute = &this->array_;
+
+  private:
+    Array array_;
+    std::map<int, Array*> arrays_;
+  };
+}
+
+TESTCASE(PointersToRubyObjectsAreFreed)
+{
+  define_class<Settings>("Settings");
+  define_class<Album>("Album")
+    .define_constructor(Constructor<Album>())
+    .define_method("pointer", &Album::pointer, Return().keepAlive())
+    .define_method("const_pointer", &Album::constPointer, Return().keepAlive())
+    .define_method("arrays", &Album::arrays, Return().keepAlive())
+    .define_attr("attribute", &Album::attribute, Rice::AttrAccess::Read, Return().keepAlive());
+
+  Module m = define_module("Testing");
+  for (std::string access : { "pointer", "const_pointer", "attribute", "arrays[1]" })
+  {
+    Object size = m.module_eval("Album.new." + access + ".size");
+    ASSERT_EQUAL(1, detail::From_Ruby<int>().convert(size));
+
+    // A few albums can stay alive because there are still references to them on the stack
+    std::string code = R"(
+      500.times { Album.new.)" + access + R"(; nil }
+      3.times { GC.start }
+    )";
+    m.module_eval(code);
+    ASSERT((Album::count < 50));
+  }
+}
