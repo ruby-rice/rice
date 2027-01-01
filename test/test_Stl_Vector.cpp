@@ -581,6 +581,22 @@ TESTCASE(DeleteAtEmpty)
   ASSERT_EQUAL("[nil, nil]", result.inspect().str());
 }
 
+TESTCASE(SliceOutOfBounds)
+{
+  define_vector<int>("IntVector");
+
+  // This is the same as a Ruby array
+  Module m = define_module("Testing");
+  std::string code = R"(
+    [Std::IntVector.new([1, 2, 3]), [1, 2, 3]].map do |values|
+      [values[2, 1], values[3, 1], values[4, 1], values[-3, 1], values[-4, 1], values[0, 0], values[0, -1]]
+    end
+  )";
+  Array result = m.module_eval(code);
+  ASSERT_EQUAL("[[3], [], nil, [1], nil, [], nil]", String(result[1].call("inspect")).str());
+  ASSERT_EQUAL("[[3], [], nil, [1], nil, [], nil]", String(result[0].call("inspect")).str());
+}
+
 TESTCASE(SliceNegativeLength)
 {
   Class c = define_vector<std::int32_t>("IntVector");
