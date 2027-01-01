@@ -97,7 +97,11 @@ namespace Rice::detail
         auto&& value = *it;
         VALUE element = toRuby.convert(value);
 
-        keepAliveReturn(element, self);
+        // See Native::checkKeepAlive
+        if constexpr (!is_ruby_object_reference_v<Reference_T>)
+        {
+          keepAliveReturn(element, self);
+        }
         protect(rb_yield, element);
       }
 

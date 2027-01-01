@@ -177,7 +177,8 @@ namespace Rice::detail
     return nullptr;
   }
 
-  inline void Native::checkKeepAlive(VALUE self, VALUE returnValue, std::vector<std::optional<VALUE>>& rubyValues)
+  template<typename Return_T>
+  void Native::checkKeepAlive(VALUE self, VALUE returnValue, std::vector<std::optional<VALUE>>& rubyValues)
   {
     // Check function arguments
     for (size_t i = 0; i < this->parameters_.size(); i++)
@@ -189,10 +190,14 @@ namespace Rice::detail
       }
     }
 
-    // Check return value
-    if (this->returnInfo_->isKeepAlive())
+    // Check return value. Skip references to Objects because they stop their Ruby objects from being garbage
+    // collected. If self owns the Object, and the Ruby object kept self alive, neither would ever be freed.
+    if constexpr (!is_ruby_object_reference_v<Return_T>)
     {
-      keepAliveReturn(returnValue, self);
+      if (this->returnInfo_->isKeepAlive())
+      {
+        keepAliveReturn(returnValue, self);
+      }
     }
   }
 

@@ -10,6 +10,8 @@
 
 namespace Rice
 {
+  class Object;
+
   namespace detail
   {
     // Get the base_type of T - without pointer, reference, const or volatile. We call remove_pointer_t twice 
@@ -175,6 +177,15 @@ namespace Rice
 
     template<typename T>
     constexpr bool is_wrapped_v = is_wrapped<T>::value;
+
+    // Is T an Object or one of its subclasses, such as String or Array? This does not use std::is_base_of
+    // because it does not compile if T is an incomplete type.
+    template<typename T>
+    constexpr bool is_ruby_object_v = std::is_convertible_v<std::remove_cv_t<std::remove_reference_t<T>>*, Object*>;
+
+    // Is T a reference to an Object that is stored in C++?
+    template<typename T>
+    constexpr bool is_ruby_object_reference_v = std::is_reference_v<T> && is_ruby_object_v<T>;
 
     // ---------- RubyKlass ------------
     template<typename, typename = std::void_t<>>

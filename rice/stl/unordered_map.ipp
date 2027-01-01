@@ -168,6 +168,13 @@ namespace Rice
       void define_to_hash()
       {
         // Add enumerable support
+        Return returnInfo;
+        returnInfo.setValue();
+        if constexpr (!detail::is_ruby_object_v<Mapped_T>)
+        {
+          returnInfo.keepAlive();
+        }
+
         klass_.define_method("to_h", [](T& unordered_map)
         {
           VALUE result = rb_hash_new();
@@ -179,7 +186,7 @@ namespace Rice
           });
 
           return result;
-        }, Return().setValue().keepAlive());
+        }, returnInfo);
       }
 
       void define_to_s()
