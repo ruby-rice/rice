@@ -79,7 +79,7 @@ namespace Rice
             self.insert(value);
             return self;
           }, Arg("value").keepAlive())
-          .define_method("merge", [](VALUE self, VALUE source)
+          .define_method("merge", [](VALUE self, VALUE source) -> VALUE
           {
             T* selfPtr = detail::unwrap<T>(self, Data_Type<T>::ruby_data_type(), false);
             T* sourcePtr = detail::unwrap<T>(source, Data_Type<T>::ruby_data_type(), false);
@@ -89,12 +89,18 @@ namespace Rice
             // This is conservative — duplicate elements that remain in source will also
             // have their keepAlive references copied, keeping them alive longer than
             // strictly necessary. This is safe (better than premature GC).
-            detail::WrapperBase* selfWrapper = detail::getWrapper(self);
-            detail::WrapperBase* sourceWrapper = detail::getWrapper(source);
-            selfWrapper->setKeepAlive(sourceWrapper->getKeepAlive());
+            // There is nothing to copy when a set is merged with itself.
+            if (self != source)
+            {
+              detail::WrapperBase* selfWrapper = detail::getWrapper(self);
+              for (VALUE element : detail::getWrapper(source)->getKeepAlive())
+              {
+                selfWrapper->addKeepAlive(element);
+              }
+            }
 
             return self;
-          }, Arg("self").setValue(), Arg("source").setValue());
+          }, Arg("source").setValue(), Return().setValue());
 
         rb_define_alias(klass_, "erase", "delete");
       }

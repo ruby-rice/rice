@@ -1071,3 +1071,43 @@ TESTCASE(OperatorsKeepElementsAlive)
 
   ASSERT_EXCEPTION_CHECK(Exception, m.module_eval("Std::CoinSet.new | 5"), ASSERT(!std::string(ex.what()).empty()));
 }
+
+TESTCASE(MergeReturnsSelf)
+{
+  Class c = define_set<int>("IntSet");
+  Object set = c.call("new");
+  set.call("insert", 1);
+  Object other = c.call("new");
+  other.call("insert", 2);
+
+  Object result = set.call("merge", other);
+  ASSERT(result.is_equal(set));
+  ASSERT_EQUAL(2, detail::From_Ruby<int>().convert(result.call("size")));
+}
+
+TESTCASE(MergeKeepsElementsAlive)
+{
+  define_class<Coin>("Coin")
+    .define_constructor(Constructor<Coin>())
+    .define_method("freed?", &Coin::freed);
+  define_set<Coin*>("CoinSet");
+
+  Module m = define_module("Testing");
+  for (std::string code : { "full.merge(empty)", "empty.merge(full)", "full.merge(full)" })
+  {
+    Object freed = m.module_eval(R"(
+      def self.merged_coins
+        empty = Std::CoinSet.new
+        full = Std::CoinSet.new
+        full << Coin.new
+        )" + code + R"(
+        full.empty? ? empty : full
+      end
+
+      sets = 100.times.map { merged_coins }
+      3.times { GC.start }
+      sets.count { |set| set.to_a[0].freed? }
+    )");
+    ASSERT_EQUAL(0, detail::From_Ruby<int>().convert(freed));
+  }
+}
