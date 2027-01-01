@@ -553,3 +553,60 @@ TESTCASE(double_ptr_array)
   ASSERT_EQUAL(expected, actual);
 }
 */
+
+namespace
+{
+  // Stores Ruby objects
+  struct RubyObjects
+  {
+    Object object = Object(rb_cObject).call("new");
+    Array array;
+    Hash hash;
+    String string = String("text");
+    Symbol symbol = Symbol("name");
+    Class klass = Class(rb_cString);
+    Module module = Module(rb_mKernel);
+    Hash* hashAttribute = &hash;
+  };
+}
+
+TESTCASE(pointers_to_ruby_objects)
+{
+  Data_Type<RubyObjects> c = define_class<RubyObjects>("RubyObjects")
+    .define_constructor(Constructor<RubyObjects>());
+
+  // Returning a pointer returns the same Ruby object as returning a reference
+  c.define_method("object", [](RubyObjects& self) -> Object& { return self.object; });
+  c.define_method("object_pointer", [](RubyObjects& self) -> Object* { return &self.object; });
+  c.define_method("array", [](RubyObjects& self) -> Array& { return self.array; });
+  c.define_method("array_pointer", [](RubyObjects& self) -> Array* { return &self.array; });
+  c.define_method("hash", [](RubyObjects& self) -> Hash& { return self.hash; });
+  c.define_method("hash_pointer", [](RubyObjects& self) -> Hash* { return &self.hash; });
+  c.define_method("const_hash_pointer", [](RubyObjects& self) -> const Hash* { return &self.hash; });
+  c.define_method("string", [](RubyObjects& self) -> String& { return self.string; });
+  c.define_method("string_pointer", [](RubyObjects& self) -> String* { return &self.string; });
+  c.define_method("symbol", [](RubyObjects& self) -> Symbol& { return self.symbol; });
+  c.define_method("symbol_pointer", [](RubyObjects& self) -> Symbol* { return &self.symbol; });
+  c.define_method("klass", [](RubyObjects& self) -> Class& { return self.klass; });
+  c.define_method("klass_pointer", [](RubyObjects& self) -> Class* { return &self.klass; });
+  c.define_method("module", [](RubyObjects& self) -> Module& { return self.module; });
+  c.define_method("module_pointer", [](RubyObjects& self) -> Module* { return &self.module; });
+  c.define_method("null_pointer", [](RubyObjects&) -> Object* { return nullptr; });
+  c.define_method("null_array_pointer", [](RubyObjects&) -> Array* { return nullptr; });
+  c.define_attr("hash_attribute", &RubyObjects::hashAttribute, AttrAccess::Read);
+
+  Module m = define_module("Testing");
+  Object objects = m.module_eval("RubyObjects.new");
+  for (std::string name : { "object", "array", "hash", "string", "symbol", "klass", "module" })
+  {
+    Object expected = objects.call(name.c_str());
+    Object actual = objects.call((name + "_pointer").c_str());
+    ASSERT_EQUAL(expected.value(), actual.value());
+  }
+
+  Object hash = objects.call("hash");
+  ASSERT_EQUAL(hash.value(), objects.call("const_hash_pointer").value());
+  ASSERT_EQUAL(hash.value(), objects.call("hash_attribute").value());
+  ASSERT_EQUAL(Qnil, objects.call("null_pointer").value());
+  ASSERT_EQUAL(Qnil, objects.call("null_array_pointer").value());
+}

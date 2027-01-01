@@ -232,7 +232,17 @@ namespace Rice::detail
       {
         return Qnil;
       }
-      else if (std::is_fundamental_v<std::remove_pointer_t<T>> || isBuffer)
+
+      // Ruby objects, such as Object or Hash, already have a VALUE so they do not need to be wrapped
+      if constexpr (is_ruby_object_v<T>)
+      {
+        if (!isBuffer)
+        {
+          return data->value();
+        }
+      }
+
+      if (std::is_fundamental_v<std::remove_pointer_t<T>> || isBuffer)
       {
         using Pointer_T = Pointer<remove_cv_recursive_t<U>>;
         return detail::wrap(Data_Type<Pointer_T>::klass(), Data_Type<Pointer_T>::ruby_data_type(), data, isOwner);
@@ -277,7 +287,17 @@ namespace Rice::detail
       {
         return Qnil;
       }
-      else if constexpr (std::is_const_v<U>)
+
+      // Ruby objects, such as Object or Hash, already have a VALUE so they do not need to be wrapped
+      if constexpr (is_ruby_object_v<T>)
+      {
+        if (!isBuffer)
+        {
+          return data->value();
+        }
+      }
+
+      if constexpr (std::is_const_v<U>)
       {
         std::pair<VALUE, rb_data_type_t*> rubyTypeInfo = detail::Registries::instance.types.figureType(*data);
         return detail::wrap(rubyTypeInfo.first, rubyTypeInfo.second, data, isOwner);
