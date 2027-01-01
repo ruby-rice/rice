@@ -204,6 +204,47 @@ TESTCASE(signed_char_pointer)
   );
 }
 
+namespace
+{
+  // Counts how many instances have not been destroyed
+  class Session
+  {
+  public:
+    static inline int count = 0;
+
+    Session() { count++; }
+    Session(const Session&) { count++; }
+    ~Session() { count--; }
+  };
+
+  size_t sessionName(Session, const char* name, Session)
+  {
+    return strlen(name);
+  }
+}
+
+TESTCASE(char_pointer_with_null_byte)
+{
+  define_class<Session>("Session")
+    .define_constructor(Constructor<Session>());
+
+  Module m = define_module("Testing");
+  m.define_module_function("session_name", sessionName);
+
+  Object session = m.module_eval("Session.new");
+  Object size = m.call("session_name", session, "abc", session);
+  ASSERT_EQUAL(3, detail::From_Ruby<int>().convert(size));
+
+  // C++ objects that were created to call the function must be destroyed. There is one on each side of the
+  // string because compilers convert arguments in different orders.
+  int before = Session::count;
+  ASSERT_EXCEPTION_CHECK(
+    Exception,
+    m.call("session_name", session, String(std::string("a\0b", 3)), session),
+    ASSERT_EQUAL("string contains null byte", ex.what()));
+  ASSERT_EQUAL(before, Session::count);
+}
+
 TESTCASE(char_pointer_const)
 {
   Module m = define_module("Testing");

@@ -469,7 +469,7 @@ namespace Rice::detail
             {
               // WARNING - this shares the Ruby string memory directly with C++. value really should be frozen.
               // Maybe we should enforce that? Note the user can always create a Buffer to allocate new memory.
-              return rb_string_value_cstr(&value);
+              return protect(rb_string_value_cstr, &value);
             }
         }
         default:
