@@ -99,6 +99,37 @@ namespace Rice
         rb_define_alias(klass_, "erase", "delete");
       }
 
+      // Create a set from the elements of self and other. The result keeps alive whatever they keep alive. It does
+      // not keep self and other alive, because then set |= other would never free any of the previous sets.
+      template<typename Operation_T>
+      static VALUE combine(VALUE self, VALUE other, Operation_T operation)
+      {
+        detail::From_Ruby<T&> selfFromRuby;
+        detail::From_Ruby<T&> otherFromRuby;
+
+        T result;
+        operation(selfFromRuby.convert(self), otherFromRuby.convert(other), std::inserter(result, result.begin()));
+
+        VALUE value = detail::To_Ruby<T>().convert(std::move(result));
+        detail::WrapperBase* wrapper = detail::getWrapper(value);
+        for (VALUE set : { self, other })
+        {
+          if (detail::isWrapped(set))
+          {
+            for (VALUE element : detail::getWrapper(set)->getKeepAlive())
+            {
+              wrapper->addKeepAlive(element);
+            }
+          }
+          else
+          {
+            // This is a Ruby Set
+            wrapper->addKeepAlive(set);
+          }
+        }
+        return value;
+      }
+
       void define_operators()
       {
         klass_.define_method("<<", [](T& self, Parameter_T value) -> T&
@@ -118,42 +149,34 @@ namespace Rice
         }
 
         klass_
-          .define_method("&", [](const T& self, const T& other) -> T
+          .define_method("&", [](VALUE self, VALUE other) -> VALUE
           {
-            T result;
-            std::set_intersection(self.begin(), self.end(),
-                                  other.begin(), other.end(),
-                                  std::inserter(result, result.begin()));
-
-            return result;
-          }, Arg("other"))
-          .define_method("|", [](const T& self, const T& other) -> T
+            return combine(self, other, [](const T& left, const T& right, auto result)
+            {
+              std::set_intersection(left.begin(), left.end(), right.begin(), right.end(), result);
+            });
+          }, Arg("other").setValue(), Return().setValue())
+          .define_method("|", [](VALUE self, VALUE other) -> VALUE
           {
-            T result;
-            std::set_union(self.begin(), self.end(),
-                           other.begin(), other.end(),
-                           std::inserter(result, result.begin()));
-
-            return result;
-          }, Arg("other"))
-          .define_method("-", [](const T& self, const T& other) -> T
+            return combine(self, other, [](const T& left, const T& right, auto result)
+            {
+              std::set_union(left.begin(), left.end(), right.begin(), right.end(), result);
+            });
+          }, Arg("other").setValue(), Return().setValue())
+          .define_method("-", [](VALUE self, VALUE other) -> VALUE
           {
-            T result;
-            std::set_difference(self.begin(), self.end(),
-                                other.begin(), other.end(),
-                                std::inserter(result, result.begin()));
-
-            return result;
-          }, Arg("other"))
-          .define_method("^", [](const T& self, const T& other) -> T
+            return combine(self, other, [](const T& left, const T& right, auto result)
+            {
+              std::set_difference(left.begin(), left.end(), right.begin(), right.end(), result);
+            });
+          }, Arg("other").setValue(), Return().setValue())
+          .define_method("^", [](VALUE self, VALUE other) -> VALUE
           {
-            T result;
-            std::set_symmetric_difference(self.begin(), self.end(),
-                                          other.begin(), other.end(),
-                                          std::inserter(result, result.begin()));
-
-            return result;
-          }, Arg("other"))
+            return combine(self, other, [](const T& left, const T& right, auto result)
+            {
+              std::set_symmetric_difference(left.begin(), left.end(), right.begin(), right.end(), result);
+            });
+          }, Arg("other").setValue(), Return().setValue())
           .define_method("<=", [](const T& self, const T& other) -> bool
           {
             return std::includes(other.begin(), other.end(),
