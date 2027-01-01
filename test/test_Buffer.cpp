@@ -466,6 +466,31 @@ TESTCASE(update_array_of_objects)
   ASSERT_EQUAL(8, detail::From_Ruby<int>().convert(result));
 }
 
+TESTCASE(PointerBytes)
+{
+  define_buffer<int*>();
+  define_buffer<MyClassBuf*>();
+
+  define_class<MyClassBuf>("MyClassBuf").
+    define_constructor(Constructor<MyClassBuf, int>());
+
+  // The bytes of a buffer of pointers are the pointers
+  Module m = define_module("Testing");
+  Data_Object<Buffer<int*>> ints = m.module_eval("Rice::Buffer≺int∗≻.new([[1, 2], [3], [4]])");
+  String bytes = ints.call("bytes");
+  ASSERT_EQUAL((long)(3 * sizeof(int*)), (long)RSTRING_LEN(bytes.value()));
+  ASSERT_EQUAL(0, memcmp(RSTRING_PTR(bytes.value()), ints->ptr(), 3 * sizeof(int*)));
+
+  bytes = ints.call("bytes", 2);
+  ASSERT_EQUAL((long)(2 * sizeof(int*)), (long)RSTRING_LEN(bytes.value()));
+  ASSERT_EQUAL(0, memcmp(RSTRING_PTR(bytes.value()), ints->ptr(), 2 * sizeof(int*)));
+
+  Data_Object<Buffer<MyClassBuf*>> objects = m.module_eval("Rice::Buffer≺AnonymousNamespace꞉꞉MyClassBuf∗≻.new([MyClassBuf.new(1), MyClassBuf.new(2)])");
+  bytes = objects.call("bytes");
+  ASSERT_EQUAL((long)(2 * sizeof(MyClassBuf*)), (long)RSTRING_LEN(bytes.value()));
+  ASSERT_EQUAL(0, memcmp(RSTRING_PTR(bytes.value()), objects->ptr(), 2 * sizeof(MyClassBuf*)));
+}
+
 TESTCASE(pointer_of_objects)
 {
   define_buffer<MyClassBuf>();

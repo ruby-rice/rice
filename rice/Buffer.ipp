@@ -538,9 +538,9 @@ namespace Rice
     }
     else
     {
-      T** begin = this->m_buffer;
+      // These are the pointers and not what they point to, because its size is unknown
       detail::Length_T length = (detail::Length_T)(count * sizeof(T*));
-      return detail::protect(rb_str_new, (const char*)*begin, length);
+      return detail::protect(rb_str_new, (const char*)this->m_buffer, length);
     }
   }
 
@@ -730,9 +730,9 @@ namespace Rice
     }
     else
     {
-      T** begin = this->m_buffer;
+      // These are the pointers and not what they point to, because its size is unknown
       detail::Length_T length = (detail::Length_T)(count * sizeof(T*));
-      return detail::protect(rb_str_new, (const char*)*begin, length);
+      return detail::protect(rb_str_new, (const char*)this->m_buffer, length);
     }
   }
 
