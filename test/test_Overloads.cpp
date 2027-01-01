@@ -1368,11 +1368,14 @@ TESTCASE(invalid_parameters_percent)
     m.module_eval("Modulo.new % []"),
     ASSERT_EQUAL(expected.c_str(), ex.what()));
 
-  String encoding = m.module_eval(R"(begin
-                                       Modulo.new % []
-                                     rescue ArgumentError => error
-                                       error.message.encoding.to_s
-                                     end)");
+  std::string code = R"(
+    begin
+      Modulo.new % []
+    rescue ArgumentError => error
+      error.message.encoding.to_s
+    end
+  )";
+  String encoding = m.module_eval(code);
   ASSERT_EQUAL("UTF-8", encoding.str());
 }
 
@@ -1407,15 +1410,18 @@ TESTCASE(invalid_parameters_memory)
     .define_method("variant", &InvalidCalls::variant);
 
   // Returns how much memory, in kilobytes, the process gains by repeating a call that raises an exception
-  Object growth = m.module_eval(R"(-> (name, count) do
-                                     object = InvalidCalls.new
-                                     memory = -> { GC.start; File.read("/proc/self/status")[/VmRSS:\s+(\d+)/, 1].to_i }
-                                     run = -> { count.times { object.send(name, []) rescue ArgumentError } }
-                                     run.call
-                                     before = memory.call
-                                     run.call
-                                     memory.call - before
-                                   end)");
+  std::string code = R"(
+    -> (name, count) do
+      object = InvalidCalls.new
+      memory = -> { GC.start; File.read("/proc/self/status")[/VmRSS:\s+(\d+)/, 1].to_i }
+      run = -> { count.times { object.send(name, []) rescue ArgumentError } }
+      run.call
+      before = memory.call
+      run.call
+      memory.call - before
+    end
+  )";
+  Object growth = m.module_eval(code);
 
   int overload = detail::From_Ruby<int>().convert(growth.call("call", "overload", 1000));
   ASSERT((overload < 500));

@@ -104,11 +104,14 @@ TESTCASE(test_keep_alive_no_wrapper)
 
   // The pets in arrays and hashes keep their zoo alive
   Module m = define_module("TestingModule");
-  Array pets = m.module_eval(R"(pets = 100.times.map { Zoo.new.get_pets.last }
-                                pets += 100.times.map { Zoo.new.get_pets_by_name["Lion"] }
-                                pets += 100.times.map { Zoo.new.get_pet_groups.first.last }
-                                GC.start
-                                pets)");
+  std::string code = R"(
+    pets = 100.times.map { Zoo.new.get_pets.last }
+    pets += 100.times.map { Zoo.new.get_pets_by_name["Lion"] }
+    pets += 100.times.map { Zoo.new.get_pet_groups.first.last }
+    GC.start
+    pets
+  )";
+  Array pets = m.module_eval(code);
   ASSERT_EQUAL(300, pets.size());
   ASSERT_EQUAL(300, Zoo::count);
 

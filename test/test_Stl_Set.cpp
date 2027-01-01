@@ -1010,9 +1010,12 @@ TESTCASE(ToArrayObjects)
   ASSERT_EQUAL("[2, 4, 6]", legs.inspect().str());
 
   // The elements keep their set alive
-  Array elements = m.module_eval(R"(elements = 100.times.flat_map { Testing.animals.to_a }
-                                    GC.start
-                                    elements)");
+  std::string code = R"(
+    elements = 100.times.flat_map { Testing.animals.to_a }
+    GC.start
+    elements
+  )";
+  Array elements = m.module_eval(code);
   ASSERT_EQUAL(300, elements.size());
   ASSERT((Creature::count >= 300));
 }
@@ -1041,22 +1044,34 @@ TESTCASE(OperatorsKeepElementsAlive)
   define_set<Coin*>("CoinSet");
 
   Module m = define_module("Testing");
-  for (std::string code : { "full | empty", "empty | full", "empty | Set.new([Coin.new])", "full ^ empty", "empty ^ full",
-                            "full & full", "full - empty" })
+  for (std::string expression : { "full | empty", "empty | full", "empty | Set.new([Coin.new])", "full ^ empty", "empty ^ full",
+                                  "full & full", "full - empty" })
   {
-    Object freed = m.module_eval("def self.coin\n"
-                                 "  empty = Std::CoinSet.new\n"
-                                 "  full = Std::CoinSet.new\n"
-                                 "  full << Coin.new\n"
-                                 "  (" + code + ").to_a[0]\n"
-                                 "end\n"
-                                 "coins = 100.times.map { coin }\n3.times { GC.start }\ncoins.count(&:freed?)");
+    std::string code = R"(
+      def self.coin
+        empty = Std::CoinSet.new
+        full = Std::CoinSet.new
+        full << Coin.new
+        result = )" + expression + R"(
+        result.to_a[0]
+      end
+
+      coins = 100.times.map { coin }
+      3.times { GC.start }
+      coins.count(&:freed?)
+    )";
+    Object freed = m.module_eval(code);
     ASSERT_EQUAL(0, detail::From_Ruby<int>().convert(freed));
   }
 
   // Previous sets are freed
-  Object sets = m.module_eval("set = Std::CoinSet.new\n200.times { set |= Std::CoinSet.new }\n3.times { GC.start }\n"
-                              "ObjectSpace.each_object(Std::CoinSet).count");
+  std::string code = R"(
+    set = Std::CoinSet.new
+    200.times { set |= Std::CoinSet.new }
+    3.times { GC.start }
+    ObjectSpace.each_object(Std::CoinSet).count
+  )";
+  Object sets = m.module_eval(code);
   ASSERT((detail::From_Ruby<int>().convert(sets) < 50));
 
   ASSERT_EXCEPTION_CHECK(Exception, m.module_eval("Std::CoinSet.new | 5"), ASSERT(!std::string(ex.what()).empty()));
@@ -1083,21 +1098,22 @@ TESTCASE(MergeKeepsElementsAlive)
   define_set<Coin*>("CoinSet");
 
   Module m = define_module("Testing");
-  for (std::string code : { "full.merge(empty)", "empty.merge(full)", "full.merge(full)" })
+  for (std::string expression : { "full.merge(empty)", "empty.merge(full)", "full.merge(full)" })
   {
-    Object freed = m.module_eval(R"(
+    std::string code = R"(
       def self.merged_coins
         empty = Std::CoinSet.new
         full = Std::CoinSet.new
         full << Coin.new
-        )" + code + R"(
+        )" + expression + R"(
         full.empty? ? empty : full
       end
 
       sets = 100.times.map { merged_coins }
       3.times { GC.start }
       sets.count { |set| set.to_a[0].freed? }
-    )");
+    )";
+    Object freed = m.module_eval(code);
     ASSERT_EQUAL(0, detail::From_Ruby<int>().convert(freed));
   }
 }

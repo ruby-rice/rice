@@ -906,7 +906,7 @@ TESTCASE(ElementsKeepCollectionAlive)
   define_vector<Song*>("SongPointerVector");
 
   Module m = define_module("Testing");
-  for (std::string code : {
+  for (std::string expression : {
     "Std::SongPair.new(1, Song.new).second",
     "Std::SongPointerPair.new(Song.new, Song.new).first",
     "Std::SongPointerPair.new(Song.new, Song.new).second",
@@ -929,8 +929,16 @@ TESTCASE(ElementsKeepCollectionAlive)
     "vector = Std::SongPointerVector.new; vector << Song.new; vector.delete_at(0)",
     "vector = Std::SongPointerVector.new; vector << Song.new; vector.delete(vector[0])" })
   {
-    Object freed = m.module_eval("def self.song\n" + code + "\nend\n"
-                                 "songs = 100.times.map { song }\n3.times { GC.start }\nsongs.count(&:freed?)");
+    std::string code = R"(
+      def self.song
+        )" + expression + R"(
+      end
+
+      songs = 100.times.map { song }
+      3.times { GC.start }
+      songs.count(&:freed?)
+    )";
+    Object freed = m.module_eval(code);
     ASSERT_EQUAL(0, detail::From_Ruby<int>().convert(freed));
   }
 }

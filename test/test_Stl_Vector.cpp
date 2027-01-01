@@ -1798,12 +1798,17 @@ namespace
     std::vector<Counted<N>> items = std::vector<Counted<N>>(3);
   };
 
-  // Runs code that returns 3 elements of a new container 100 times. Holding on to the elements
+  // Evaluates an expression that returns 3 elements of a new container 100 times. Holding on to the elements
   // should stop the containers, and thus the elements, from being garbage collected.
-  Array collectElements(std::string code)
+  Array collectElements(std::string expression)
   {
     Module m = define_module("Testing");
-    return m.module_eval("elements = 100.times.flat_map { " + code + " }\nGC.start\nelements");
+    std::string code = R"(
+      elements = 100.times.flat_map { )" + expression + R"( }
+      GC.start
+      elements
+    )";
+    return m.module_eval(code);
   }
 }
 
@@ -1892,7 +1897,11 @@ namespace
   std::string accessElements(std::string function)
   {
     Module m = define_module("Testing");
-    Object result = m.module_eval("vector = Testing." + function + "\n[vector.first, vector[1], vector.last]");
+    std::string code = R"(
+      vector = Testing.)" + function + R"(
+      [vector.first, vector[1], vector.last]
+    )";
+    Object result = m.module_eval(code);
     return result.inspect().str();
   }
 }
@@ -1942,7 +1951,11 @@ TESTCASE(RubyObjectsAreFreed)
   {
     // The first garbage collection frees the containers and the next one frees their objects. A few
     // objects can stay alive because there are still references to them on the stack.
-    m.module_eval("500.times { Testing." + access + "; nil }\n3.times { GC.start }");
+    std::string code = R"(
+      500.times { Testing.)" + access + R"(; nil }
+      3.times { GC.start }
+    )";
+    m.module_eval(code);
     ASSERT((Counted<5>::count < 50));
   }
 }
@@ -1975,6 +1988,11 @@ TESTCASE(KeepAliveContainerOfRubyObjects)
     .define_method("settings_object", &Playlist::settingsObject, Return().keepAlive());
 
   Module m = define_module("Testing");
-  m.module_eval("$settings = 100.times.map { [Playlist.new.settings, Playlist.new.settings_object] }\n3.times { GC.start }");
+  std::string code = R"(
+    settings = 100.times.map { [Playlist.new.settings, Playlist.new.settings_object] }
+    3.times { GC.start }
+    settings
+  )";
+  Object settings = m.module_eval(code);
   ASSERT((Playlist::count == 200));
 }
