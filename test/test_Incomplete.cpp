@@ -737,3 +737,11 @@ TESTCASE(DoublePointerIncompleteModify)
   Object result = m.module_eval(code);
   ASSERT_EQUAL(999, detail::From_Ruby<int>().convert(result.value()));
 }
+
+TESTCASE(IncompleteCppClass)
+{
+  // The C++ name of an incomplete type is not available, so this returns the Ruby name
+  Class c = define_class<WidgetImpl>("WidgetImpl");
+  String name = c.call("cpp_class");
+  ASSERT_EQUAL("WidgetImpl", name.str());
+}

@@ -1136,3 +1136,10 @@ TESTCASE(mark_unbound)
 
   Data_Type<MarkUnbound>::unbind();
 }
+
+TESTCASE(cpp_class)
+{
+  Class c = define_class<MyClass>("RenamedClass");
+  String name = c.call("cpp_class");
+  ASSERT((name.str().find("MyClass") != std::string::npos));
+}

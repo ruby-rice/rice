@@ -89,7 +89,7 @@ namespace Rice
         std::string cppClassName = typeDetail.simplifiedName();
 
         return detail::To_Ruby<char*>(&returnInfo).convert(cppClassName.c_str());
-      }, Arg("klass").setValue(), Return().setValue());
+      }, Return().setValue());
     }
     else
     {
@@ -102,7 +102,7 @@ namespace Rice
         Rice::String cppClassName = detail::protect(rb_class_path, klass_value);
 
         return detail::To_Ruby<char*>(&returnInfo).convert(cppClassName.c_str());
-      }, Arg("klass").setValue(), Return().setValue());
+      }, Return().setValue());
     }
     return dataType;
   }
