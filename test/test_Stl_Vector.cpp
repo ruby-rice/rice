@@ -368,6 +368,23 @@ TESTCASE(Slice)
   ASSERT_EQUAL(12, slice[0]);
 }
 
+TESTCASE(CharPointers)
+{
+  Module m = define_module("Testing");
+  m.define_module_function("char_pointers", []()
+  {
+    return std::vector<const char*>{ "one", "two", "three" };
+  });
+
+  std::string code = R"(
+    vector = Testing.char_pointers
+    [vector.first, vector.last, vector[1], vector.to_a, vector[1, 2], vector.map(&:upcase), vector.size]
+  )";
+  Array result = m.module_eval(code);
+  ASSERT_EQUAL(R"(["one", "three", "two", ["one", "two", "three"], ["two", "three"], ["ONE", "TWO", "THREE"], 3])",
+    result.inspect().str());
+}
+
 TESTCASE(Sizing)
 {
   Module m = define_module("Testing");

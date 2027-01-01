@@ -244,6 +244,18 @@ TESTCASE(Clone)
   ASSERT_NOT_EQUAL(unordered_map.size(), unordered_mapClone.size());
 }
 
+TESTCASE(CharPointers)
+{
+  Module m = define_module("Testing");
+  m.define_module_function("char_pointer_unordered_map", []()
+  {
+    return std::unordered_map<const char*, const char*>{ { "key", "value" } };
+  });
+
+  Hash result = m.module_eval("Testing.char_pointer_unordered_map.to_h");
+  ASSERT_EQUAL("value", String(result["key"].value()).str());
+}
+
 TESTCASE(Iterate)
 {
   Module m = define_module("Testing");

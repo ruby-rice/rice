@@ -174,7 +174,7 @@ namespace Rice
           VALUE result = rb_hash_new();
           std::for_each(map.begin(), map.end(), [&result](const Reference_T pair)
           {
-            VALUE key = detail::To_Ruby<Key_T&>().convert(pair.first);
+            VALUE key = detail::To_Ruby<detail::remove_cv_recursive_t<Key_T>&>().convert(pair.first);
             VALUE value = detail::To_Ruby<To_Ruby_T&>().convert(pair.second);
             rb_hash_aset(result, key, value);
           });
