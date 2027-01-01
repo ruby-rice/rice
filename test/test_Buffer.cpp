@@ -742,3 +742,47 @@ TESTCASE(StringSizePartial)
   result = m.instance_eval(code);
   ASSERT_EQUAL(R"([0, ""])", result.inspect().str());
 }
+
+TESTCASE(ElementsWithoutPackDirective)
+{
+  // Ruby's Array#pack and String#unpack do not support long double or bool
+  define_buffer<long double>();
+  define_buffer<long double*>();
+  define_buffer<bool>();
+
+  Module m = define_module("Testing");
+  m.define_module_function("sum_long_doubles", [](long double* values, int size) -> double
+  {
+    long double result = 0;
+    for (int i = 0; i < size; i++)
+    {
+      result += values[i];
+    }
+    return (double)result;
+  }, ArgBuffer("values"), Arg("size"));
+  m.define_module_function("sum_long_double_arrays", [](long double** values) -> double
+  {
+    return (double)(values[0][0] + values[0][1] + values[1][0] + values[1][1]);
+  }, ArgBuffer("values"));
+
+  std::string code = R"(
+    buffer = Rice::Buffer≺long double≻.new([1.5, 2, -3.25])
+    [buffer.size, buffer[1], buffer.to_ary, Testing.sum_long_doubles(buffer.data, buffer.size)]
+  )";
+  Array result = m.module_eval(code);
+  ASSERT_EQUAL("[3, 2.0, [1.5, 2.0, -3.25], 0.25]", result.inspect().str());
+
+  code = R"(
+    buffer = Rice::Buffer≺long double∗≻.new([[1, 2], [3, 4.5]])
+    Testing.sum_long_double_arrays(buffer.data)
+  )";
+  Object sum = m.module_eval(code);
+  ASSERT_EQUAL(10.5, detail::From_Ruby<double>().convert(sum));
+
+  code = R"(
+    buffer = Rice::Buffer≺bool≻.new([true, false, nil, true])
+    [buffer.size, buffer[0], buffer.to_ary]
+  )";
+  result = m.module_eval(code);
+  ASSERT_EQUAL("[4, true, [true, false, false, true]]", result.inspect().str());
+}
