@@ -216,9 +216,9 @@ namespace Rice
           }
 
           start = normalizeIndex(vector.size(), start);
-          if (start < 0 || start >= (Difference_T)vector.size())
+          if (start < 0 || start > (Difference_T)vector.size())
           {
-            return rb_ary_new();
+            return Qnil;
           }
           else
           {
