@@ -7,6 +7,9 @@ namespace Rice::detail
   template<typename T>
   constexpr bool is_ruby_object_reference_v<std::optional<std::reference_wrapper<T>>> = is_ruby_object_v<T>;
 
+  template<typename T>
+  constexpr bool is_ruby_object_reference_v<std::optional<T*>> = is_ruby_object_v<T>;
+
   // Use when a method returns an element of a container by value. The element keeps the container alive
   // unless it is a Ruby object. See Native::checkKeepAlive.
   template<typename Element_T>
