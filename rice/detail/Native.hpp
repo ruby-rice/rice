@@ -3,6 +3,10 @@
 
 namespace Rice::detail
 {
+  // A std::optional cannot hold a reference, so an optional Object& is returned as a std::reference_wrapper
+  template<typename T>
+  constexpr bool is_ruby_object_reference_v<std::optional<std::reference_wrapper<T>>> = is_ruby_object_v<T>;
+
   class Native;
 
   class Resolved
@@ -68,6 +72,7 @@ namespace Rice::detail
     static std::unique_ptr<Return> create_return(Arg_Ts& ...args);
 
     // Do we need to keep alive any arguments?
+    template<typename Return_T>
     void checkKeepAlive(VALUE self, VALUE returnValue, std::vector<std::optional<VALUE>>& rubyValues);
     static void keepAliveReturn(VALUE returnValue, VALUE self);
 

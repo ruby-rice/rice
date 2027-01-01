@@ -93,7 +93,7 @@ namespace Rice::detail
 
     // Check if the attribute needs to keep the object it belongs to alive
     std::vector<std::optional<VALUE>> rubyValues;
-    this->checkKeepAlive(self, result, rubyValues);
+    this->template checkKeepAlive<Attr_T&>(self, result, rubyValues);
 
     return result;
   }

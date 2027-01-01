@@ -244,7 +244,7 @@ namespace Rice::detail
     }
 
     // Check if any method arguments or return values need to have their lifetimes tied to the receiver
-    this->checkKeepAlive(self, result, rubyValues);
+    this->template checkKeepAlive<Return_T>(self, result, rubyValues);
 
     return result;
   }
