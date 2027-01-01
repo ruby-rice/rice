@@ -425,6 +425,54 @@ TESTCASE(Update)
     ASSERT_EQUAL("Invalid index: 99999", ex.what()));
 }
 
+TESTCASE(InsertAtEnds)
+{
+  Class c = define_vector<int64_t>("Int64Vector");
+
+  // Inserting into an empty vector
+  Object vec = c.call("new");
+  Object result = vec.call("insert", 0, 11);
+  ASSERT(result.is_equal(vec));
+  ASSERT_EQUAL("[11]", detail::From_Ruby<std::string>().convert(vec.call("to_s")));
+
+  vec = c.call("new");
+  vec.call("insert", -1, 11);
+  ASSERT_EQUAL("[11]", detail::From_Ruby<std::string>().convert(vec.call("to_s")));
+
+  // Inserting after the last element
+  vec.call("insert", 1, 22);
+  ASSERT_EQUAL("[11, 22]", detail::From_Ruby<std::string>().convert(vec.call("to_s")));
+
+  vec.call("insert", -1, 33);
+  ASSERT_EQUAL("[11, 22, 33]", detail::From_Ruby<std::string>().convert(vec.call("to_s")));
+
+  // Inserting before the first element
+  vec.call("insert", 0, 44);
+  ASSERT_EQUAL("[44, 11, 22, 33]", detail::From_Ruby<std::string>().convert(vec.call("to_s")));
+
+  vec.call("insert", -5, 55);
+  ASSERT_EQUAL("[55, 44, 11, 22, 33]", detail::From_Ruby<std::string>().convert(vec.call("to_s")));
+}
+
+TESTCASE(InsertOutOfBounds)
+{
+  Class c = define_vector<int64_t>("Int64Vector");
+  Object vec = c.call("new");
+  vec.call("push", 11);
+
+  ASSERT_EXCEPTION_CHECK(
+    Exception,
+    vec.call("insert", 2, 22),
+    ASSERT_EQUAL("Invalid index: 2", ex.what()));
+
+  ASSERT_EXCEPTION_CHECK(
+    Exception,
+    vec.call("insert", -3, 22),
+    ASSERT_EQUAL("Invalid index: -3", ex.what()));
+
+  ASSERT_EQUAL("[11]", detail::From_Ruby<std::string>().convert(vec.call("to_s")));
+}
+
 TESTCASE(Modify)
 {
   Module m = define_module("Testing");
