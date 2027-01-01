@@ -588,22 +588,25 @@ namespace Rice::detail
       }
     }
 
-    T* convert(VALUE value)
+    T*& convert(VALUE value)
     {
       using Intrinsic_T = intrinsic_type<T>;
 
       if (value == Qnil)
       {
-        return nullptr;
+        this->converted_ = nullptr;
       }
       else
       {
-        return detail::unwrap<Intrinsic_T>(value, Data_Type<Intrinsic_T>::ruby_data_type(), this->arg_ && this->arg_->isOwner());
+        this->converted_ = detail::unwrap<Intrinsic_T>(value, Data_Type<Intrinsic_T>::ruby_data_type(), this->arg_ && this->arg_->isOwner());
       }
+
+      return this->converted_;
     }
 
   private:
     Arg* arg_ = nullptr;
+    T* converted_ = nullptr;
   };
 
   template<typename T>

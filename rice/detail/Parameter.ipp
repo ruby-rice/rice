@@ -94,7 +94,15 @@ namespace Rice::detail
     }
     else if (valueOpt.has_value())
     {
-      return this->fromRuby_.convert(valueOpt.value());
+      if constexpr (std::is_lvalue_reference_v<T> && std::is_pointer_v<std::remove_reference_t<T>>)
+      {
+        // Without the cast, converting T*& to const T* const& returns a reference to a temporary pointer
+        return const_cast<T>(this->fromRuby_.convert(valueOpt.value()));
+      }
+      else
+      {
+        return this->fromRuby_.convert(valueOpt.value());
+      }
     }
     else if constexpr (std::is_rvalue_reference_v<T>)
     {
