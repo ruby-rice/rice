@@ -243,7 +243,7 @@ namespace Rice
 
             return result;
           }
-        }, Arg("start"), Arg("length"), Return().setValue());
+        }, Arg("start"), Arg("length"), detail::keepAliveElement<Value_T>().setValue());
 
         rb_define_alias(klass_, "at", "[]");
       }
@@ -278,7 +278,7 @@ namespace Rice
             {
               return std::nullopt;
             }
-          }, Arg("value"))
+          }, Arg("value"), detail::keepAliveElement<Value_T>())
           .define_method("include?", [](T& vector, Parameter_T element)
           {
             return std::find(vector.begin(), vector.end(), element) != vector.end();
@@ -323,7 +323,7 @@ namespace Rice
               vector.erase(iter);
               return std::nullopt;
             }
-          }, Arg("pos"))
+          }, Arg("pos"), detail::keepAliveElement<Value_T>())
           .define_method("insert", [this](T& vector, Difference_T index, Parameter_T element) -> T&
           {
             size_t normalized = normalizeIndex(vector.size(), index, true);
@@ -355,7 +355,7 @@ namespace Rice
               vector.pop_back();
               return result;
             }
-          })
+          }, detail::keepAliveElement<Value_T>())
           .define_method("push", [](T& vector, Parameter_T element) -> T&
           {
             vector.push_back(std::move(element));
@@ -382,13 +382,6 @@ namespace Rice
       void define_to_array()
       {
         // Add enumerable support
-        Return returnInfo;
-        returnInfo.setValue();
-        if constexpr (!detail::is_ruby_object_v<Value_T>)
-        {
-          returnInfo.keepAlive();
-        }
-
         klass_.define_method("to_a", [](T& vector)
         {
           VALUE result = rb_ary_new();
@@ -399,7 +392,7 @@ namespace Rice
           });
 
           return result;
-        }, returnInfo);
+        }, detail::keepAliveElement<Value_T>().setValue());
       }
 
       void define_to_s()

@@ -72,7 +72,7 @@ namespace Rice
             }
 
             return result;
-          }, Arg("key"))
+          }, Arg("key"), detail::keepAliveElement<Mapped_T>())
           .define_method("count", [](T& multimap, Key_T& key) -> Size_T
           {
             return multimap.count(key);
@@ -102,7 +102,7 @@ namespace Rice
                 });
 
               return result;
-            });
+            }, Return().keepAlive());
 
             rb_define_alias(klass_, "has_key", "include?");
       }
@@ -148,13 +148,13 @@ namespace Rice
             {
               return std::nullopt;
             }
-          }, Arg("key"))
+          }, Arg("key"), detail::keepAliveElement<Mapped_T>())
           .define_method("insert", [](T& map, Key_T key, Mapped_Parameter_T value) -> Mapped_T
           {
             Value_T element{ key, value };
             map.insert(element);
             return value;
-          }, Arg("key").keepAlive(), Arg("value").keepAlive());
+          }, Arg("key").keepAlive(), Arg("value").keepAlive(), detail::keepAliveElement<Mapped_T>());
       }
 
       void define_enumerable()

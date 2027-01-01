@@ -73,7 +73,7 @@ namespace Rice
             {
               return std::nullopt;
             }
-          }, Arg("key"))
+          }, Arg("key"), detail::keepAliveElement<Mapped_T>())
           .define_method("count", [](T& unordered_map, Key_T& key) -> Size_T
           {
             return unordered_map.count(key);
@@ -103,7 +103,7 @@ namespace Rice
                 });
 
               return result;
-            });
+            }, Return().keepAlive());
 
             rb_define_alias(klass_, "has_key", "include?");
       }
@@ -149,12 +149,12 @@ namespace Rice
               {
                 return std::nullopt;
               }
-            }, Arg("key"))
+            }, Arg("key"), detail::keepAliveElement<Mapped_T>())
           .define_method("[]=", [](T& unordered_map, Key_T key, Mapped_Parameter_T value) -> Mapped_T
             {
               unordered_map.insert_or_assign(key, value);
               return value;
-            }, Arg("key").keepAlive(), Arg("value").keepAlive());
+            }, Arg("key").keepAlive(), Arg("value").keepAlive(), detail::keepAliveElement<Mapped_T>());
 
           rb_define_alias(klass_, "store", "[]=");
       }
@@ -168,13 +168,6 @@ namespace Rice
       void define_to_hash()
       {
         // Add enumerable support
-        Return returnInfo;
-        returnInfo.setValue();
-        if constexpr (!detail::is_ruby_object_v<Mapped_T>)
-        {
-          returnInfo.keepAlive();
-        }
-
         klass_.define_method("to_h", [](T& unordered_map)
         {
           VALUE result = rb_hash_new();
@@ -186,7 +179,7 @@ namespace Rice
           });
 
           return result;
-        }, returnInfo);
+        }, detail::keepAliveElement<Mapped_T>().setValue());
       }
 
       void define_to_s()

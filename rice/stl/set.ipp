@@ -195,13 +195,6 @@ namespace Rice
       void define_to_array()
       {
         // Add enumerable support
-        Return returnInfo;
-        returnInfo.setValue();
-        if constexpr (!detail::is_ruby_object_v<Value_T>)
-        {
-          returnInfo.keepAlive();
-        }
-
         klass_.define_method("to_a", [](T& self) -> VALUE
         {
           Array array;
@@ -211,7 +204,7 @@ namespace Rice
           }
 
           return array.value();
-        }, returnInfo);
+        }, detail::keepAliveElement<Value_T>().setValue());
       }
 
       void define_to_s()
