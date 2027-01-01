@@ -176,6 +176,20 @@ TESTCASE(Modify)
   ASSERT_EQUAL("<Set≺int≻:{22, 33}>", string.c_str());
 }
 
+TESTCASE(CountBlock)
+{
+  define_set<int>("IntSet");
+
+  Module m = define_module("Testing");
+  std::string code = R"(
+    set = Std::IntSet.new
+    set << 1 << 2 << 3
+    [set.count, set.count(2), set.count { |value| value > 1 }, set.count(&:even?)]
+  )";
+  Array result = m.module_eval(code);
+  ASSERT_EQUAL("[3, 1, 2, 1]", result.inspect().str());
+}
+
 TESTCASE(Clone)
 {
   Module m = define_module("Testing");

@@ -225,6 +225,22 @@ TESTCASE(keysAndValues)
   ASSERT_EQUAL(expected_values[2], values->operator[](2));
 }
 
+TESTCASE(CountBlock)
+{
+  define_map<int, int>("CountBlockMap");
+
+  Module m = define_module("Testing");
+  std::string code = R"(
+    map = Std::CountBlockMap.new
+    map.store(1, 10)
+    map.store(2, 20)
+    map.store(3, 30)
+    [map.count, map.count(2), map.count { |pair| pair.second > 10 }]
+  )";
+  Array result = m.module_eval(code);
+  ASSERT_EQUAL("[3, 1, 2]", result.inspect().str());
+}
+
 TESTCASE(CLone)
 {
   Module m = define_module("Testing");

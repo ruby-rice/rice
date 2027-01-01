@@ -53,6 +53,21 @@ namespace Rice::detail
 
       const std::vector<std::unique_ptr<Native>>& natives = Registries::instance.natives.lookup(klass, methodId);
 
+      // Collections define a count method, but calling count with a block is implemented by Ruby's Enumerable
+      // module. Use it unless one of the C++ methods takes a block.
+      if (protect(rb_block_given_p) && methodId == rb_intern("count") && protect(rb_obj_is_kind_of, self, rb_mEnumerable))
+      {
+        bool matched = std::any_of(natives.begin(), natives.end(), [&values](const std::unique_ptr<Native>& native)
+        {
+          return native->matches(values).score > Convertible::None;
+        });
+
+        if (!matched)
+        {
+          return protect(rb_call_super, argc, argv);
+        }
+      }
+
       if (natives.size() == 1)
       {
         native = natives.front().get();
