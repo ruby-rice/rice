@@ -15,6 +15,7 @@ namespace Rice
       using Difference_T = typename T::difference_type;
       using To_Ruby_T = typename detail::remove_cv_recursive_t<Mapped_T>;
       // For pointer types, use the pointer directly; for non-pointer types, use a reference
+      using Key_Parameter_T = std::conditional_t<std::is_pointer_v<Key_T>, Key_T, const Key_T&>;
       using Mapped_Parameter_T = std::conditional_t<std::is_pointer_v<Mapped_T>, Mapped_T, Mapped_T&>;
 
     public:
@@ -61,7 +62,7 @@ namespace Rice
       void define_access_methods()
       {
         // Access methods
-        klass_.define_method("[]", [](const T& map, const Key_T& key) -> std::optional<Mapped_T>
+        klass_.define_method("[]", [](const T& map, Key_Parameter_T key) -> std::optional<Mapped_T>
           {
             auto iter = map.find(key);
 
@@ -74,11 +75,11 @@ namespace Rice
               return std::nullopt;
             }
           }, Arg("key"), detail::keepAliveElement<Mapped_T>())
-          .define_method("count", [](T& map, Key_T& key) -> Size_T
+          .define_method("count", [](T& map, Key_Parameter_T key) -> Size_T
           {
             return map.count(key);
           }, Arg("key"))
-          .define_method("include?", [](T& map, Key_T& key) -> bool
+          .define_method("include?", [](T& map, Key_Parameter_T key) -> bool
           {
               return map.find(key) != map.end();
           }, Arg("key"))
@@ -92,7 +93,7 @@ namespace Rice
                 });
 
               return result;
-            })
+            }, Return().keepAlive())
           .define_method("values", [](T& map) -> std::vector<Mapped_T>
             {
               std::vector<Mapped_T> result;
@@ -135,7 +136,7 @@ namespace Rice
       void define_modify_methods()
       {
         klass_.define_method("clear", &T::clear)
-          .define_method("delete", [](T& map, Key_T& key) -> std::optional<Mapped_T>
+          .define_method("delete", [](T& map, Key_Parameter_T key) -> std::optional<Mapped_T>
             {
               auto iter = map.find(key);
 
