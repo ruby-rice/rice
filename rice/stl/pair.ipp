@@ -42,20 +42,20 @@ namespace Rice
         // Access methods
         if constexpr (std::is_const_v<std::remove_reference_t<std::remove_pointer_t<First_T>>>)
         {
-          klass_.define_attr("first", &T::first, Rice::AttrAccess::Read);
+          klass_.define_attr("first", &T::first, Rice::AttrAccess::Read, Return().keepAlive());
         }
         else
         {
-          klass_.define_attr("first", &T::first, Rice::AttrAccess::ReadWrite, Arg("value").keepAlive());
+          klass_.define_attr("first", &T::first, Rice::AttrAccess::ReadWrite, Arg("value").keepAlive(), Return().keepAlive());
         }
 
         if constexpr (std::is_const_v<std::remove_reference_t<std::remove_pointer_t<Second_T>>>)
         {
-          klass_.define_attr("second", &T::second, Rice::AttrAccess::Read);
+          klass_.define_attr("second", &T::second, Rice::AttrAccess::Read, Return().keepAlive());
         }
         else
         {
-          klass_.define_attr("second", &T::second, Rice::AttrAccess::ReadWrite, Arg("value").keepAlive());
+          klass_.define_attr("second", &T::second, Rice::AttrAccess::ReadWrite, Arg("value").keepAlive(), Return().keepAlive());
         }
       }
 
