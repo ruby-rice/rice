@@ -124,6 +124,58 @@ test.hello("Hello")
 
 The ability to call the function in two different ways (position and keyword) could cause problems in your extensions if you change its API in the future. Imagine that you decide to move some code from C++ to Ruby - you will need to chose one of the two forms. That could result in breaking code that uses your extension because some users may have used positional arguments and others keyword arguments. However, this seems quite low risk though so Rice only supports defining arguments using the `Arg` class. In the future Rice may introduce a `KeyArg` class to avoid this issue.
 
+## Self
+
+When you define a method using a function or a lambda, its first parameter is `self`. You can choose whether `self` is the C++ object or the Ruby object. The following examples show each way to define an `add` method for this class:
+
+```cpp
+class Test
+{
+public:
+  int total = 0;
+};
+```
+
+To use the C++ object, take `self` by reference or by pointer:
+
+```cpp
+define_method("add", [](Test& self, int value) -> Test&
+{
+  self.total += value;
+  return self;
+}, Arg("value"));
+
+define_method("add", [](Test* self, int value) -> Test*
+{
+  self->total += value;
+  return self;
+}, Arg("value"));
+```
+
+Do **not** take `self` by value, such as `Test self`. That copies the C++ object, so the method would change the copy instead of the original.
+
+To use the Ruby object with Ruby's C API, take `self` as a `VALUE`:
+
+```cpp
+define_method("add", [](VALUE self, VALUE value) -> VALUE
+{
+  rb_iv_set(self, "@last_added", value);
+  return self;
+}, Arg("value").setValue(), Return().setValue());
+```
+
+To use the Ruby object with Rice's C++ API, take `self` as an `Object`:
+
+```cpp
+define_method("add", [](Object self, Object value) -> Object
+{
+  self.iv_set("@last_added", value);
+  return self;
+}, Arg("value"));
+```
+
+Notice that none of the examples have an `Arg` for `self`. Rice handles `self` separately from the method's other parameters, so an `Arg` for `self` would be applied to the next parameter instead. That also means that a `VALUE` used for `self` does not need `setValue()`. Other `VALUE` parameters and `VALUE` return values do, even when the returned value is `self`.
+
 ## Return Self
 
 In the case of methods that return `self` - meaning they return back the same C++ object that was the receiver of the function call - Rice ensures that the same Ruby object is returned. Returning self is a common pattern in Ruby.
