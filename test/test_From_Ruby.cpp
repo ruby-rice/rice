@@ -704,3 +704,25 @@ TESTCASE(references_to_pointers)
   result = m.module_eval("Testing.const_pointer_reference(Track.new(4), nil)");
   ASSERT_EQUAL(39, detail::From_Ruby<int>().convert(result));
 }
+
+TESTCASE(references_to_fundamental_pointers)
+{
+  define_buffer<int>();
+
+  Module m = define_module("Testing");
+  m.define_module_function("string_size", [](const char* const& text) -> size_t
+  {
+    return text ? strlen(text) : 0;
+  });
+  m.define_module_function("first_number", [](const int* const& numbers) -> int
+  {
+    return numbers[0];
+  }, ArgBuffer("numbers"));
+
+  std::string code = R"(
+    buffer = Rice::Buffer≺int≻.new([7, 8])
+    [Testing.string_size("abcd"), Testing.string_size(nil), Testing.first_number(buffer.data)]
+  )";
+  Array result = m.module_eval(code);
+  ASSERT_EQUAL("[4, 0, 7]", result.inspect().str());
+}

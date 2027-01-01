@@ -592,40 +592,23 @@ namespace Rice::detail
   public:
     From_Ruby() = default;
 
-    explicit From_Ruby(Arg* arg) : arg_(arg)
+    explicit From_Ruby(Arg* arg) : converter_(arg)
     {
     }
 
     double is_convertible(VALUE value)
     {
-      switch (rb_type(value))
-      {
-        case RUBY_T_DATA:
-          return Data_Type<T>::is_descendant(value) ? Convertible::Exact : Convertible::None;
-          break;
-        default:
-          return Convertible::None;
-      }
+      return this->converter_.is_convertible(value);
     }
 
     T*& convert(VALUE value)
     {
-      using Intrinsic_T = intrinsic_type<T>;
-
-      if (value == Qnil)
-      {
-        this->converted_ = nullptr;
-      }
-      else
-      {
-        this->converted_ = detail::unwrap<Intrinsic_T>(value, Data_Type<Intrinsic_T>::ruby_data_type(), this->arg_ && this->arg_->isOwner());
-      }
-
+      this->converted_ = this->converter_.convert(value);
       return this->converted_;
     }
 
   private:
-    Arg* arg_ = nullptr;
+    From_Ruby<T*> converter_;
     T* converted_ = nullptr;
   };
 
