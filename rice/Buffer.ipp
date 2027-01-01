@@ -44,8 +44,9 @@ namespace Rice
   }
 
   template <typename T>
-  inline Buffer<T, std::enable_if_t<!std::is_pointer_v<T> && !std::is_void_v<T>>>::Buffer(VALUE value, size_t size)
+  inline Buffer<T, std::enable_if_t<!std::is_pointer_v<T> && !std::is_void_v<T>>>::Buffer(VALUE value, size_t size) : Buffer(static_cast<T*>(nullptr))
   {
+    // The constructor above has finished, so if an exception is raised below then the destructor frees the buffer
     if constexpr (std::is_fundamental_v<T>)
     {
       this->fromBuiltinType(value, size);
@@ -63,7 +64,15 @@ namespace Rice
     {
       if (this->m_owner)
       {
-        delete[] this->m_buffer;
+        if (this->m_placed)
+        {
+          std::destroy_n(this->m_buffer, this->m_size);
+          operator delete[]((void*)this->m_buffer);
+        }
+        else
+        {
+          delete[] this->m_buffer;
+        }
       }
     }
   }
@@ -82,9 +91,9 @@ namespace Rice
         Array array(value);
         this->m_size = array.size();
         this->m_buffer = new T[this->m_size]();
+        this->m_owner = true;
 
         detail::copyArray(array, this->m_buffer);
-        this->m_owner = true;
         break;
       }
       case RUBY_T_STRING:
@@ -156,15 +165,18 @@ namespace Rice
       case RUBY_T_ARRAY:
       {
         Array array(value);
-        this->m_size = array.size();
+        size_t count = array.size();
 
         // Use operator new[] to allocate memory but not call constructors.
-        size_t memsize = sizeof(T) * this->m_size;
+        size_t memsize = sizeof(T) * count;
         this->m_buffer = static_cast<T*>(operator new[](memsize));
+        this->m_owner = true;
+        this->m_placed = true;
 
         detail::From_Ruby<Intrinsic_T> fromRuby;
 
-        for (size_t i = 0; i < this->m_size; i++)
+        // Update m_size after constructing each object so that the destructor knows which ones exist
+        for (size_t i = 0; i < count; i++, this->m_size++)
         {
           // Construct objects in allocated memory using move or copy construction
           if constexpr (std::is_move_constructible_v<T>)
@@ -228,7 +240,7 @@ namespace Rice
   }
 
   template <typename T>
-  inline Buffer<T, std::enable_if_t<!std::is_pointer_v<T> && !std::is_void_v<T>>>::Buffer(Buffer<T, std::enable_if_t<!std::is_pointer_v<T> && !std::is_void_v<T>>>&& other) : m_owner(other.m_owner), m_size(other.m_size), m_buffer(other.m_buffer)
+  inline Buffer<T, std::enable_if_t<!std::is_pointer_v<T> && !std::is_void_v<T>>>::Buffer(Buffer<T, std::enable_if_t<!std::is_pointer_v<T> && !std::is_void_v<T>>>&& other) : m_owner(other.m_owner), m_placed(other.m_placed), m_size(other.m_size), m_buffer(other.m_buffer)
   {
     other.m_buffer = nullptr;
     other.m_size = 0;
@@ -238,14 +250,11 @@ namespace Rice
   template <typename T>
   inline Buffer<T, std::enable_if_t<!std::is_pointer_v<T> && !std::is_void_v<T>>>& Buffer<T, std::enable_if_t<!std::is_pointer_v<T> && !std::is_void_v<T>>>::operator=(Buffer<T, std::enable_if_t<!std::is_pointer_v<T> && !std::is_void_v<T>>>&& other)
   {
-    this->m_buffer = other.m_buffer;
-    other.m_buffer = nullptr;
-
-    this->m_size = other.m_size;
-    other.m_size = 0;
-
-    this->m_owner = other.m_owner;
-    other.m_owner = false;
+    // Swap so that other frees the memory this buffer owned
+    std::swap(this->m_owner, other.m_owner);
+    std::swap(this->m_placed, other.m_placed);
+    std::swap(this->m_size, other.m_size);
+    std::swap(this->m_buffer, other.m_buffer);
 
     return *this;
   }
@@ -380,7 +389,7 @@ namespace Rice
   }
  
   template <typename T>
-  inline Buffer<T*, std::enable_if_t<!detail::is_wrapped_v<T> && !std::is_void_v<T>>>::Buffer(VALUE value, size_t size)
+  inline Buffer<T*, std::enable_if_t<!detail::is_wrapped_v<T> && !std::is_void_v<T>>>::Buffer(VALUE value, size_t size) : Buffer(static_cast<T**>(nullptr))
   {
     using Intrinsic_T = typename detail::intrinsic_type<T>;
 
@@ -394,6 +403,7 @@ namespace Rice
         // Allocate outer buffer
         this->m_size = outer.size();
         this->m_buffer = new T*[this->m_size]();
+        this->m_owner = true;
 
         for (size_t i = 0; i < this->m_size; i++)
         {
@@ -419,8 +429,6 @@ namespace Rice
             this->m_buffer[i] = new T[1]{ detail::From_Ruby<Intrinsic_T>().convert(inner[0].value()) };
           }
         }
-
-        this->m_owner = true;
         break;
       }
       case RUBY_T_DATA:
@@ -470,14 +478,10 @@ namespace Rice
   template <typename T>
   inline Buffer<T*, std::enable_if_t<!detail::is_wrapped_v<T> && !std::is_void_v<T>>>& Buffer<T*, std::enable_if_t<!detail::is_wrapped_v<T> && !std::is_void_v<T>>>::operator=(Buffer<T*, std::enable_if_t<!detail::is_wrapped_v<T> && !std::is_void_v<T>>>&& other)
   {
-    this->m_buffer = other.m_buffer;
-    other.m_buffer = nullptr;
-
-    this->m_size = other.m_size;
-    other.m_size = 0;
-
-    this->m_owner = other.m_owner;
-    other.m_owner = false;
+    // Swap so that other frees the memory this buffer owned
+    std::swap(this->m_owner, other.m_owner);
+    std::swap(this->m_size, other.m_size);
+    std::swap(this->m_buffer, other.m_buffer);
 
     return *this;
   }
@@ -596,7 +600,7 @@ namespace Rice
   }
   
   template <typename T>
-  inline Buffer<T*, std::enable_if_t<detail::is_wrapped_v<T>>>::Buffer(VALUE value, size_t size)
+  inline Buffer<T*, std::enable_if_t<detail::is_wrapped_v<T>>>::Buffer(VALUE value, size_t size) : Buffer(static_cast<T**>(nullptr))
   {
     ruby_value_type valueType = rb_type(value);
     switch (valueType)
@@ -606,6 +610,7 @@ namespace Rice
         Array array(value);
         this->m_size = array.size();
         this->m_buffer = new T * [this->m_size]();
+        this->m_owner = true;
 
         detail::From_Ruby<T*> fromRuby;
 
@@ -613,8 +618,6 @@ namespace Rice
         {
           this->m_buffer[i] = fromRuby.convert(array[(detail::Length_T)i].value());
         }
-
-        this->m_owner = true;
         break;
       }
       case RUBY_T_DATA:
@@ -658,14 +661,10 @@ namespace Rice
   template <typename T>
   inline Buffer<T*, std::enable_if_t<detail::is_wrapped_v<T>>>& Buffer<T*, std::enable_if_t<detail::is_wrapped_v<T>>>::operator=(Buffer<T*, std::enable_if_t<detail::is_wrapped_v<T>>>&& other)
   {
-    this->m_buffer = other.m_buffer;
-    other.m_buffer = nullptr;
-
-    this->m_size = other.m_size;
-    other.m_size = 0;
-
-    this->m_owner = other.m_owner;
-    other.m_owner = false;
+    // Swap so that other frees the memory this buffer owned
+    std::swap(this->m_owner, other.m_owner);
+    std::swap(this->m_size, other.m_size);
+    std::swap(this->m_buffer, other.m_buffer);
 
     return *this;
   }
@@ -816,10 +815,21 @@ namespace Rice
   }
 
   template<typename T>
+  inline Buffer<T, std::enable_if_t<std::is_void_v<T>>>::~Buffer()
+  {
+    if (this->m_owner)
+    {
+      ::operator delete(this->m_buffer);
+    }
+  }
+
+  template<typename T>
   inline Buffer<T, std::enable_if_t<std::is_void_v<T>>>& Buffer<T, std::enable_if_t<std::is_void_v<T>>>::operator=(Buffer<T, std::enable_if_t<std::is_void_v<T>>>&& other)
   {
-    this->m_buffer = other.m_buffer;
-    other.m_buffer = nullptr;
+    // Swap so that other frees the memory this buffer owned
+    std::swap(this->m_owner, other.m_owner);
+    std::swap(this->m_size, other.m_size);
+    std::swap(this->m_buffer, other.m_buffer);
 
     return *this;
   }

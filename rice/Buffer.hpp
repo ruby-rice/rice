@@ -47,6 +47,8 @@ namespace Rice
     void fromWrappedType(VALUE value, size_t size);
 
     bool m_owner = false;
+    // Were the objects constructed one by one in memory allocated by operator new[]?
+    bool m_placed = false;
     size_t m_size = 0;
     // std::unique_ptr would be great but std::unique_ptr<void> isn't allowed. Mutable is needed to
     // support const T* buffers
@@ -144,6 +146,8 @@ namespace Rice
     Buffer(T* pointer);
     Buffer(VALUE value);
     Buffer(VALUE value, size_t size);
+
+    ~Buffer();
 
     Buffer(const Buffer& other) = delete;
     Buffer(Buffer&& other);
