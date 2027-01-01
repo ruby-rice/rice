@@ -1085,15 +1085,19 @@ TESTCASE(MergeKeepsElementsAlive)
   Module m = define_module("Testing");
   for (std::string code : { "full.merge(empty)", "empty.merge(full)", "full.merge(full)" })
   {
-    Object freed = m.module_eval("def self.merged_coins\n"
-                                 "  empty = Std::CoinSet.new\n"
-                                 "  full = Std::CoinSet.new\n"
-                                 "  full << Coin.new\n"
-                                 "  " + code + "\n"
-                                 "  full.empty? ? empty : full\n"
-                                 "end\n"
-                                 "sets = 100.times.map { merged_coins }\n3.times { GC.start }\n"
-                                 "sets.count { |set| set.to_a[0].freed? }");
+    Object freed = m.module_eval(R"(
+      def self.merged_coins
+        empty = Std::CoinSet.new
+        full = Std::CoinSet.new
+        full << Coin.new
+        )" + code + R"(
+        full.empty? ? empty : full
+      end
+
+      sets = 100.times.map { merged_coins }
+      3.times { GC.start }
+      sets.count { |set| set.to_a[0].freed? }
+    )");
     ASSERT_EQUAL(0, detail::From_Ruby<int>().convert(freed));
   }
 }
