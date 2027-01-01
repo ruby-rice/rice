@@ -1878,8 +1878,19 @@ TESTCASE(RubyObjectsAreFreed)
     return std::map<int, Object>{ { 1, Class(rb_const_get(rb_cObject, rb_intern("Counted5"))).create() } };
   });
 
+  m.define_module_function("object_unordered_map", []()
+  {
+    return std::unordered_map<int, Object>{ { 1, Class(rb_const_get(rb_cObject, rb_intern("Counted5"))).create() } };
+  });
+  m.define_module_function("object_multimap", []()
+  {
+    return std::multimap<int, Object>{ { 1, Class(rb_const_get(rb_cObject, rb_intern("Counted5"))).create() } };
+  });
+
   for (std::string access : { "object_vector.first", "object_vector.last", "object_vector[0]",
-                              "object_vector.each { |object| object }", "object_vector.to_a", "object_map.to_h" })
+                              "object_vector.each { |object| object }", "object_vector.to_a", "object_vector[0, 1]", "object_vector.pop",
+                              "object_map.to_h", "object_map[1]", "object_map.values[0]", "object_map.delete(1)",
+                              "object_unordered_map[1]", "object_multimap[1]" })
   {
     // The first garbage collection frees the containers and the next one frees their objects. A few
     // objects can stay alive because there are still references to them on the stack.

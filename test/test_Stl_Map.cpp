@@ -872,3 +872,65 @@ TESTCASE(Count)
   Array result = m.module_eval(code);
   ASSERT_EQUAL("[2, 1, 0]", result.inspect().str());
 }
+
+namespace
+{
+  // Keeps track of which instances have not been freed
+  class Song
+  {
+  public:
+    static inline std::set<const Song*> songs;
+
+    Song() { songs.insert(this); }
+    Song(const Song&) { songs.insert(this); }
+    Song& operator=(const Song&) = default;
+    ~Song() { songs.erase(this); }
+
+    bool freed() const { return songs.count(this) == 0; }
+    bool operator==(const Song& other) const { return this == &other; }
+  };
+}
+
+TESTCASE(ElementsKeepCollectionAlive)
+{
+  define_class<Song>("Song")
+    .define_constructor(Constructor<Song>())
+    .define_method("freed?", &Song::freed);
+
+  define_pair<int, Song>("SongPair");
+  define_pair<Song*, Song*>("SongPointerPair");
+  define_map<int, Song*>("SongMap");
+  define_unordered_map<int, Song*>("SongUnorderedMap");
+  define_multimap<int, Song*>("SongMultimap");
+  define_vector<Song>("SongVector");
+  define_vector<Song*>("SongPointerVector");
+
+  Module m = define_module("Testing");
+  for (std::string code : {
+    "Std::SongPair.new(1, Song.new).second",
+    "Std::SongPointerPair.new(Song.new, Song.new).first",
+    "Std::SongPointerPair.new(Song.new, Song.new).second",
+    "map = Std::SongMap.new; map[1] = Song.new; map[1]",
+    "map = Std::SongMap.new; map[1] = Song.new; map.values[0]",
+    "map = Std::SongMap.new; map[1] = Song.new; map.delete(1)",
+    "map = Std::SongMap.new; map[1] = Song.new; map.each { |pair| return pair.second }",
+    "map = Std::SongMap.new; map.store(1, Song.new)",
+    "map = Std::SongUnorderedMap.new; map[1] = Song.new; map[1]",
+    "map = Std::SongUnorderedMap.new; map[1] = Song.new; map.values[0]",
+    "map = Std::SongUnorderedMap.new; map[1] = Song.new; map.delete(1)",
+    "map = Std::SongUnorderedMap.new; map.store(1, Song.new)",
+    "map = Std::SongMultimap.new; map.insert(1, Song.new); map[1][0]",
+    "map = Std::SongMultimap.new; map.insert(1, Song.new); map.values[0]",
+    "map = Std::SongMultimap.new; map.insert(1, Song.new); map.delete(1)",
+    "map = Std::SongMultimap.new; map.insert(1, Song.new)",
+    "vector = Std::SongVector.new; vector << Song.new; vector[0, 1][0]",
+    "vector = Std::SongPointerVector.new; vector << Song.new; vector[0, 1][0]",
+    "vector = Std::SongPointerVector.new; vector << Song.new; vector.pop",
+    "vector = Std::SongPointerVector.new; vector << Song.new; vector.delete_at(0)",
+    "vector = Std::SongPointerVector.new; vector << Song.new; vector.delete(vector[0])" })
+  {
+    Object freed = m.module_eval("def self.song\n" + code + "\nend\n"
+                                 "songs = 100.times.map { song }\n3.times { GC.start }\nsongs.count(&:freed?)");
+    ASSERT_EQUAL(0, detail::From_Ruby<int>().convert(freed));
+  }
+}
