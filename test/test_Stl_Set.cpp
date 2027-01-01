@@ -1016,3 +1016,48 @@ TESTCASE(ToArrayObjects)
   ASSERT_EQUAL(300, elements.size());
   ASSERT((Creature::count >= 300));
 }
+
+namespace
+{
+  // Keeps track of which instances have not been freed
+  class Coin
+  {
+  public:
+    static inline std::set<const Coin*> coins;
+
+    Coin() { coins.insert(this); }
+    Coin(const Coin&) = delete;
+    ~Coin() { coins.erase(this); }
+
+    bool freed() const { return coins.count(this) == 0; }
+  };
+}
+
+TESTCASE(OperatorsKeepElementsAlive)
+{
+  define_class<Coin>("Coin")
+    .define_constructor(Constructor<Coin>())
+    .define_method("freed?", &Coin::freed);
+  define_set<Coin*>("CoinSet");
+
+  Module m = define_module("Testing");
+  for (std::string code : { "full | empty", "empty | full", "empty | Set.new([Coin.new])", "full ^ empty", "empty ^ full",
+                            "full & full", "full - empty" })
+  {
+    Object freed = m.module_eval("def self.coin\n"
+                                 "  empty = Std::CoinSet.new\n"
+                                 "  full = Std::CoinSet.new\n"
+                                 "  full << Coin.new\n"
+                                 "  (" + code + ").to_a[0]\n"
+                                 "end\n"
+                                 "coins = 100.times.map { coin }\n3.times { GC.start }\ncoins.count(&:freed?)");
+    ASSERT_EQUAL(0, detail::From_Ruby<int>().convert(freed));
+  }
+
+  // Previous sets are freed
+  Object sets = m.module_eval("set = Std::CoinSet.new\n200.times { set |= Std::CoinSet.new }\n3.times { GC.start }\n"
+                              "ObjectSpace.each_object(Std::CoinSet).count");
+  ASSERT((detail::From_Ruby<int>().convert(sets) < 50));
+
+  ASSERT_EXCEPTION_CHECK(Exception, m.module_eval("Std::CoinSet.new | 5"), ASSERT(!std::string(ex.what()).empty()));
+}
