@@ -190,8 +190,8 @@ namespace Rice::detail
       }
     }
 
-    // Check return value. Skip references to Objects because they stop their Ruby objects from being garbage
-    // collected. If self owns the Object, and the Ruby object kept self alive, neither would ever be freed.
+    // Check return value. Skip references and pointers to Objects because they stop their Ruby objects from being
+    // garbage collected. If self owns the Object, and the Ruby object kept self alive, neither would ever be freed.
     if constexpr (!is_ruby_object_reference_v<Return_T>)
     {
       if (this->returnInfo_->isKeepAlive())
