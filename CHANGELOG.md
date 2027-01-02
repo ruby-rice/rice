@@ -89,6 +89,7 @@ This release fixes many crashes, memory leaks and object lifetime bugs. A few me
 
 * Support comparing an enum with `nil` and other types (#504)
 * Support values larger than 32 bits in `Enum.from_int` (#505)
+* Return the number from `Enum#to_s` if a value has no name. Previously this broke `Enum.values` (#506)
 * Rethrow C++ exceptions from `detail::protect`
 * Fix `respond_to?` on smart pointers
 * Fix `rice-rbs` when given a relative path
