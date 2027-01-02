@@ -22,6 +22,9 @@ namespace Rice::detail
     void add(T* cppInstance, rb_data_type_t* rb_data_type, VALUE rubyInstance, bool isOwner);
 
     void remove(WrapperBase* wrapper);
+
+    // Call this when Ruby gives ownership of an object to C++
+    void removeOwned(WrapperBase* wrapper);
     void clear();
 
   public:

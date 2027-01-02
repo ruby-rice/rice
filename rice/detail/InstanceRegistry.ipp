@@ -47,6 +47,16 @@ namespace Rice::detail
     }
   }
 
+  // C++ can free the object at any time, and create a new one at the same address, without Ruby knowing.
+  // With Mode::All it stays registered because that mode also tracks objects that C++ owns.
+  inline void InstanceRegistry::removeOwned(WrapperBase* wrapper)
+  {
+    if (!this->shouldTrack(false))
+    {
+      this->remove(wrapper);
+    }
+  }
+
   inline void InstanceRegistry::clear()
   {
     this->objectMap_.clear();

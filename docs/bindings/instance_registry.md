@@ -40,7 +40,7 @@ The default mode (`Owned`) only tracks Ruby-owned objects because this is the ca
 
 Ruby-owned objects (tracked): Ruby controls the lifetime, so the mapping from C++ address to Ruby VALUE remains valid for as long as the Ruby object is alive. Deduplication prevents the dangerous double-wrapper aliasing described above - if two Ruby objects both "own" the same C++ pointer, the first to be garbage collected will free the C++ object and the second will later crash.
 
-C++-owned objects (not tracked): C++ controls the lifetime, so Rice cannot know when the C++ object is freed. If the registry held a mapping for a C++-owned object and C++ freed it, the mapping would become stale. Worse, if C++ then allocates a new object at the same address, the registry would incorrectly return the old (now-invalid) Ruby wrapper for the new C++ object. By not tracking C++-owned objects, this class of bugs is avoided entirely.
+C++-owned objects (not tracked): C++ controls the lifetime, so Rice cannot know when the C++ object is freed. If the registry held a mapping for a C++-owned object and C++ freed it, the mapping would become stale. Worse, if C++ then allocates a new object at the same address, the registry would incorrectly return the old (now-invalid) Ruby wrapper for the new C++ object. By not tracking C++-owned objects, this class of bugs is avoided entirely. For the same reason, Rice stops tracking an object when Ruby gives it to C++ with `Arg("name").takeOwnership()`.
 
 ### What Happens When C++-Owned Objects Are Not Tracked
 
