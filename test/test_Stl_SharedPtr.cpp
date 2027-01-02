@@ -1019,3 +1019,66 @@ TESTCASE(RespondToEmpty)
   Array result = m.module_eval("[:get, :set_flag].map { |name| empty_pointer.respond_to?(name) }");
   ASSERT_EQUAL("[true, false]", result.inspect().str());
 }
+
+TESTCASE(EmptyPointerParameters)
+{
+  Module m = define_module("SharedPtrEmptyPointerParameters");
+  m.define_module_function("empty_pointer", &emptyPointer).
+    define_module_function("reference", [](MyClass& myClass)
+    {
+      return myClass.flag;
+    }).
+    define_module_function("value", [](MyClass myClass)
+    {
+      return myClass.flag;
+    }).
+    define_module_function("rvalue_reference", [](MyClass&& myClass)
+    {
+      return myClass.flag;
+    });
+
+  // There is no object to pass
+  for (std::string method : { "reference", "value", "rvalue_reference" })
+  {
+    ASSERT_EXCEPTION_CHECK(
+      Exception,
+      m.instance_eval(method + "(empty_pointer)"),
+      ASSERT_EQUAL(rb_eArgError, ex.class_of());
+      ASSERT_EQUAL("Std::SharedPtr≺AnonymousNamespace꞉꞉MyClass≻ is empty, so there is no C++ object to pass", ex.what()));
+  }
+}
+
+TESTCASE(EmptyPointerOverloads)
+{
+  Module m = defineLamps();
+
+  ASSERT_EXCEPTION_CHECK(
+    Exception,
+    m.instance_eval("lamp_value(empty)"),
+    ASSERT_EQUAL(rb_eArgError, ex.class_of()));
+}
+
+TESTCASE(EmptyPointerCollectionParameters)
+{
+  Module m = define_module("SharedPtrEmptyPointerCollectionParameters");
+  m.define_module_function("empty_vector", []()
+    {
+      return std::shared_ptr<std::vector<int>>();
+    }).
+    define_module_function("reference", [](std::vector<int>& vector)
+    {
+      return vector.size();
+    }).
+    define_module_function("value", [](std::vector<int> vector)
+    {
+      return vector.size();
+    });
+
+  for (std::string method : { "reference", "value" })
+  {
+    ASSERT_EXCEPTION_CHECK(
+      Exception,
+      m.instance_eval(method + "(empty_vector)"),
+      ASSERT_EQUAL(rb_eArgError, ex.class_of()));
+  }
+}
