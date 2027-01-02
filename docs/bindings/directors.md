@@ -216,3 +216,16 @@ handler.process_workers(5)  # => (5 * 2) + 10 = 20
 ```
 
 This enables true polymorphism where C++ code can work with Ruby-defined subclasses seamlessly.
+
+### Object Lifetimes
+
+C++ calls the Ruby object, so it must stay alive for as long as C++ uses it. In the example above `Handler` stores a pointer to each worker, so tell Rice to keep the workers alive:
+
+```cpp
+define_class<Handler>("Handler")
+  .define_constructor(Constructor<Handler>())
+  .define_method("add_worker", &Handler::addWorker, Arg("worker").keepAlive())
+  .define_method("process_workers", &Handler::processWorkers);
+```
+
+If C++ deletes the workers, then use `takeOwnership()` instead. Rice then keeps each Ruby object alive until C++ deletes its worker.

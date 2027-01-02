@@ -94,6 +94,14 @@ pointer = Std::SharedPtr≺MyClass≻.new(my_object)  # => ArgumentError
 
 Objects that C++ returned by value are stored inside the Ruby object, so they cannot be given to C++ either.
 
+### Directors are garbage collected
+
+Ruby objects that use a `Director` are now freed when Ruby no longer uses them. Previously they were never freed. If C++ stores a pointer to one, then use `keepAlive()` if Ruby owns the object or `takeOwnership()` if C++ does:
+
+```cpp
+define_method("add_worker", &Handler::addWorker, Arg("worker").keepAlive());
+```
+
 ## Version 4.10 to 4.11
 
 Version 4.11 introduces several breaking changes in instance tracking and the C++ API wrappers.

@@ -76,7 +76,11 @@ namespace Rice
       {
         // Call C++ constructor
         T* data = new T(self, std::forward<Parameter_Ts>(args)...);
-        detail::wrapConstructed<T>(self.value(), Data_Type<T>::ruby_data_type(), data);
+        detail::WrapperBase* wrapper = detail::wrapConstructed<T>(self.value(), Data_Type<T>::ruby_data_type(), data);
+
+        // The Director stores self. Marking self does not keep it alive, because only self does so, but
+        // it does stop the garbage collector from moving it.
+        wrapper->addKeepAlive(self.value());
       }
   };
 }

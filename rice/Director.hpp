@@ -27,10 +27,18 @@ namespace Rice
       //! Get the Ruby object linked to this C++ instance
       Object getSelf() const;
 
+      //! Rice calls this when Ruby gives ownership of this object to C++
+      void keepSelfAlive();
+
     private:
 
-      // Save the Ruby object related to the instance of this class
-      Object self_;
+      // The Ruby object related to the instance of this class. If Ruby owns this instance then
+      // it is deleted together with the Ruby object, so the Ruby object does not need to be kept
+      // alive. Doing so would mean that neither of them is ever freed.
+      VALUE self_;
+
+      // If C++ owns this instance, then this keeps the Ruby object alive until C++ deletes the instance
+      Pin pin_;
 
   };
 }

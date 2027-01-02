@@ -476,3 +476,54 @@ TESTCASE(call_director_method_on_other_object)
     ASSERT_EQUAL(rb_eTypeError, rb_class_of(ex.value()))
   );
 }
+
+namespace
+{
+  std::unique_ptr<Critter> savedCritter;
+
+  void saveCritter(Critter* critter)
+  {
+    savedCritter.reset(critter);
+  }
+}
+
+TESTCASE(directors_are_freed)
+{
+  Module m = define_module("TestingCritters");
+  defineCritters(m);
+
+  std::string code = R"(
+    1000.times { Sparrow.new }
+    3.times { GC.start }
+    ObjectSpace.each_object(Sparrow).count
+  )";
+  Object count = m.module_eval(code);
+
+  // A few birds can stay alive because there are still references to them on the stack
+  ASSERT((detail::From_Ruby<int>().convert(count) < 50));
+}
+
+TESTCASE(director_owned_by_cpp)
+{
+  Module m = define_module("TestingCritters");
+  defineCritters(m);
+  m.define_module_function("save_critter", &saveCritter, Arg("critter").takeOwnership());
+
+  std::string code = R"(
+    def self.save
+      save_critter(Sparrow.new)
+      nil
+    end
+
+    save
+    3.times { GC.start }
+    1000.times { Object.new }
+  )";
+  m.module_eval(code);
+
+  // C++ owns the bird, so its Ruby object has to stay alive
+  ASSERT_EQUAL(2, savedCritter->getLegs());
+
+  savedCritter.reset();
+  rb_gc_start();
+}

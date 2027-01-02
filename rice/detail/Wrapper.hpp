@@ -1,6 +1,11 @@
 #ifndef Rice__detail__Wrapper__hpp_
 #define Rice__detail__Wrapper__hpp_
 
+namespace Rice
+{
+  class Director;
+}
+
 namespace Rice::detail
 {
   // Stored in the data field of every rb_data_type_t that Rice creates so that Ruby objects that
@@ -102,6 +107,7 @@ namespace Rice::detail
     Wrapper(rb_data_type_t* rb_data_type, T* data, void* address, bool isOwner);
     ~Wrapper();
     void* get(rb_data_type_t* requestedType) override;
+    void release() override;
     bool isManaging(rb_data_type_t* requestedType) override;
 
   private:

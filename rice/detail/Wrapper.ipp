@@ -208,6 +208,20 @@ namespace Rice::detail
   }
 
   template <typename T>
+  inline void Wrapper<T*>::release()
+  {
+    WrapperBase::release();
+
+    if constexpr (is_complete_v<T>)
+    {
+      if constexpr (std::is_convertible_v<T*, Director*>)
+      {
+        this->data_->keepSelfAlive();
+      }
+    }
+  }
+
+  template <typename T>
   inline bool Wrapper<T*>::isManaging(rb_data_type_t* requestedType)
   {
     return this->template isManagedType<T>(requestedType);

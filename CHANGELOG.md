@@ -63,6 +63,7 @@ This release fixes many crashes, memory leaks and object lifetime bugs. A few me
 
 ### Memory Leaks
 
+* Fix memory leak of every object that uses a `Director`. This started in version 4.11.0 (#500)
 * Fix memory leak when no overload or `std::variant` type matches the arguments (#439)
 * Fix memory leaks in `Buffer`
 * Fix memory leak when a collection of Ruby objects, such as `std::vector<Object>`, contains wrapped C++ objects
