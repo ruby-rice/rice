@@ -15,11 +15,9 @@ namespace Rice::detail
       All
     };
 
-    template <typename T>
-    VALUE lookup(T* cppInstance, rb_data_type_t* rb_data_type, bool isOwner);
+    VALUE lookup(void* address, rb_data_type_t* rb_data_type, bool isOwner);
 
-    template <typename T>
-    void add(T* cppInstance, rb_data_type_t* rb_data_type, VALUE rubyInstance, bool isOwner);
+    void add(void* address, rb_data_type_t* rb_data_type, VALUE rubyInstance, bool isOwner);
 
     void remove(WrapperBase* wrapper);
     void clear();

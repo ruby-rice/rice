@@ -8,6 +8,16 @@ namespace Rice::detail
   // value ("RICE"), and not an address, so that it is the same in every extension.
   inline void* const RICE_DATA_TYPE = reinterpret_cast<void*>(0x52494345);
 
+  // The data type Rice creates for each C++ class. A base class is not always at the start of a derived class, so
+  // it also stores how to convert a pointer to the C++ class to a pointer to its base class.
+  struct WrapperType : public rb_data_type_t
+  {
+    void* (*toBase)(void*) = nullptr;
+  };
+
+  // Converts a pointer to an object of one type to a pointer to the same object as one of the types it inherits from
+  void* toBaseType(void* address, const rb_data_type_t* type, const rb_data_type_t* baseType);
+
   class WrapperBase
   {
   public:
@@ -32,9 +42,14 @@ namespace Rice::detail
     virtual void release();
 
   protected:
-    // Returns data, or if it is a smart pointer the object it manages, depending on the requested type
+    // Returns the address of the wrapped object as the requested type. If the object is a smart pointer then
+    // the requested type can also be the type of the object it manages.
     template <typename T>
-    void* getData(T* data, rb_data_type_t* requestedType);
+    void* getData(T* data, void* address, rb_data_type_t* requestedType);
+
+    // The type of the object that a smart pointer manages, or null if T is not a smart pointer or the type is not bound
+    template <typename T>
+    static rb_data_type_t* managedType();
 
     template <typename T>
     static bool isManagedType(rb_data_type_t* requestedType);
@@ -70,33 +85,39 @@ namespace Rice::detail
   class Wrapper<T&> : public WrapperBase
   {
   public:
-    Wrapper(rb_data_type_t* rb_data_type, T& data);
+    Wrapper(rb_data_type_t* rb_data_type, T& data, void* address);
     ~Wrapper();
     void* get(rb_data_type_t* requestedType) override;
     bool isManaging(rb_data_type_t* requestedType) override;
 
   private:
     T& data_;
+    void* address_ = nullptr;
   };
 
   template <typename T>
   class Wrapper<T*> : public WrapperBase
   {
   public:
-    Wrapper(rb_data_type_t* rb_data_type, T* data, bool isOwner);
+    Wrapper(rb_data_type_t* rb_data_type, T* data, void* address, bool isOwner);
     ~Wrapper();
     void* get(rb_data_type_t* requestedType) override;
     bool isManaging(rb_data_type_t* requestedType) override;
 
   private:
     T* data_ = nullptr;
+
+    // The address of the object that rb_data_type describes. It is different than data_ when data_ points
+    // to a base class that is not at the start of the object.
+    void* address_ = nullptr;
   };
 
   template <typename T>
   class Wrapper<T**> : public WrapperBase
   {
   public:
-    Wrapper(rb_data_type_t* rb_data_type, T** data, bool isOwner);
+    // The address is not needed because a pointer to a pointer can't be converted to a base class
+    Wrapper(rb_data_type_t* rb_data_type, T** data, void* address, bool isOwner);
     ~Wrapper();
     void* get(rb_data_type_t* requestedType) override;
 

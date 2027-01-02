@@ -37,6 +37,10 @@ namespace Rice::detail
     template <typename T>
     std::pair<VALUE, rb_data_type_t*> figureType(const T& object);
 
+    // Get the address of the object that the type returned by figureType describes
+    template <typename T>
+    void* figureAddress(T* data, rb_data_type_t* rbType);
+
     // Validate types and throw if any types are unverified
     void validateTypes();
 

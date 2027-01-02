@@ -120,6 +120,34 @@ namespace Rice::detail
     return std::pair<VALUE, rb_data_type_t*>(Qnil, nullptr);
   }
 
+  template <typename T>
+  inline void* TypeRegistry::figureAddress(T* data, rb_data_type_t* rbType)
+  {
+    if constexpr (is_complete_v<T>)
+    {
+      if constexpr (std::is_polymorphic_v<T>)
+      {
+        // If figureType returned the type of a derived class, then return the address of the derived
+        // object. That can be different because T is not always at the start of the derived class.
+        if (data)
+        {
+          const T& object = *data;
+          const std::type_info& typeInfo = typeid(object);
+          if (typeInfo != typeid(T))
+          {
+            auto actualType = lookup(std::type_index(typeInfo));
+            if (actualType && actualType->second == rbType)
+            {
+              return const_cast<void*>(dynamic_cast<const void*>(data));
+            }
+          }
+        }
+      }
+    }
+
+    return (void*)data;
+  }
+
   inline void TypeRegistry::validateTypes()
   {
     // Loop over the unverified types and delete each on that is found in the registry

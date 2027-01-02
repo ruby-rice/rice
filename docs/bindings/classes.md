@@ -117,6 +117,8 @@ The second template parameter tells Rice about the inheritance relationship, ena
 
 > **Note:** Rice requires RTTI to be enabled for polymorphism to work correctly. When a C++ method returns a `Base*` that actually points to a `Derived` object, Rice uses RTTI to wrap it as the correct Ruby class. See [RTTI](../packaging/build_settings.md#rtti) for details.
 
+If a C++ class has multiple base classes, then choose one of them as its parent. It does not have to be the first one. To call methods from the other base classes, define them on the derived class.
+
 If you want to create Ruby classes that inherit from wrapped C++ classes and override virtual methods, see the [Directors](directors.md) section.
 
 ## Method Chaining
