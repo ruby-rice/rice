@@ -325,7 +325,7 @@ namespace Rice
           case RUBY_T_DATA:
           {
             // This is a wrapped unordered_map (hopefully!)
-            return *detail::unwrap<std::unordered_map<T, U>>(value, Data_Type<std::unordered_map<T, U>>::ruby_data_type(), false);
+            return detail::unwrapReference<std::unordered_map<T, U>>(value, Data_Type<std::unordered_map<T, U>>::ruby_data_type(), false);
           }
           case RUBY_T_HASH:
           {
@@ -379,7 +379,7 @@ namespace Rice
           case RUBY_T_DATA:
           {
             // This is a wrapped unordered_map (hopefully!)
-            return *detail::unwrap<std::unordered_map<T, U>>(value, Data_Type<std::unordered_map<T, U>>::ruby_data_type(), false);
+            return detail::unwrapReference<std::unordered_map<T, U>>(value, Data_Type<std::unordered_map<T, U>>::ruby_data_type(), false);
           }
           case RUBY_T_HASH:
           {

@@ -140,6 +140,8 @@ int extractFlag(MyClass* myClass)
 }
 ```
 
+If the `std::unique_ptr` is empty, then a `T*` parameter receives `nullptr`. There is no object to pass to a `T&` or `T` parameter, so Rice raises an `ArgumentError`.
+
 ## Type Registration
 
 Rice automatically registers `std::unique_ptr<T>` types when they are used. You can also explicitly register them:

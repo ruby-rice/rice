@@ -305,7 +305,7 @@ namespace Rice
           case RUBY_T_DATA:
           {
             // This is a wrapped multimap (hopefully!)
-            return *detail::unwrap<std::multimap<T, U>>(value, Data_Type<std::multimap<T, U>>::ruby_data_type(), false);
+            return detail::unwrapReference<std::multimap<T, U>>(value, Data_Type<std::multimap<T, U>>::ruby_data_type(), false);
           }
           case RUBY_T_HASH:
           {
@@ -359,7 +359,7 @@ namespace Rice
           case RUBY_T_DATA:
           {
             // This is a wrapped multimap (hopefully!)
-            return *detail::unwrap<std::multimap<T, U>>(value, Data_Type<std::multimap<T, U>>::ruby_data_type(), false);
+            return detail::unwrapReference<std::multimap<T, U>>(value, Data_Type<std::multimap<T, U>>::ruby_data_type(), false);
           }
           case RUBY_T_HASH:
           {

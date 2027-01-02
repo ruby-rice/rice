@@ -135,6 +135,8 @@ process_raw(my_instance)
 process_raw(my_instance.get)
 ```
 
+If the `std::shared_ptr` is empty, then a `T*` parameter receives `nullptr`. There is no object to pass to a `T&` or `T` parameter, so Rice raises an `ArgumentError`.
+
 ## Type Registration
 
 Rice automatically registers `std::shared_ptr<T>` types when they are used. You can also explicitly register them:

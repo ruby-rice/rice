@@ -521,7 +521,7 @@ namespace Rice
           case RUBY_T_DATA:
           {
             // This is a wrapped vector (hopefully!)
-            return *detail::unwrap<std::vector<T>>(value, Data_Type<std::vector<T>>::ruby_data_type(), false);
+            return detail::unwrapReference<std::vector<T>>(value, Data_Type<std::vector<T>>::ruby_data_type(), false);
           }
           case RUBY_T_ARRAY:
           {
@@ -589,7 +589,7 @@ namespace Rice
           case RUBY_T_DATA:
           {
             // This is a wrapped vector (hopefully!)
-            return *detail::unwrap<std::vector<T>>(value, Data_Type<std::vector<T>>::ruby_data_type(), false);
+            return detail::unwrapReference<std::vector<T>>(value, Data_Type<std::vector<T>>::ruby_data_type(), false);
           }
           case RUBY_T_ARRAY:
           {

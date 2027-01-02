@@ -340,6 +340,21 @@ namespace Rice::detail
 
     return static_cast<T*>(wrapper->get(rb_data_type));
   }
+
+  template <typename T>
+  inline T& unwrapReference(VALUE value, rb_data_type_t* rb_data_type, bool takeOwnership)
+  {
+    T* data = unwrap<T>(value, rb_data_type, takeOwnership);
+
+    // A smart pointer may not have an object
+    if (!data)
+    {
+      throw Exception(rb_eArgError, "%s is empty, so there is no C++ object to pass",
+                      detail::protect(rb_obj_classname, value));
+    }
+
+    return *data;
+  }
     
   template <typename Wrapper_T>
   inline Wrapper_T* getWrapper(VALUE value, rb_data_type_t* rb_data_type)
