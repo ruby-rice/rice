@@ -18,6 +18,10 @@ namespace Rice
       using Reference_T = typename T::reference;
       using Parameter_T = std::conditional_t<std::is_pointer_v<Value_T>, Value_T, Value_T&>;
       using To_Ruby_T = detail::remove_cv_recursive_t<typename T::reference>;
+      // Elements passed from Ruby are copied because Ruby can still use them. Elements that cannot
+      // be copied, such as a std::unique_ptr, have to be moved.
+      using Element_T = std::conditional_t<std::is_copy_constructible_v<Value_T> && std::is_copy_assignable_v<Value_T>,
+                                           const Value_T&, Value_T&&>;
 
     public:
       VectorHelper(Data_Type<T> klass) : klass_(klass)
@@ -330,7 +334,7 @@ namespace Rice
             // be inserted after the last one. Like a Ruby array, that place is index size or -1.
             index = normalizeIndex(vector.size() + 1, index, true);
             auto iter = vector.begin() + index;
-            vector.insert(iter, std::move(element));
+            vector.insert(iter, static_cast<Element_T>(element));
             return vector;
           }, Arg("pos"), Arg("value").keepAlive())
           .define_method("pop", [](T& vector) -> std::optional<Value_T>
@@ -353,14 +357,14 @@ namespace Rice
           }, detail::keepAliveElement<Value_T>())
           .define_method("push", [](T& vector, Parameter_T element) -> T&
           {
-            vector.push_back(std::move(element));
+            vector.push_back(static_cast<Element_T>(element));
             return vector;
           }, Arg("value").keepAlive())
         .define_method("shrink_to_fit", &T::shrink_to_fit)
         .define_method("[]=", [this](T& vector, Difference_T index, Parameter_T element) -> void
           {
             index = normalizeIndex(vector.size(), index, true);
-            vector[index] = std::move(element);
+            vector[index] = static_cast<Element_T>(element);
           }, Arg("pos"), Arg("value").keepAlive());
 
         rb_define_alias(klass_, "push_back", "push");

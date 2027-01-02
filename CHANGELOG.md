@@ -65,6 +65,7 @@ This release fixes many crashes, memory leaks and object lifetime bugs. A few me
 * Support returning pointers to Ruby objects, such as `Hash*` and `String*`
 * Fix `first`, `last` and `[]` for vectors of `std::optional`, `std::variant`, `std::string_view` and `Object`
 * Fix `vector.insert` at the start and end of a vector
+* Fix `push`, `insert` and `[]=` on a vector, which emptied the Ruby object that was added (#493)
 * Fix `std::set` comparisons of equal sets and add `<=` and `>=`
 * Return the set from `std::set#merge`
 * Fix references returned by `std::set#to_a` (#454)
