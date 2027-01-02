@@ -18,7 +18,8 @@ namespace Rice::stl
     {
       klass_.define_method("write", [](std::ostream& stream, VALUE value) -> std::ostream&
         {
-          stream << Object(value).to_s().c_str();
+          // A string can contain null bytes
+          stream << Object(value).to_s().str();
           return stream;
         }, Arg("value").setValue())
         .define_method<std::ostream& (std::ostream::*)()>("flush", &std::ostream::flush)
