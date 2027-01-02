@@ -415,6 +415,10 @@ namespace Rice
       {
         switch (rb_type(value))
         {
+          case RUBY_T_NIL:
+          {
+            return nullptr;
+          }
           case RUBY_T_DATA:
           {
             // This is a wrapped multimap (hopefully!)

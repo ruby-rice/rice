@@ -59,6 +59,7 @@ This release fixes many crashes, memory leaks and object lifetime bugs. A few me
 
 ### Collections and Buffers
 
+* Support passing `nil` to pointers to STL containers, such as `std::vector<int>*` (#507)
 * Support `count` with an argument or a block
 * Support maps with pointer keys
 * Support STL classes that contain `const char*`

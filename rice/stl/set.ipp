@@ -574,6 +574,10 @@ namespace Rice
       {
         switch (rb_type(value))
         {
+          case RUBY_T_NIL:
+          {
+            return nullptr;
+          }
           case RUBY_T_DATA:
           {
             #if RUBY_API_VERSION_MAJOR >= 4
