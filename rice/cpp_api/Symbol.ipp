@@ -118,7 +118,8 @@ namespace Rice::detail
           return Convertible::Exact;
           break;
         case RUBY_T_STRING:
-          return Convertible::Exact;
+          // Prefer overloads that take a string
+          return Convertible::Exact * 0.9;
           break;
         default:
           return Convertible::None;
@@ -127,6 +128,10 @@ namespace Rice::detail
 
     Symbol convert(VALUE value)
     {
+      if (rb_type(value) == RUBY_T_STRING)
+      {
+        return Symbol(protect(rb_str_intern, value));
+      }
       return Symbol(value);
     }
 
