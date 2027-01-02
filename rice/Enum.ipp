@@ -162,7 +162,7 @@ namespace Rice
       });
 
     // Add conversions from int
-    klass.define_singleton_method("from_int", [](VALUE ruby_klass, int32_t value) -> Object
+    klass.define_singleton_method("from_int", [](VALUE ruby_klass, Underlying_T value) -> Object
       {
         auto iter = Enum<Enum_T>::valuesToNames_.find((Enum_T)value);
         if (iter == Enum<Enum_T>::valuesToNames_.end())
