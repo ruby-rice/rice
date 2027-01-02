@@ -18,11 +18,11 @@ flowchart LR
     define_module --> modules
     define_class --> types
     define_method --> natives
-    register_handler --> handlers
+    set_handler["handlers.set"] --> handlers
     wrap["Creating or freeing a Ruby object"] --> instances
 
     class modules,types,natives,handlers,instances rice
-    class define_module,define_class,define_method,register_handler cpp
+    class define_module,define_class,define_method,set_handler cpp
     class wrap ruby
     classDef ruby fill:#FFF6E0,stroke:#D9A032,color:#74500B
     classDef rice fill:#FDEDEE,stroke:#D9666B,color:#8A2328
@@ -226,20 +226,100 @@ public:
 
 ## ModuleRegistry
 
-Tracks defined modules for introspection.
+Remembers the Ruby modules that are defined with Rice.
+
+Ruby classes that wrap C++ classes are in the `TypeRegistry`, which uses the C++ type as its key. A module does not have a C++ type. It is usually a namespace, or a place to put C++ functions that do not belong to a class. Without the `ModuleRegistry`, Rice would not know which modules an extension defines, and the functions in them could not be found:
+
+```cpp
+double area(double radius)
+{
+  return 3.14159 * radius * radius;
+}
+
+extern "C" void Init_my_extension()
+{
+  // Adds Geometry to the ModuleRegistry, and area to the NativeRegistry
+  Module rb_mGeometry = define_module("Geometry").
+    define_singleton_function("area", &area, Arg("radius"));
+
+  // Adds Geometry::Shapes to the ModuleRegistry
+  Module rb_mShapes = define_module_under(rb_mGeometry, "Shapes");
+
+  // Adds Circle to the TypeRegistry. It is not added to the ModuleRegistry
+  define_class_under<Circle>(rb_mShapes, "Circle");
+}
+```
 
 ```cpp
 class ModuleRegistry
 {
 public:
+  // Remember a module
   void add(VALUE module);
+
+  // Get a Ruby array of all modules
   VALUE modules();
 };
 ```
 
 **Used when:**
 
-- Introspection APIs list all defined modules
+- `define_module` and `define_module_under` add the modules they define
+- [rice-doc](../packaging/documentation.md) lists the modules to document. It then uses the `NativeRegistry` to find the functions of each module
+
+Rice does not use the `ModuleRegistry` to call C++ code. It is only for introspection.
+
+**Key design:**
+
+- Stores each module once, even if `define_module` is called several times with the same name
+- Includes the modules that Rice defines for itself, such as `Rice` and `Std`
+- Does not include modules created by `anonymous_module`, or modules that were not defined with Rice
+- The order of the modules is not defined, so sort them if the order matters
+
+## HandlerRegistry
+
+Stores the function that translates C++ exceptions to Ruby exceptions.
+
+When C++ code throws an exception, `detail::cpp_protect` catches it and calls the handler. The handler rethrows the exception to find out what it is. If it recognizes the exception, it throws a `Rice::Exception` with the Ruby exception to raise. Otherwise it lets the exception continue, and Rice uses its [default mapping](../bindings/exceptions.md):
+
+```cpp
+void handleException()
+{
+  try
+  {
+    throw;
+  }
+  catch (const MyException& exception)
+  {
+    throw Rice::Exception(rb_eIOError, "%s", exception.what());
+  }
+}
+
+extern "C" void Init_my_extension()
+{
+  detail::Registries::instance.handlers.set(handleException);
+}
+```
+
+```cpp
+class HandlerRegistry
+{
+public:
+  // Replace the handler
+  void set(std::function<void()> handler);
+
+  // Get the current handler
+  std::function<void()> handler() const;
+};
+```
+
+**Key design:**
+
+- There is only one handler, so calling `set` replaces the previous one
+- The handler applies to all classes and functions of the extension
+- The default handler only rethrows the exception, so Rice uses its default mapping
+
+See [Exceptions](exceptions.md) for how exceptions get from C++ to Ruby.
 
 ## Lifecycle
 
@@ -272,11 +352,14 @@ The `InstanceRegistry` does not stop Ruby from garbage collecting objects. Inste
 
 ## Introspection API
 
-The registries power Rice's Ruby introspection API:
+The `ModuleRegistry`, `TypeRegistry` and `NativeRegistry` power Rice's Ruby introspection API. The `InstanceRegistry` and `HandlerRegistry` are only available from C++.
 
 ```ruby
 # Access via Rice::Registries singleton
 registries = Rice::Registries.instance
+
+# List all modules
+registries.modules.modules.each { |m| puts m.name }
 
 # List all wrapped classes
 registries.types.klasses.each { |k| puts k.name }
@@ -292,5 +375,6 @@ See [Ruby API](../ruby_api/overview.md) for the full Ruby API documentation.
 ## See Also
 
 - [Registries](../ruby_api/registries.md) - Ruby API for Registries
+- [ModuleRegistry](../ruby_api/module_registry.md) - Ruby API for ModuleRegistry
 - [TypeRegistry](../ruby_api/type_registry.md) - Ruby API for TypeRegistry
 - [NativeRegistry](../ruby_api/native_registry.md) - Ruby API for NativeRegistry

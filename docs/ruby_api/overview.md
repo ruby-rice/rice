@@ -14,6 +14,7 @@ These classes help Ruby code work with C++ memory:
 These classes provide access to Rice's internal registries, enabling tools like `rice_rbs` to generate RBS type definitions:
 
 * [Registries](registries.md) - Entry point singleton for accessing registries
+* [ModuleRegistry](module_registry.md) - Registry of modules
 * [TypeRegistry](type_registry.md) - Registry of C++ types mapped to Ruby classes
 * [NativeRegistry](native_registry.md) - Registry of wrapped C++ functions and methods
 * [Native](native.md) - Wrapper around a C++ function, method, or attribute
