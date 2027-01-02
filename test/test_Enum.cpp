@@ -67,6 +67,32 @@ TESTCASE(assignment)
   ASSERT_EQUAL(define_color_enum().value(), colorEnum.value());
 }
 
+namespace
+{
+  enum class BigFlags : long long { Small = 1, Large = 0x100000001LL };
+  enum class UnsignedFlags : unsigned long long { Largest = 0xFFFFFFFFFFFFFFFFULL };
+  enum class CharFlags : char { Letter = 'a' };
+}
+
+TESTCASE(from_int_underlying_types)
+{
+  define_enum<BigFlags>("BigFlags")
+    .define_value("Small", BigFlags::Small)
+    .define_value("Large", BigFlags::Large);
+  define_enum<UnsignedFlags>("UnsignedFlags")
+    .define_value("Largest", UnsignedFlags::Largest);
+  define_enum<CharFlags>("CharFlags")
+    .define_value("Letter", CharFlags::Letter);
+
+  Module m = define_module("Testing");
+  std::string code = R"(
+    [BigFlags.from_int(1), BigFlags.from_int(0x100000001), UnsignedFlags.from_int(0xFFFFFFFFFFFFFFFF),
+     CharFlags.from_int(97)].map(&:to_s)
+  )";
+  Array result = m.module_eval(code);
+  ASSERT_EQUAL("[\"Small\", \"Large\", \"Largest\", \"Letter\"]", result.inspect().c_str());
+}
+
 TESTCASE(values)
 {
   Module m = define_module("Testing");
