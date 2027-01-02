@@ -109,6 +109,15 @@ namespace std
 
 Place this specialization before your Rice bindings code, typically right after the includes.
 
+The `reference` type must be the type that the iterator's `operator*` returns. If `operator*` returns by value, then `reference` must not be a reference:
+
+```cpp
+// MyValueType operator*() const;
+using reference = MyValueType;
+```
+
+Otherwise Rice returns references to temporary objects that no longer exist, which will crash Ruby.
+
 ### Common Iterator Categories
 
 Choose the appropriate `iterator_category` based on your iterator's capabilities:

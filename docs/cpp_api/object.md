@@ -546,11 +546,19 @@ if (obj1 == obj2) {
 }
 ```
 
+Either side can also be a `VALUE`:
+
+```cpp
+if (obj == Qnil) {
+  // object is nil
+}
+```
+
 ---
 
 ### operator!=(Object const& lhs, Object const& rhs) → bool
 
-Test inequality.
+Test inequality. Either side can also be a `VALUE`.
 
 ---
 

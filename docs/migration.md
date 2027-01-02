@@ -1,5 +1,88 @@
 # Migration
 
+## Version 4.12 to 4.13
+
+Most extensions will work without any changes. Please check the following if you use these features.
+
+### Rebuild extensions that share objects
+
+Rice now checks that a Ruby object passed to a `void*` parameter was created by Rice. Objects created by extensions that were built with an older version of Rice do not pass this check. If your extensions pass each other objects using `void*` parameters, then rebuild all of them with version 4.13.
+
+### `Array`, `Hash` and `Struct` elements hold their value
+
+`operator[]` returns a proxy, which now inherits from `Object`. It holds the value the element had when the proxy was created. Previously it read the element each time it was used.
+
+```cpp
+Array array;
+array.push(1);
+
+auto element = array[0];
+array[0] = 2;
+
+// Before: element is 2
+// After:  element is 1
+```
+
+Checking an element now follows Ruby's rules. Previously an element that was `nil` was treated as true.
+
+```cpp
+if (array[0])
+{
+  // The element is not nil or false
+}
+```
+
+Comparing two elements with `==` now calls Ruby's `==` method. Previously it checked if they were the same Ruby object.
+
+### Assigning to a `Hash` can call its default block
+
+`hash[key] = value` now reads the hash first. If the hash has a default block, and the key is missing, then the block is called. To avoid that, call the Ruby method instead:
+
+```cpp
+hash.call("[]=", key, value);
+```
+
+### `std::set` comparisons
+
+`<`, `>`, `proper_subset?` and `proper_superset?` now return `false` for equal sets, which is what Ruby's `Set` does. Use `<=`, `>=`, `subset?` or `superset?` if equal sets should match.
+
+Before:
+
+```ruby
+set < set.dup  # => true
+```
+
+After:
+
+```ruby
+set < set.dup   # => false
+set <= set.dup  # => true
+```
+
+`std::set#merge` now returns the set. Previously it returned an integer.
+
+### `vector[start, length]` returns `nil` when out of bounds
+
+If `start` is out of bounds then the result is now `nil`, the same as a Ruby array. Previously it was an empty array.
+
+```ruby
+vector = Std::Vector≺int≻.new([1, 2, 3])
+vector[3, 1]  # => []
+vector[4, 1]  # => nil, previously []
+```
+
+### `detail::protect` rethrows C++ exceptions
+
+If a function called by `detail::protect` throws a C++ exception, then `detail::protect` now rethrows it. Previously the exception was lost if the function returned `void`, and was replaced by `std::bad_optional_access` if it did not.
+
+### Pointers in a `std::variant`
+
+Ruby no longer takes ownership of a pointer returned in a `std::variant`. If Ruby should own it, then say so:
+
+```cpp
+define_method("create", &Factory::create, Return().takeOwnership());
+```
+
 ## Version 4.10 to 4.11
 
 Version 4.11 introduces several breaking changes in instance tracking and the C++ API wrappers.
