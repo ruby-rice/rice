@@ -394,3 +394,21 @@ TESTCASE(RespondToEmpty)
   Array result = m.module_eval("[:get, :set_flag].map { |name| empty_pointer.respond_to?(name) }");
   ASSERT_EQUAL("[true, false]", result.inspect().str());
 }
+
+TESTCASE(ReleasedPointerParameter)
+{
+  Module m = define_module("UniquePtrReleasedPointerParameter");
+  m.define_module_function("reference", [](MyClass& myClass)
+    {
+      return myClass.flag;
+    });
+
+  // The pointer is empty after it is released
+  std::string code = R"(pointer = Factory.new.transfer
+                        pointer.release
+                        reference(pointer))";
+  ASSERT_EXCEPTION_CHECK(
+    Exception,
+    m.instance_eval(code),
+    ASSERT_EQUAL(rb_eArgError, ex.class_of()));
+}

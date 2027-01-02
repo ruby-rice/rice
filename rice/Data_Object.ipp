@@ -391,15 +391,15 @@ namespace Rice::detail
     T convert(VALUE value)
     {
       using Intrinsic_T = intrinsic_type<T>;
-      Intrinsic_T* instance = detail::unwrap<Intrinsic_T>(value, Data_Type<Intrinsic_T>::ruby_data_type(), this->arg_ && this->arg_->isOwner());
+      Intrinsic_T& instance = detail::unwrapReference<Intrinsic_T>(value, Data_Type<Intrinsic_T>::ruby_data_type(), this->arg_ && this->arg_->isOwner());
 
       if constexpr (std::is_constructible_v<T, T> && !std::is_convertible_v<T, T>)
       {
-        return T(*instance);
+        return T(instance);
       }
       else
       {
-        return *instance;
+        return instance;
       }
     }
 
@@ -450,7 +450,7 @@ namespace Rice::detail
     {
       using Intrinsic_T = intrinsic_type<T>;
 
-      return *detail::unwrap<Intrinsic_T>(value, Data_Type<Intrinsic_T>::ruby_data_type(), this->arg_ && this->arg_->isOwner()); 
+      return detail::unwrapReference<Intrinsic_T>(value, Data_Type<Intrinsic_T>::ruby_data_type(), this->arg_ && this->arg_->isOwner()); 
     }
 
   private:
@@ -493,8 +493,8 @@ namespace Rice::detail
     {
       using Intrinsic_T = intrinsic_type<T>;
 
-      Intrinsic_T* object = detail::unwrap<Intrinsic_T>(value, Data_Type<Intrinsic_T>::ruby_data_type(), this->arg_ && this->arg_->isOwner());
-      return std::move(*object);
+      Intrinsic_T& object = detail::unwrapReference<Intrinsic_T>(value, Data_Type<Intrinsic_T>::ruby_data_type(), this->arg_ && this->arg_->isOwner());
+      return std::move(object);
     }
 
   private:

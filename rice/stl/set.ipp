@@ -406,7 +406,7 @@ namespace Rice
 
             if (Data_Type<std::set<T>>::is_descendant(value))
             {
-              return *detail::unwrap<std::set<T>>(value, Data_Type<std::set<T>>::ruby_data_type(), false);
+              return detail::unwrapReference<std::set<T>>(value, Data_Type<std::set<T>>::ruby_data_type(), false);
             }
           }
           #if RUBY_API_VERSION_MAJOR < 4
@@ -494,7 +494,7 @@ namespace Rice
 
             if (Data_Type<std::set<T>>::is_descendant(value))
             {
-              return *detail::unwrap<std::set<T>>(value, Data_Type<std::set<T>>::ruby_data_type(), false);
+              return detail::unwrapReference<std::set<T>>(value, Data_Type<std::set<T>>::ruby_data_type(), false);
             }
           }
           #if RUBY_API_VERSION_MAJOR < 4

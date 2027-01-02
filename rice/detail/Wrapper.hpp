@@ -114,6 +114,10 @@ namespace Rice::detail
   template <typename T>
   T* unwrap(VALUE value, rb_data_type_t* rb_data_type, bool takeOwnership);
 
+  // Use for references and values, which unlike pointers must have an object
+  template <typename T>
+  T& unwrapReference(VALUE value, rb_data_type_t* rb_data_type, bool takeOwnership);
+
   template <typename Wrapper_T = WrapperBase>
   Wrapper_T* getWrapper(VALUE value, rb_data_type_t* rb_data_type);
 
