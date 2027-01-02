@@ -178,3 +178,97 @@ TESTCASE(test_return_nil)
   Object result = m.module_eval("Nest.new.missing");
   ASSERT(result.is_nil());
 }
+
+namespace
+{
+  // Counts how many instances have not been freed
+  class Plugin
+  {
+  public:
+    static inline int count = 0;
+
+    Plugin() { count++; }
+    Plugin(const Plugin&) = delete;
+    ~Plugin() { count--; }
+  };
+
+  class PluginHost
+  {
+  public:
+    PluginHost() = default;
+
+    PluginHost(Plugin*)
+    {
+      throw std::runtime_error("invalid plugin");
+    }
+
+    // Stores the plugin and then throws an exception
+    void add(Plugin* plugin)
+    {
+      this->plugins_.push_back(plugin);
+      throw std::runtime_error("too many plugins");
+    }
+
+  private:
+    std::vector<Plugin*> plugins_;
+  };
+}
+
+TESTCASE(test_arg_exception)
+{
+  define_class<Plugin>("Plugin")
+    .define_constructor(Constructor<Plugin>());
+
+  define_class<PluginHost>("PluginHost")
+    .define_constructor(Constructor<PluginHost>())
+    .define_method("add", &PluginHost::add, Arg("plugin").keepAlive())
+    .define_method("add_without_gvl", &PluginHost::add, Arg("plugin").keepAlive(), NoGVL())
+    .define_function("add_function", [](Plugin*)
+    {
+      throw std::runtime_error("too many plugins");
+    }, Arg("plugin").keepAlive());
+
+  Module m = define_module("TestingModule");
+  for (std::string method : { "add", "add_without_gvl", "add_function" })
+  {
+    std::string code = R"(
+      host = PluginHost.new
+      100.times do
+        host.)" + method + R"((Plugin.new)
+      rescue => error
+        raise unless error.message == "too many plugins"
+      end
+      3.times { GC.start }
+      host
+    )";
+    Object host = m.module_eval(code);
+
+    // The host can still use the plugins
+    ASSERT((Plugin::count >= 100));
+    ASSERT_EQUAL("PluginHost", host.class_name().str());
+  }
+}
+
+TESTCASE(test_arg_exception_without_self)
+{
+  define_class<Plugin>("Plugin")
+    .define_constructor(Constructor<Plugin>());
+
+  define_class<PluginHost>("PluginHost")
+    .define_constructor(Constructor<PluginHost, Plugin*>(), Arg("plugin").keepAlive());
+
+  Module m = define_module("TestingModule");
+  m.define_module_function("check_plugin", [](Plugin*)
+  {
+    throw std::runtime_error("invalid plugin");
+  }, Arg("plugin").keepAlive());
+
+  // There is no C++ object that can keep the plugin alive, so the original exception must be raised
+  for (std::string expression : { "PluginHost.new(Plugin.new)", "TestingModule.check_plugin(Plugin.new)" })
+  {
+    ASSERT_EXCEPTION_CHECK(
+      Exception,
+      m.module_eval(expression),
+      ASSERT_EQUAL("invalid plugin", ex.what()));
+  }
+}
