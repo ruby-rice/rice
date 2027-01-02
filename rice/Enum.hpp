@@ -49,6 +49,9 @@ namespace Rice
     static Object from_enum(Class klass, Enum_T enumValue);
 
   private:
+    // Returns the name of a value, or its number if it is not one of the defined values
+    static std::string valueName(Enum_T value);
+
     void define_methods(Data_Type<Enum_T> klass);
 
     static inline std::map<Enum_T, std::string> valuesToNames_;

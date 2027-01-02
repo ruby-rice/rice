@@ -82,6 +82,7 @@ This release fixes many crashes, memory leaks and object lifetime bugs. A few me
 * Rethrow C++ exceptions from `detail::protect`
 * Fix `respond_to?` on smart pointers
 * Fix `rice-rbs` when given a relative path
+* Return the number from `Enum#to_s` if a value has no name. Previously this broke `Enum.values` (#506)
 * Make `Init_Module_Registry` and `Init_Type_Registry` inline
 * Move the documentation to https://ruby-rice.github.io/rice
 
