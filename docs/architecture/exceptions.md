@@ -12,28 +12,16 @@ flowchart LR
     class ruby,ruby2 ruby
     class cppProtect,protect rice
     class cpp cpp
-    classDef ruby fill:#B3282D,stroke:#7A1B1F,color:#fff
-    classDef rice fill:#546E7A,stroke:#37474F,color:#fff
-    classDef cpp fill:#00599C,stroke:#003B66,color:#fff
+    classDef ruby fill:#FFF6E0,stroke:#D9A032,color:#74500B
+    classDef rice fill:#FDEDEE,stroke:#D9666B,color:#8A2328
+    classDef cpp fill:#EAF2FC,stroke:#5B8FD6,color:#234B82
 ```
 
 ## From C++ to Ruby
 
 Ruby calls `Native::resolve`, which runs everything inside `detail::cpp_protect`. It catches all C++ exceptions, calls the [exception handler](../bindings/exceptions.md#custom-handlers) and then raises a Ruby exception:
 
-```mermaid
-sequenceDiagram
-    participant Ruby as Ruby code
-    participant Protect as cpp_protect
-    participant Cpp as C++ method
-
-    Ruby->>Protect: obj.process(42)
-    Protect->>Cpp: process(42)
-    Cpp--xProtect: throw std::out_of_range
-    Note over Protect: Destructors have run
-    Note over Protect: Create an IndexError
-    Protect--xRuby: rb_exc_raise
-```
+![A C++ method throws std::out_of_range. cpp_protect catches it, creates an IndexError and raises it in Ruby.](../assets/architecture/cpp_exception.svg)
 
 The order is important. Raising a Ruby exception uses `longjmp`, so Rice first leaves the `catch` block. By then every C++ object, including the C++ exception, has been destroyed.
 
@@ -54,9 +42,9 @@ flowchart TD
 
     class request cpp
     class run,value,exception,jump,rethrow rice
-    classDef ruby fill:#B3282D,stroke:#7A1B1F,color:#fff
-    classDef rice fill:#546E7A,stroke:#37474F,color:#fff
-    classDef cpp fill:#00599C,stroke:#003B66,color:#fff
+    classDef ruby fill:#FFF6E0,stroke:#D9A032,color:#74500B
+    classDef rice fill:#FDEDEE,stroke:#D9666B,color:#8A2328
+    classDef cpp fill:#EAF2FC,stroke:#5B8FD6,color:#234B82
 ```
 
 Both `Rice::Exception` and `Rice::JumpException` are normal C++ exceptions, so you can catch them. If you do not, then they reach `cpp_protect`, which raises the original Ruby exception or continues the original jump.
@@ -65,24 +53,7 @@ Both `Rice::Exception` and `Rice::JumpException` are normal C++ exceptions, so y
 
 Calls can be nested. For example, Ruby can call a C++ method that yields to a Ruby block. If the block raises an exception then it is converted at each boundary, and the Ruby code that made the first call sees the original exception:
 
-```mermaid
-sequenceDiagram
-    participant Ruby as Ruby code
-    participant CP as cpp_protect
-    participant Cpp as C++ method
-    participant P as protect
-    participant Block as Ruby block
-
-    Ruby->>CP: container.each { raise "oops" }
-    CP->>Cpp: each
-    Cpp->>P: protect(rb_yield, element)
-    P->>Block: yield
-    Block--xP: RuntimeError "oops"
-    P--xCpp: throw Rice::Exception
-    Note over Cpp: Destructors run
-    Cpp--xCP: Rice::Exception
-    CP--xRuby: RuntimeError "oops"
-```
+![A Ruby block raises a RuntimeError. protect throws it through C++ as a Rice::Exception, and cpp_protect raises the same RuntimeError in Ruby.](../assets/architecture/ruby_exception.svg)
 
 ## See Also
 

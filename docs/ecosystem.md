@@ -42,6 +42,8 @@ flowchart TD
     BINDGEN --> Rice
     Rice --> CMAKE
     CMAKE --> GEM
+    class Input,Parsing,Generation,Rice,Build,Output group
+    classDef group fill:#fff,stroke:#8792A0
 ```
 
 What once took weeks of manual work can now be done in hours.

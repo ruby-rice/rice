@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="354" viewBox="0 0 440 354" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+  <title id="title">Forwarding calls to the managed object</title>
+  <desc id="desc">Ruby calls empty? on the smart pointer. The smart pointer does not have a hello method, so method_missing forwards it to the managed object.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#8792A0"/>
+    </marker>
+    <marker id="cross" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="8" markerHeight="8">
+      <path d="M1 1 L9 9 M9 1 L1 9" stroke="#D9666B" stroke-width="2"/>
+    </marker>
+  </defs>
+  <path d="M60 50 L60 350" stroke="#8792A0" stroke-opacity="0.5"/>
+  <path d="M200 50 L200 350" stroke="#8792A0" stroke-opacity="0.5"/>
+  <path d="M360 50 L360 350" stroke="#8792A0" stroke-opacity="0.5"/>
+  <rect x="10" y="10" width="100" height="40" rx="8" fill="#FFF6E0" stroke="#D9A032" stroke-width="1.5"/>
+  <text x="60" y="35" fill="#74500B" font-size="15" font-weight="600" text-anchor="middle">Ruby code</text>
+  <rect x="134" y="10" width="132" height="40" rx="8" fill="#EAF2FC" stroke="#5B8FD6" stroke-width="1.5"/>
+  <text x="200" y="35" fill="#234B82" font-size="15" font-weight="600" text-anchor="middle">Smart pointer</text>
+  <rect x="290" y="10" width="140" height="40" rx="8" fill="#EAF2FC" stroke="#5B8FD6" stroke-width="1.5"/>
+  <text x="360" y="35" fill="#234B82" font-size="15" font-weight="600" text-anchor="middle">Managed object</text>
+  <text x="130.0" y="92" fill="#707D8C" font-size="14" font-weight="400" text-anchor="middle">ptr.empty?</text>
+  <path d="M60 100 L198 100" fill="none" stroke="#8792A0" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="130.0" y="134" fill="#707D8C" font-size="14" font-weight="400" text-anchor="middle">false</text>
+  <path d="M200 142 L62 142" fill="none" stroke="#8792A0" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+  <text x="130.0" y="176" fill="#707D8C" font-size="14" font-weight="400" text-anchor="middle">ptr.hello</text>
+  <path d="M60 184 L198 184" fill="none" stroke="#8792A0" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="87.5" y="202" width="225" height="48" rx="5" fill="#EAF2FC" stroke="#5B8FD6" stroke-opacity="0.6"/>
+  <text x="200" y="221" fill="#234B82" font-size="13" font-weight="400" text-anchor="middle">Does not have a hello method,</text>
+  <text x="200" y="239" fill="#234B82" font-size="13" font-weight="400" text-anchor="middle">so Ruby calls method_missing</text>
+  <text x="280.0" y="280" fill="#707D8C" font-size="14" font-weight="400" text-anchor="middle">get.hello</text>
+  <path d="M200 288 L358 288" fill="none" stroke="#8792A0" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="210.0" y="322" fill="#707D8C" font-size="14" font-weight="400" text-anchor="middle">result</text>
+  <path d="M360 330 L62 330" fill="none" stroke="#8792A0" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+</svg>

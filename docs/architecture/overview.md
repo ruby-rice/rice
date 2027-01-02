@@ -22,38 +22,13 @@ Rice does its work at two different times. When Ruby loads your extension, calls
 
 ![Definitions fill the type and native registries when the extension loads. When Ruby code runs, Native::resolve uses the native and instance registries to call C++.](../assets/architecture/overview.svg)
 
-The diagrams in this section use the same colors: red for Ruby, gray for Rice and blue for your C++ code.
+The diagrams in this section use the same colors: red for Rice, amber for Ruby and blue for your C++ code.
 
 ## Call Flow
 
 The diagram below shows what happens when Ruby calls a C++ method:
 
-```mermaid
-sequenceDiagram
-    participant Ruby as Ruby code
-    participant Native as Native::resolve
-    participant Registry as NativeRegistry
-    participant From as From_Ruby#lt;T#gt;
-    participant Cpp as C++ method
-    participant To as To_Ruby#lt;T#gt;
-
-    Ruby->>Native: obj.process(42)
-    Native->>Registry: lookup(class, method)
-    Registry-->>Native: one Native per overload
-    Note over Native: Pick the overload that<br/>best matches the arguments
-    Native->>From: convert(self) and convert(42)
-    From-->>Native: C++ values
-    Native->>Cpp: process(42)
-    alt returns a value
-        Cpp-->>Native: C++ result
-        Native->>To: convert(result)
-        To-->>Native: VALUE
-        Native-->>Ruby: Ruby object
-    else throws an exception
-        Cpp--xNative: C++ exception
-        Native--xRuby: Ruby exception
-    end
-```
+![Native::resolve looks up the overloads, converts the arguments with From_Ruby, calls the C++ method and converts the result with To_Ruby. A C++ exception becomes a Ruby exception.](../assets/architecture/call_flow.svg)
 
 See [Method Binding](method_binding.md) for the details of each step and [Exceptions](exceptions.md) for how exceptions get from one language to the other.
 

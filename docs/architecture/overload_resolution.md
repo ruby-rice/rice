@@ -16,9 +16,9 @@ flowchart LR
     class request ruby
     class sa,sb,sc rice
     class a,b,c,best cpp
-    classDef ruby fill:#B3282D,stroke:#7A1B1F,color:#fff
-    classDef rice fill:#546E7A,stroke:#37474F,color:#fff
-    classDef cpp fill:#00599C,stroke:#003B66,color:#fff
+    classDef ruby fill:#FFF6E0,stroke:#D9A032,color:#74500B
+    classDef rice fill:#FDEDEE,stroke:#D9666B,color:#8A2328
+    classDef cpp fill:#EAF2FC,stroke:#5B8FD6,color:#234B82
 ```
 
 If a method is not overloaded, then there is nothing to choose from and Rice skips scoring.
@@ -223,9 +223,9 @@ flowchart TD
 
     class start cpp
     class zero,scores,min,defaults,final rice
-    classDef ruby fill:#B3282D,stroke:#7A1B1F,color:#fff
-    classDef rice fill:#546E7A,stroke:#37474F,color:#fff
-    classDef cpp fill:#00599C,stroke:#003B66,color:#fff
+    classDef ruby fill:#FFF6E0,stroke:#D9A032,color:#74500B
+    classDef rice fill:#FDEDEE,stroke:#D9666B,color:#8A2328
+    classDef cpp fill:#EAF2FC,stroke:#5B8FD6,color:#234B82
 ```
 
 ## Const Correctness
@@ -282,9 +282,9 @@ flowchart TD
 
     class wrapped ruby
     class none,r,c,exact rice
-    classDef ruby fill:#B3282D,stroke:#7A1B1F,color:#fff
-    classDef rice fill:#546E7A,stroke:#37474F,color:#fff
-    classDef cpp fill:#00599C,stroke:#003B66,color:#fff
+    classDef ruby fill:#FFF6E0,stroke:#D9A032,color:#74500B
+    classDef rice fill:#FDEDEE,stroke:#D9666B,color:#8A2328
+    classDef cpp fill:#EAF2FC,stroke:#5B8FD6,color:#234B82
 ```
 
 This penalty only applies to wrapped Ruby objects. If there is no borrowing overload available, `T&&`

@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="792" height="594" viewBox="0 0 792 594" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+  <title id="title">Enumerator calls</title>
+  <desc id="desc">Ruby calls each without a block and gets an enumerator. Calling map on the enumerator calls each again with a block, which yields every element. The size function is called only when Ruby asks for the size.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#8792A0"/>
+    </marker>
+    <marker id="cross" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="8" markerHeight="8">
+      <path d="M1 1 L9 9 M9 1 L1 9" stroke="#D9666B" stroke-width="2"/>
+    </marker>
+  </defs>
+  <path d="M76 50 L76 590" stroke="#8792A0" stroke-opacity="0.5"/>
+  <path d="M267 50 L267 590" stroke="#8792A0" stroke-opacity="0.5"/>
+  <path d="M458 50 L458 590" stroke="#8792A0" stroke-opacity="0.5"/>
+  <path d="M700 50 L700 590" stroke="#8792A0" stroke-opacity="0.5"/>
+  <rect x="26" y="10" width="100" height="40" rx="8" fill="#FFF6E0" stroke="#D9A032" stroke-width="1.5"/>
+  <text x="76" y="35" fill="#74500B" font-size="15" font-weight="600" text-anchor="middle">Ruby code</text>
+  <rect x="213" y="10" width="108" height="40" rx="8" fill="#FFF6E0" stroke="#D9A032" stroke-width="1.5"/>
+  <text x="267" y="35" fill="#74500B" font-size="15" font-weight="600" text-anchor="middle">Enumerator</text>
+  <rect x="388" y="10" width="140" height="40" rx="8" fill="#FDEDEE" stroke="#D9666B" stroke-width="1.5"/>
+  <text x="458" y="35" fill="#8A2328" font-size="15" font-weight="600" text-anchor="middle">NativeIterator</text>
+  <rect x="634" y="10" width="132" height="40" rx="8" fill="#EAF2FC" stroke="#5B8FD6" stroke-width="1.5"/>
+  <text x="700" y="35" fill="#234B82" font-size="15" font-weight="600" text-anchor="middle">C++ container</text>
+  <text x="267.0" y="92" fill="#707D8C" font-size="14" font-weight="400" text-anchor="middle">container.each</text>
+  <path d="M76 100 L456 100" fill="none" stroke="#8792A0" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="267.0" y="134" fill="#707D8C" font-size="14" font-weight="400" text-anchor="middle">enumerator</text>
+  <path d="M458 142 L78 142" fill="none" stroke="#8792A0" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+  <text x="171.5" y="176" fill="#707D8C" font-size="14" font-weight="400" text-anchor="middle">enumerator.map { ... }</text>
+  <path d="M76 184 L265 184" fill="none" stroke="#8792A0" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="362.5" y="218" fill="#707D8C" font-size="14" font-weight="400" text-anchor="middle">container.each { ... }</text>
+  <path d="M267 226 L456 226" fill="none" stroke="#8792A0" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="579.0" y="260" fill="#707D8C" font-size="14" font-weight="400" text-anchor="middle">begin(), end()</text>
+  <path d="M458 268 L698 268" fill="none" stroke="#8792A0" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="20" y="308" fill="#707D8C" font-size="13" font-weight="600" text-anchor="start">for each element</text>
+  <text x="362.5" y="338" fill="#707D8C" font-size="14" font-weight="400" text-anchor="middle">yield element</text>
+  <path d="M458 346 L269 346" fill="none" stroke="#8792A0" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="171.5" y="380" fill="#707D8C" font-size="14" font-weight="400" text-anchor="middle">yield element</text>
+  <path d="M267 388 L78 388" fill="none" stroke="#8792A0" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="10" y="290" width="772" height="116" rx="8" fill="none" stroke="#8792A0" stroke-opacity="0.45"/>
+  <text x="171.5" y="436" fill="#707D8C" font-size="14" font-weight="400" text-anchor="middle">enumerator.size</text>
+  <path d="M76 444 L265 444" fill="none" stroke="#8792A0" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="362.5" y="478" fill="#707D8C" font-size="14" font-weight="400" text-anchor="middle">size function</text>
+  <path d="M267 486 L456 486" fill="none" stroke="#8792A0" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="579.0" y="520" fill="#707D8C" font-size="14" font-weight="400" text-anchor="middle">std::distance(begin(), end())</text>
+  <path d="M458 528 L698 528" fill="none" stroke="#8792A0" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="267.0" y="562" fill="#707D8C" font-size="14" font-weight="400" text-anchor="middle">number of elements</text>
+  <path d="M458 570 L78 570" fill="none" stroke="#8792A0" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+</svg>

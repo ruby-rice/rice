@@ -23,14 +23,7 @@ Rice creates a Ruby class and registers the binding in the `TypeRegistry`. This 
 
 `Data_Type<T>` inherits from `Class`, which inherits from `Module`:
 
-```mermaid
-classDiagram
-    direction LR
-    Object <|-- Module
-    Module <|-- Class
-    Class <|-- Data_Type~T~
-    Data_Type~T~ <|-- Enum~T~
-```
+![Enum\<T\> inherits from Data_Type\<T\>, which inherits from Class, which inherits from Module, which inherits from Object.](../assets/architecture/data_type_hierarchy.svg)
 
 This means `Data_Type<T>` has access to all module/class methods like `define_method`, `define_singleton_method`, `include_module`, etc.
 
@@ -49,22 +42,7 @@ Rice stores the Ruby class and its `rb_data_type_t` in static members of `Data_T
 
 Ruby creates an object in two steps, and the C++ object only exists after the second one. `define_constructor` sets up both:
 
-```mermaid
-sequenceDiagram
-    participant Ruby as Ruby code
-    participant Alloc as default_allocation_func
-    participant Con as Constructor#lt;MyClass#gt;
-    participant Reg as InstanceRegistry
-
-    Ruby->>Alloc: MyClass.new(42)
-    Note over Alloc: TypedData_Wrap_Struct<br/>without a C++ object
-    Alloc-->>Ruby: empty Ruby object
-    Ruby->>Con: initialize(42)
-    Note over Con: new MyClass(42)
-    Note over Con: Store it in a Wrapper#lt;MyClass*#gt;<br/>that is owned by Ruby
-    Con->>Reg: add
-    Con-->>Ruby: done
-```
+![MyClass.new first allocates an empty Ruby object. Then initialize creates the C++ object, stores it in a Wrapper and adds it to the InstanceRegistry.](../assets/architecture/construct_object.svg)
 
 If a Ruby subclass overrides `initialize` and does not call `super`, then the second step never happens. Rice detects that and raises an exception the first time the object is used.
 
@@ -134,9 +112,9 @@ flowchart TD
     class start cpp
     class existing ruby
     class pointer,reference,value,moved rice
-    classDef ruby fill:#B3282D,stroke:#7A1B1F,color:#fff
-    classDef rice fill:#546E7A,stroke:#37474F,color:#fff
-    classDef cpp fill:#00599C,stroke:#003B66,color:#fff
+    classDef ruby fill:#FFF6E0,stroke:#D9A032,color:#74500B
+    classDef rice fill:#FDEDEE,stroke:#D9666B,color:#8A2328
+    classDef cpp fill:#EAF2FC,stroke:#5B8FD6,color:#234B82
 ```
 
 By default, the [InstanceRegistry](registries.md#instanceregistry) only tracks C++ objects that Ruby owns, so a pointer or reference to an object that C++ owns gets a new Ruby object each time.
@@ -190,6 +168,8 @@ stateDiagram-v2
     Live --> Live: GC mark calls dmark<br/>on reachable objects
     Live --> Freed: unreachable, GC calls dfree
     Freed --> [*]: Wrapper deletes<br/>the C++ object
+    class Empty,Live,Freed ruby
+    classDef ruby fill:#FFF6E0,stroke:#D9A032,color:#74500B
 ```
 
 ### Keep Alive

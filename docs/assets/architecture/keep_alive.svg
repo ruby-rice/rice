@@ -1,37 +1,35 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 290" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="15">
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="290" viewBox="0 0 900 290" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="15">
   <title id="title">keepAlive for an argument</title>
   <desc id="desc">A container wrapper lists the Ruby listener in keepAlive_, so marking the container also marks the listener, whose C++ object is used by the C++ container.</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
-      <path d="M0 0 L10 5 L0 10 z" fill="#7D8790"/>
+      <path d="M0 0 L10 5 L0 10 z" fill="#8792A0"/>
     </marker>
   </defs>
-  <rect x="20" y="40" width="190" height="40" rx="8" fill="#B3282D"/>
-  <text x="115.0" y="66" fill="#fff" font-size="16" font-weight="700" text-anchor="middle">container</text>
-  <rect x="290" y="20" width="270" height="106" rx="8" fill="#546E7A"/>
-  <text x="425.0" y="46" fill="#fff" font-size="16" font-weight="700" text-anchor="middle">Wrapper&lt;Container*&gt;</text>
-  <rect x="298" y="60" width="254" height="26" rx="4" fill="#000" fill-opacity="0.22"/>
-  <text x="308" y="78.0" fill="#fff" font-size="14" font-weight="400" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">data_</text>
-  <rect x="298" y="90" width="254" height="26" rx="4" fill="#000" fill-opacity="0.22"/>
-  <text x="308" y="108.0" fill="#fff" font-size="14" font-weight="400" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">keepAlive_</text>
-  <path d="M210 60 L284 60" fill="none" stroke="#7D8790" stroke-width="2" marker-end="url(#arrow)"/>
-  <rect x="650" y="20" width="230" height="76" rx="8" fill="#00599C"/>
-  <text x="765.0" y="46" fill="#fff" font-size="16" font-weight="700" text-anchor="middle">Container</text>
-  <rect x="658" y="60" width="214" height="26" rx="4" fill="#000" fill-opacity="0.22"/>
-  <text x="668" y="78.0" fill="#fff" font-size="14" font-weight="400" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">listeners_</text>
-  <path d="M560 73.0 L604 73.0 L604 40 L644 40" fill="none" stroke="#7D8790" stroke-width="2" marker-end="url(#arrow)"/>
-  <rect x="20" y="200" width="190" height="40" rx="8" fill="#B3282D"/>
-  <text x="115.0" y="226" fill="#fff" font-size="16" font-weight="700" text-anchor="middle">listener</text>
-  <rect x="290" y="200" width="270" height="40" rx="8" fill="#546E7A"/>
-  <text x="425.0" y="226" fill="#fff" font-size="16" font-weight="700" text-anchor="middle">Wrapper&lt;Listener*&gt;</text>
-  <rect x="650" y="200" width="230" height="40" rx="8" fill="#00599C"/>
-  <text x="765.0" y="226" fill="#fff" font-size="16" font-weight="700" text-anchor="middle">Listener</text>
-  <path d="M210 220 L284 220" fill="none" stroke="#7D8790" stroke-width="2" marker-end="url(#arrow)"/>
-  <path d="M560 220 L644 220" fill="none" stroke="#7D8790" stroke-width="2" marker-end="url(#arrow)"/>
-  <path d="M765 96 L765 194" fill="none" stroke="#7D8790" stroke-width="2" marker-end="url(#arrow)"/>
-  <rect x="716.9" y="134" width="96.3" height="23" rx="11" fill="#7D8790"/>
-  <text x="765.0" y="150" fill="#fff" font-size="13" font-weight="600" text-anchor="middle">raw pointer</text>
-  <path d="M290 103.0 L115 103.0 L115 194" fill="none" stroke="#7D8790" stroke-width="2" marker-end="url(#arrow)"/>
-  <rect x="63.2" y="144" width="103.6" height="23" rx="11" fill="#7D8790"/>
-  <text x="115.0" y="160" fill="#fff" font-size="13" font-weight="600" text-anchor="middle">marked by GC</text>
+  <rect x="20" y="40" width="190" height="40" rx="8" fill="#FFF6E0" stroke="#D9A032" stroke-width="1.5"/>
+  <text x="115.0" y="66" fill="#74500B" font-size="15" font-weight="600" text-anchor="middle">container</text>
+  <rect x="290" y="20" width="270" height="106" rx="8" fill="#FDEDEE" stroke="#D9666B" stroke-width="1.5"/>
+  <text x="425.0" y="46" fill="#8A2328" font-size="15" font-weight="600" text-anchor="middle">Wrapper&lt;Container*&gt;</text>
+  <rect x="298" y="60" width="254" height="26" rx="4" fill="#fff"/>
+  <text x="308" y="78.0" fill="#8A2328" font-size="13.5" font-weight="400" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">data_</text>
+  <rect x="298" y="90" width="254" height="26" rx="4" fill="#fff"/>
+  <text x="308" y="108.0" fill="#8A2328" font-size="13.5" font-weight="400" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">keepAlive_</text>
+  <path d="M210 60 L284 60" fill="none" stroke="#8792A0" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="650" y="20" width="230" height="76" rx="8" fill="#EAF2FC" stroke="#5B8FD6" stroke-width="1.5"/>
+  <text x="765.0" y="46" fill="#234B82" font-size="15" font-weight="600" text-anchor="middle">Container</text>
+  <rect x="658" y="60" width="214" height="26" rx="4" fill="#fff"/>
+  <text x="668" y="78.0" fill="#234B82" font-size="13.5" font-weight="400" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">listeners_</text>
+  <path d="M560 73.0 L604 73.0 L604 40 L644 40" fill="none" stroke="#8792A0" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="20" y="200" width="190" height="40" rx="8" fill="#FFF6E0" stroke="#D9A032" stroke-width="1.5"/>
+  <text x="115.0" y="226" fill="#74500B" font-size="15" font-weight="600" text-anchor="middle">listener</text>
+  <rect x="290" y="200" width="270" height="40" rx="8" fill="#FDEDEE" stroke="#D9666B" stroke-width="1.5"/>
+  <text x="425.0" y="226" fill="#8A2328" font-size="15" font-weight="600" text-anchor="middle">Wrapper&lt;Listener*&gt;</text>
+  <rect x="650" y="200" width="230" height="40" rx="8" fill="#EAF2FC" stroke="#5B8FD6" stroke-width="1.5"/>
+  <text x="765.0" y="226" fill="#234B82" font-size="15" font-weight="600" text-anchor="middle">Listener</text>
+  <path d="M210 220 L284 220" fill="none" stroke="#8792A0" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M560 220 L644 220" fill="none" stroke="#8792A0" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M765 96 L765 194" fill="none" stroke="#8792A0" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="775" y="150" fill="#707D8C" font-size="13.5" font-weight="500" text-anchor="start">raw pointer</text>
+  <path d="M290 103.0 L115 103.0 L115 194" fill="none" stroke="#8792A0" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="125" y="160" fill="#707D8C" font-size="13.5" font-weight="500" text-anchor="start">marked by GC</text>
 </svg>

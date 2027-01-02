@@ -22,9 +22,9 @@ flowchart LR
     class method,request cpp
     class verify,define,wrapper rice
     class klass,object ruby
-    classDef ruby fill:#B3282D,stroke:#7A1B1F,color:#fff
-    classDef rice fill:#546E7A,stroke:#37474F,color:#fff
-    classDef cpp fill:#00599C,stroke:#003B66,color:#fff
+    classDef ruby fill:#FFF6E0,stroke:#D9A032,color:#74500B
+    classDef rice fill:#FDEDEE,stroke:#D9666B,color:#8A2328
+    classDef cpp fill:#EAF2FC,stroke:#5B8FD6,color:#234B82
 ```
 
 ## Smart Pointer Trait
@@ -57,9 +57,9 @@ flowchart TD
     inner -- no --> error["Throw a TypeError"]
 
     class get,ptr,object,error rice
-    classDef ruby fill:#B3282D,stroke:#7A1B1F,color:#fff
-    classDef rice fill:#546E7A,stroke:#37474F,color:#fff
-    classDef cpp fill:#00599C,stroke:#003B66,color:#fff
+    classDef ruby fill:#FFF6E0,stroke:#D9A032,color:#74500B
+    classDef rice fill:#FDEDEE,stroke:#D9666B,color:#8A2328
+    classDef cpp fill:#EAF2FC,stroke:#5B8FD6,color:#234B82
 ```
 
 This allows Rice to pass either the smart pointer or the managed object to C++ methods, depending on whether their parameter is a `my_smart_ptr<T>` or a `T*`, `T&` or `T`. If a method is overloaded for both, then Rice prefers the overload that takes the smart pointer.
@@ -156,19 +156,7 @@ Data_Type<my_smart_ptr<T>> define_my_smart_ptr(std::string klassName)
 
 Ruby code can call the methods and attributes of the managed object directly on the smart pointer. The smart pointer's Ruby class implements `method_missing`, which Ruby calls when an object does not have a method, and forwards the call to the managed object:
 
-```mermaid
-sequenceDiagram
-    participant Ruby as Ruby code
-    participant Ptr as Smart pointer
-    participant Obj as Managed object
-
-    Ruby->>Ptr: ptr.empty?
-    Ptr-->>Ruby: false
-    Ruby->>Ptr: ptr.hello
-    Note over Ptr: Does not have a hello method,<br/>so Ruby calls method_missing
-    Ptr->>Obj: get.hello
-    Obj-->>Ruby: result
-```
+![Ruby calls empty? on the smart pointer. The smart pointer does not have a hello method, so method_missing forwards it to the managed object.](../assets/architecture/method_missing.svg)
 
 Methods that the smart pointer defines are not forwarded. For example, if both the smart pointer and the managed object have a `swap` method, then `ptr.swap` calls the smart pointer's version. To call the managed object's version, use `ptr.get.swap`.
 

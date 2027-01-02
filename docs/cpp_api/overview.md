@@ -6,19 +6,7 @@ Rice provides C++ wrapper classes for Ruby's built-in types, offering a natural 
 
 Rice mimics the Ruby class hierarchy:
 
-```mermaid
-classDiagram
-    direction LR
-    Object <|-- Module
-    Object <|-- Array
-    Object <|-- Hash
-    Object <|-- String
-    Object <|-- Symbol
-    Object <|-- Data_Object~T~
-    Module <|-- Class
-    Class <|-- Struct
-    Class <|-- Data_Type~T~
-```
+![Module, Array, Hash, String, Symbol and Data_Object\<T\> inherit from Object. Class inherits from Module. Struct and Data_Type\<T\> inherit from Class.](../assets/architecture/object_hierarchy.svg)
 
 [Identifier](identifier.md) and [Pin](pin.md) are not Objects. Identifier wraps Ruby's internal `ID` type, and Pin stops a Ruby object from being garbage collected.
 

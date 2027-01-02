@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="631" height="384" viewBox="0 0 631 384" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+  <title id="title">The Object class hierarchy</title>
+  <desc id="desc">Module, Array, Hash, String, Symbol and Data_Object&lt;T&gt; inherit from Object. Class inherits from Module. Struct and Data_Type&lt;T&gt; inherit from Class.</desc>
+  <path d="M150.4 57 L126.4 57 L126.4 205.5" fill="none" stroke="#8792A0" stroke-width="1.5"/>
+  <path d="M150.4 138 L126.4 138 L126.4 205.5" fill="none" stroke="#8792A0" stroke-width="1.5"/>
+  <path d="M150.4 192 L126.4 192 L126.4 205.5" fill="none" stroke="#8792A0" stroke-width="1.5"/>
+  <path d="M150.4 246 L126.4 246 L126.4 205.5" fill="none" stroke="#8792A0" stroke-width="1.5"/>
+  <path d="M150.4 300 L126.4 300 L126.4 205.5" fill="none" stroke="#8792A0" stroke-width="1.5"/>
+  <path d="M150.4 354 L126.4 354 L126.4 205.5" fill="none" stroke="#8792A0" stroke-width="1.5"/>
+  <path d="M126.4 205.5 L104.4 205.5" stroke="#8792A0" stroke-width="1.5"/>
+  <path d="M92.4 205.5 L104.4 198.5 L104.4 212.5 z" fill="none" stroke="#8792A0" stroke-width="1.5"/>
+  <path d="M358 57 L334 57 L334 57" fill="none" stroke="#8792A0" stroke-width="1.5"/>
+  <path d="M334 57 L312 57" stroke="#8792A0" stroke-width="1.5"/>
+  <path d="M300 57 L312 50 L312 64 z" fill="none" stroke="#8792A0" stroke-width="1.5"/>
+  <path d="M490 30 L466 30 L466 57" fill="none" stroke="#8792A0" stroke-width="1.5"/>
+  <path d="M490 84 L466 84 L466 57" fill="none" stroke="#8792A0" stroke-width="1.5"/>
+  <path d="M466 57 L444 57" stroke="#8792A0" stroke-width="1.5"/>
+  <path d="M432 57 L444 50 L444 64 z" fill="none" stroke="#8792A0" stroke-width="1.5"/>
+  <rect x="490" y="10" width="130.8" height="40" rx="8" fill="#FDEDEE" stroke="#D9666B" stroke-width="1.5"/>
+  <text x="555.4" y="36" fill="#8A2328" font-size="15" font-weight="600" text-anchor="middle">Struct</text>
+  <rect x="490" y="64" width="130.8" height="40" rx="8" fill="#FDEDEE" stroke="#D9666B" stroke-width="1.5"/>
+  <text x="555.4" y="90" fill="#8A2328" font-size="15" font-weight="600" text-anchor="middle">Data_Type&lt;T&gt;</text>
+  <rect x="358" y="37" width="72" height="40" rx="8" fill="#FDEDEE" stroke="#D9666B" stroke-width="1.5"/>
+  <text x="394" y="63" fill="#8A2328" font-size="15" font-weight="600" text-anchor="middle">Class</text>
+  <rect x="150.4" y="37" width="147.6" height="40" rx="8" fill="#FDEDEE" stroke="#D9666B" stroke-width="1.5"/>
+  <text x="224.2" y="63" fill="#8A2328" font-size="15" font-weight="600" text-anchor="middle">Module</text>
+  <rect x="150.4" y="118" width="147.6" height="40" rx="8" fill="#FDEDEE" stroke="#D9666B" stroke-width="1.5"/>
+  <text x="224.2" y="144" fill="#8A2328" font-size="15" font-weight="600" text-anchor="middle">Array</text>
+  <rect x="150.4" y="172" width="147.6" height="40" rx="8" fill="#FDEDEE" stroke="#D9666B" stroke-width="1.5"/>
+  <text x="224.2" y="198" fill="#8A2328" font-size="15" font-weight="600" text-anchor="middle">Hash</text>
+  <rect x="150.4" y="226" width="147.6" height="40" rx="8" fill="#FDEDEE" stroke="#D9666B" stroke-width="1.5"/>
+  <text x="224.2" y="252" fill="#8A2328" font-size="15" font-weight="600" text-anchor="middle">String</text>
+  <rect x="150.4" y="280" width="147.6" height="40" rx="8" fill="#FDEDEE" stroke="#D9666B" stroke-width="1.5"/>
+  <text x="224.2" y="306" fill="#8A2328" font-size="15" font-weight="600" text-anchor="middle">Symbol</text>
+  <rect x="150.4" y="334" width="147.6" height="40" rx="8" fill="#FDEDEE" stroke="#D9666B" stroke-width="1.5"/>
+  <text x="224.2" y="360" fill="#8A2328" font-size="15" font-weight="600" text-anchor="middle">Data_Object&lt;T&gt;</text>
+  <rect x="10" y="185.5" width="80.4" height="40" rx="8" fill="#FDEDEE" stroke="#D9666B" stroke-width="1.5"/>
+  <text x="50.2" y="211.5" fill="#8A2328" font-size="15" font-weight="600" text-anchor="middle">Object</text>
+</svg>

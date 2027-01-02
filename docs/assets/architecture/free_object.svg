@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="588" height="258" viewBox="0 0 588 258" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+  <title id="title">Freeing a wrapped object</title>
+  <desc id="desc">The Ruby garbage collector calls dfree. The Wrapper removes itself from the InstanceRegistry and deletes the C++ object if it owns it.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#8792A0"/>
+    </marker>
+    <marker id="cross" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="8" markerHeight="8">
+      <path d="M1 1 L9 9 M9 1 L1 9" stroke="#D9666B" stroke-width="2"/>
+    </marker>
+  </defs>
+  <path d="M68 50 L68 254" stroke="#8792A0" stroke-opacity="0.5"/>
+  <path d="M192 50 L192 254" stroke="#8792A0" stroke-opacity="0.5"/>
+  <path d="M352 50 L352 254" stroke="#8792A0" stroke-opacity="0.5"/>
+  <path d="M508 50 L508 254" stroke="#8792A0" stroke-opacity="0.5"/>
+  <rect x="26" y="10" width="84" height="40" rx="8" fill="#FFF6E0" stroke="#D9A032" stroke-width="1.5"/>
+  <text x="68" y="35" fill="#74500B" font-size="15" font-weight="600" text-anchor="middle">Ruby GC</text>
+  <rect x="134" y="10" width="116" height="40" rx="8" fill="#FDEDEE" stroke="#D9666B" stroke-width="1.5"/>
+  <text x="192" y="35" fill="#8A2328" font-size="15" font-weight="600" text-anchor="middle">Wrapper&lt;T*&gt;</text>
+  <rect x="274" y="10" width="156" height="40" rx="8" fill="#FDEDEE" stroke="#D9666B" stroke-width="1.5"/>
+  <text x="352" y="35" fill="#8A2328" font-size="15" font-weight="600" text-anchor="middle">InstanceRegistry</text>
+  <rect x="454" y="10" width="108" height="40" rx="8" fill="#EAF2FC" stroke="#5B8FD6" stroke-width="1.5"/>
+  <text x="508" y="35" fill="#234B82" font-size="15" font-weight="600" text-anchor="middle">C++ object</text>
+  <text x="130.0" y="92" fill="#707D8C" font-size="14" font-weight="400" text-anchor="middle">dfree</text>
+  <path d="M68 100 L190 100" fill="none" stroke="#8792A0" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="272.0" y="134" fill="#707D8C" font-size="14" font-weight="400" text-anchor="middle">remove(this)</text>
+  <path d="M192 142 L350 142" fill="none" stroke="#8792A0" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="20" y="182" fill="#707D8C" font-size="13" font-weight="600" text-anchor="start">if isOwner_</text>
+  <text x="350.0" y="212" fill="#707D8C" font-size="14" font-weight="400" text-anchor="middle">delete</text>
+  <path d="M192 220 L506 220" fill="none" stroke="#8792A0" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="10" y="164" width="568" height="74" rx="8" fill="none" stroke="#8792A0" stroke-opacity="0.45"/>
+</svg>

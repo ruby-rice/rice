@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="476" height="380" viewBox="0 0 476 380" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+  <title id="title">Calling a C++ function through a Ruby proc</title>
+  <desc id="desc">Ruby calls a proc. NativeProc converts the argument, calls the C++ function square and converts the result.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#8792A0"/>
+    </marker>
+    <marker id="cross" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="8" markerHeight="8">
+      <path d="M1 1 L9 9 M9 1 L1 9" stroke="#D9666B" stroke-width="2"/>
+    </marker>
+  </defs>
+  <path d="M60 50 L60 376" stroke="#8792A0" stroke-opacity="0.5"/>
+  <path d="M184 50 L184 376" stroke="#8792A0" stroke-opacity="0.5"/>
+  <path d="M312 50 L312 376" stroke="#8792A0" stroke-opacity="0.5"/>
+  <path d="M428 50 L428 376" stroke="#8792A0" stroke-opacity="0.5"/>
+  <rect x="10" y="10" width="100" height="40" rx="8" fill="#FFF6E0" stroke="#D9A032" stroke-width="1.5"/>
+  <text x="60" y="35" fill="#74500B" font-size="15" font-weight="600" text-anchor="middle">Ruby code</text>
+  <rect x="134" y="10" width="100" height="40" rx="8" fill="#FFF6E0" stroke="#D9A032" stroke-width="1.5"/>
+  <text x="184" y="35" fill="#74500B" font-size="15" font-weight="600" text-anchor="middle">Ruby proc</text>
+  <rect x="258" y="10" width="108" height="40" rx="8" fill="#FDEDEE" stroke="#D9666B" stroke-width="1.5"/>
+  <text x="312" y="35" fill="#8A2328" font-size="15" font-weight="600" text-anchor="middle">NativeProc</text>
+  <rect x="390" y="10" width="76" height="40" rx="8" fill="#EAF2FC" stroke="#5B8FD6" stroke-width="1.5"/>
+  <text x="428" y="35" fill="#234B82" font-size="15" font-weight="600" text-anchor="middle">square</text>
+  <text x="122.0" y="92" fill="#707D8C" font-size="14" font-weight="400" text-anchor="middle">call(9)</text>
+  <path d="M60 100 L182 100" fill="none" stroke="#8792A0" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="248.0" y="134" fill="#707D8C" font-size="14" font-weight="400" text-anchor="middle">resolve</text>
+  <path d="M184 142 L310 142" fill="none" stroke="#8792A0" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="252.0" y="160" width="120" height="30" rx="5" fill="#FDEDEE" stroke="#D9666B" stroke-opacity="0.6"/>
+  <text x="312" y="179" fill="#8A2328" font-size="13" font-weight="400" text-anchor="middle">From_Ruby&lt;int&gt;</text>
+  <text x="370.0" y="220" fill="#707D8C" font-size="14" font-weight="400" text-anchor="middle">square(9)</text>
+  <path d="M312 228 L426 228" fill="none" stroke="#8792A0" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="370.0" y="262" fill="#707D8C" font-size="14" font-weight="400" text-anchor="middle">81</text>
+  <path d="M428 270 L314 270" fill="none" stroke="#8792A0" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+  <rect x="259.0" y="288" width="106" height="30" rx="5" fill="#FDEDEE" stroke="#D9666B" stroke-opacity="0.6"/>
+  <text x="312" y="307" fill="#8A2328" font-size="13" font-weight="400" text-anchor="middle">To_Ruby&lt;int&gt;</text>
+  <text x="186.0" y="348" fill="#707D8C" font-size="14" font-weight="400" text-anchor="middle">81</text>
+  <path d="M312 356 L62 356" fill="none" stroke="#8792A0" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+</svg>

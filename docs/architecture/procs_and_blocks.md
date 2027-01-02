@@ -14,7 +14,7 @@ flowchart LR
     subgraph toCpp["Ruby to C++"]
         direction LR
         proc2["Ruby proc or block"]
-        proc2 -- "Arg.setValue()" --> value["VALUE"]
+        proc2 --> value["VALUE<br/>with Arg.setValue()"]
         proc2 --> lambda["Lambda that<br/>holds a Pin"] --> function["std::function"]
         proc2 --> nc["NativeCallback"] --> callback["Function pointer"]
     end
@@ -23,9 +23,11 @@ flowchart LR
     class proc1,proc2 ruby
     class np,lambda,nc rice
     class fp,value,function,callback cpp
-    classDef ruby fill:#B3282D,stroke:#7A1B1F,color:#fff
-    classDef rice fill:#546E7A,stroke:#37474F,color:#fff
-    classDef cpp fill:#00599C,stroke:#003B66,color:#fff
+    classDef ruby fill:#FFF6E0,stroke:#D9A032,color:#74500B
+    classDef rice fill:#FDEDEE,stroke:#D9666B,color:#8A2328
+    classDef cpp fill:#EAF2FC,stroke:#5B8FD6,color:#234B82
+    class toRuby,toCpp group
+    classDef group fill:#fff,stroke:#8792A0
 ```
 
 ## C++ Function Pointers to Ruby Procs
@@ -79,21 +81,7 @@ class To_Ruby<Return_T(*)(Parameter_Ts...)>
 
 When Ruby invokes the proc, `NativeProc::resolve` is called:
 
-```mermaid
-sequenceDiagram
-    participant Ruby as Ruby code
-    participant Proc as Ruby proc
-    participant Native as NativeProc
-    participant Cpp as square
-
-    Ruby->>Proc: call(9)
-    Proc->>Native: resolve
-    Note over Native: From_Ruby#lt;int#gt;
-    Native->>Cpp: square(9)
-    Cpp-->>Native: 81
-    Note over Native: To_Ruby#lt;int#gt;
-    Native-->>Ruby: 81
-```
+![Ruby calls a proc. NativeProc converts the argument, calls the C++ function square and converts the result.](../assets/architecture/native_proc.svg)
 
 ## Ruby Blocks and Procs to C++
 
@@ -175,19 +163,7 @@ Rice synthesizes a C++ lambda that:
 The captured `Pin` keeps the Ruby proc alive for as long as the synthesized
 `std::function` exists.
 
-```mermaid
-sequenceDiagram
-    participant Ruby as Ruby proc
-    participant Lambda as std::function
-    participant Cpp as invokeFunction
-
-    Cpp->>Lambda: func(5, 3)
-    Note over Lambda: To_Ruby#lt;int#gt; for each argument
-    Lambda->>Ruby: call(5, 3)
-    Ruby-->>Lambda: 15
-    Note over Lambda: From_Ruby#lt;int#gt;
-    Lambda-->>Cpp: 15
-```
+![C++ calls a std::function. It converts the arguments, calls the Ruby proc and converts the result.](../assets/architecture/std_function.svg)
 
 ## Callbacks
 
@@ -203,9 +179,9 @@ flowchart TD
 
     class proc ruby
     class closure,static rice
-    classDef ruby fill:#B3282D,stroke:#7A1B1F,color:#fff
-    classDef rice fill:#546E7A,stroke:#37474F,color:#fff
-    classDef cpp fill:#00599C,stroke:#003B66,color:#fff
+    classDef ruby fill:#FFF6E0,stroke:#D9A032,color:#74500B
+    classDef rice fill:#FDEDEE,stroke:#D9666B,color:#8A2328
+    classDef cpp fill:#EAF2FC,stroke:#5B8FD6,color:#234B82
 ```
 
 Rice does not know when C++ stops using the function pointer, so a `NativeCallback` and its proc are never freed.

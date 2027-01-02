@@ -26,3 +26,11 @@
   --md-primary-fg-color--dark:  #2E0F11;
   --md-typeset-a-color:         #EF5350;
 }
+
+/* The diagrams use light boxes in both schemes, so their text must always be dark. */
+:root > * {
+  --md-mermaid-label-fg-color: #4A5361;
+  --md-mermaid-node-bg-color:  #F5F7F9;
+  --md-mermaid-node-fg-color:  #8792A0;
+  --md-mermaid-edge-color:     #8792A0;
+}

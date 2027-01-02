@@ -49,36 +49,16 @@ flowchart TD
     class each,yield,enumerator,self ruby
     class convert,keep rice
     class begin cpp
-    classDef ruby fill:#B3282D,stroke:#7A1B1F,color:#fff
-    classDef rice fill:#546E7A,stroke:#37474F,color:#fff
-    classDef cpp fill:#00599C,stroke:#003B66,color:#fff
+    classDef ruby fill:#FFF6E0,stroke:#D9A032,color:#74500B
+    classDef rice fill:#FDEDEE,stroke:#D9666B,color:#8A2328
+    classDef cpp fill:#EAF2FC,stroke:#5B8FD6,color:#234B82
 ```
 
 ## Creating an Enumerator
 
 If there is no block, then Rice creates an enumerator by calling Ruby's `rb_enumeratorize_with_size`. The enumerator remembers the container and the name of the method. It does not iterate until Ruby asks it to, and then it calls the same method again, but this time with a block:
 
-```mermaid
-sequenceDiagram
-    participant Ruby as Ruby code
-    participant Enum as Enumerator
-    participant Iter as NativeIterator
-    participant Cpp as C++ container
-
-    Ruby->>Iter: container.each
-    Iter-->>Ruby: enumerator
-    Ruby->>Enum: enumerator.map { ... }
-    Enum->>Iter: container.each { ... }
-    Iter->>Cpp: begin(), end()
-    loop each element
-        Iter->>Enum: yield element
-        Enum->>Ruby: yield element
-    end
-    Ruby->>Enum: enumerator.size
-    Enum->>Iter: size function
-    Iter->>Cpp: std::distance(begin(), end())
-    Iter-->>Ruby: number of elements
-```
+![Ruby calls each without a block and gets an enumerator. Calling map on the enumerator calls each again with a block, which yields every element. The size function is called only when Ruby asks for the size.](../assets/architecture/enumerator_calls.svg)
 
 The size function is a plain C function pointer, so it cannot capture the `NativeIterator` that created the enumerator. Instead, Rice stores the Ruby class and method ID in hidden attributes on the enumerator, and the size function uses them to find the `NativeIterator` in the [NativeRegistry](registries.md#nativeregistry). The names of the attributes do not start with `@`, so Ruby code cannot see them.
 

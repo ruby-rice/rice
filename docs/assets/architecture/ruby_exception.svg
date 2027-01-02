@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="909" height="462" viewBox="0 0 909 462" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+  <title id="title">A Ruby exception in C++</title>
+  <desc id="desc">A Ruby block raises a RuntimeError. protect throws it through C++ as a Rice::Exception, and cpp_protect raises the same RuntimeError in Ruby.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#8792A0"/>
+    </marker>
+    <marker id="cross" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="8" markerHeight="8">
+      <path d="M1 1 L9 9 M9 1 L1 9" stroke="#D9666B" stroke-width="2"/>
+    </marker>
+  </defs>
+  <path d="M60 50 L60 458" stroke="#8792A0" stroke-opacity="0.5"/>
+  <path d="M317 50 L317 458" stroke="#8792A0" stroke-opacity="0.5"/>
+  <path d="M456 50 L456 458" stroke="#8792A0" stroke-opacity="0.5"/>
+  <path d="M677 50 L677 458" stroke="#8792A0" stroke-opacity="0.5"/>
+  <path d="M845 50 L845 458" stroke="#8792A0" stroke-opacity="0.5"/>
+  <rect x="10" y="10" width="100" height="40" rx="8" fill="#FFF6E0" stroke="#D9A032" stroke-width="1.5"/>
+  <text x="60" y="35" fill="#74500B" font-size="15" font-weight="600" text-anchor="middle">Ruby code</text>
+  <rect x="259" y="10" width="116" height="40" rx="8" fill="#FDEDEE" stroke="#D9666B" stroke-width="1.5"/>
+  <text x="317" y="35" fill="#8A2328" font-size="15" font-weight="600" text-anchor="middle">cpp_protect</text>
+  <rect x="402" y="10" width="108" height="40" rx="8" fill="#EAF2FC" stroke="#5B8FD6" stroke-width="1.5"/>
+  <text x="456" y="35" fill="#234B82" font-size="15" font-weight="600" text-anchor="middle">C++ method</text>
+  <rect x="635" y="10" width="84" height="40" rx="8" fill="#FDEDEE" stroke="#D9666B" stroke-width="1.5"/>
+  <text x="677" y="35" fill="#8A2328" font-size="15" font-weight="600" text-anchor="middle">protect</text>
+  <rect x="791" y="10" width="108" height="40" rx="8" fill="#FFF6E0" stroke="#D9A032" stroke-width="1.5"/>
+  <text x="845" y="35" fill="#74500B" font-size="15" font-weight="600" text-anchor="middle">Ruby block</text>
+  <text x="188.5" y="92" fill="#707D8C" font-size="14" font-weight="400" text-anchor="middle">container.each { raise "oops" }</text>
+  <path d="M60 100 L315 100" fill="none" stroke="#8792A0" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="386.5" y="134" fill="#707D8C" font-size="14" font-weight="400" text-anchor="middle">each</text>
+  <path d="M317 142 L454 142" fill="none" stroke="#8792A0" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="566.5" y="176" fill="#707D8C" font-size="14" font-weight="400" text-anchor="middle">protect(rb_yield, element)</text>
+  <path d="M456 184 L675 184" fill="none" stroke="#8792A0" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="761.0" y="218" fill="#707D8C" font-size="14" font-weight="400" text-anchor="middle">yield</text>
+  <path d="M677 226 L843 226" fill="none" stroke="#8792A0" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="761.0" y="260" fill="#707D8C" font-size="14" font-weight="400" text-anchor="middle">RuntimeError "oops"</text>
+  <path d="M845 268 L686 268" fill="none" stroke="#8792A0" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#cross)"/>
+  <text x="566.5" y="302" fill="#707D8C" font-size="14" font-weight="400" text-anchor="middle">throw Rice::Exception</text>
+  <path d="M677 310 L465 310" fill="none" stroke="#8792A0" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#cross)"/>
+  <rect x="392.5" y="328" width="127" height="30" rx="5" fill="#EAF2FC" stroke="#5B8FD6" stroke-opacity="0.6"/>
+  <text x="456" y="347" fill="#234B82" font-size="13" font-weight="400" text-anchor="middle">Destructors run</text>
+  <text x="386.5" y="388" fill="#707D8C" font-size="14" font-weight="400" text-anchor="middle">Rice::Exception</text>
+  <path d="M456 396 L326 396" fill="none" stroke="#8792A0" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#cross)"/>
+  <text x="188.5" y="430" fill="#707D8C" font-size="14" font-weight="400" text-anchor="middle">RuntimeError "oops"</text>
+  <path d="M317 438 L69 438" fill="none" stroke="#8792A0" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#cross)"/>
+</svg>

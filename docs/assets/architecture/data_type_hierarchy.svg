@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="712" height="60" viewBox="0 0 712 60" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+  <title id="title">The Data_Type class hierarchy</title>
+  <desc id="desc">Enum&lt;T&gt; inherits from Data_Type&lt;T&gt;, which inherits from Class, which inherits from Module, which inherits from Object.</desc>
+  <path d="M150.4 30 L126.4 30 L126.4 30" fill="none" stroke="#8792A0" stroke-width="1.5"/>
+  <path d="M126.4 30 L104.4 30" stroke="#8792A0" stroke-width="1.5"/>
+  <path d="M92.4 30 L104.4 23 L104.4 37 z" fill="none" stroke="#8792A0" stroke-width="1.5"/>
+  <path d="M290.8 30 L266.8 30 L266.8 30" fill="none" stroke="#8792A0" stroke-width="1.5"/>
+  <path d="M266.8 30 L244.8 30" stroke="#8792A0" stroke-width="1.5"/>
+  <path d="M232.8 30 L244.8 23 L244.8 37 z" fill="none" stroke="#8792A0" stroke-width="1.5"/>
+  <path d="M422.8 30 L398.8 30 L398.8 30" fill="none" stroke="#8792A0" stroke-width="1.5"/>
+  <path d="M398.8 30 L376.8 30" stroke="#8792A0" stroke-width="1.5"/>
+  <path d="M364.8 30 L376.8 23 L376.8 37 z" fill="none" stroke="#8792A0" stroke-width="1.5"/>
+  <path d="M613.6 30 L589.6 30 L589.6 30" fill="none" stroke="#8792A0" stroke-width="1.5"/>
+  <path d="M589.6 30 L567.6 30" stroke="#8792A0" stroke-width="1.5"/>
+  <path d="M555.6 30 L567.6 23 L567.6 37 z" fill="none" stroke="#8792A0" stroke-width="1.5"/>
+  <rect x="613.6" y="10" width="88.8" height="40" rx="8" fill="#FDEDEE" stroke="#D9666B" stroke-width="1.5"/>
+  <text x="658" y="36" fill="#8A2328" font-size="15" font-weight="600" text-anchor="middle">Enum&lt;T&gt;</text>
+  <rect x="422.8" y="10" width="130.8" height="40" rx="8" fill="#FDEDEE" stroke="#D9666B" stroke-width="1.5"/>
+  <text x="488.2" y="36" fill="#8A2328" font-size="15" font-weight="600" text-anchor="middle">Data_Type&lt;T&gt;</text>
+  <rect x="290.8" y="10" width="72" height="40" rx="8" fill="#FDEDEE" stroke="#D9666B" stroke-width="1.5"/>
+  <text x="326.8" y="36" fill="#8A2328" font-size="15" font-weight="600" text-anchor="middle">Class</text>
+  <rect x="150.4" y="10" width="80.4" height="40" rx="8" fill="#FDEDEE" stroke="#D9666B" stroke-width="1.5"/>
+  <text x="190.6" y="36" fill="#8A2328" font-size="15" font-weight="600" text-anchor="middle">Module</text>
+  <rect x="10" y="10" width="80.4" height="40" rx="8" fill="#FDEDEE" stroke="#D9666B" stroke-width="1.5"/>
+  <text x="50.2" y="36" fill="#8A2328" font-size="15" font-weight="600" text-anchor="middle">Object</text>
+</svg>

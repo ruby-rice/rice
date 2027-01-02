@@ -6,26 +6,7 @@ Method binding connects C++ functions and methods to Ruby. This is handled by th
 
 The `Native` base class defines the interface for all bound callables:
 
-```mermaid
-classDiagram
-    direction LR
-    class Native {
-        <<abstract>>
-        #string name_
-        #Return returnInfo_
-        #ParameterAbstract[] parameters_
-        +resolve(argc, argv, self)$ VALUE
-        +matches(values) Resolved
-        +operator()(values, self)* VALUE
-    }
-    Native <|-- NativeFunction
-    Native <|-- NativeMethod
-    Native <|-- NativeIterator
-    Native <|-- NativeAttributeGet
-    Native <|-- NativeAttributeSet
-    Native <|-- NativeProc
-    Native <|-- NativeCallback
-```
+![NativeFunction, NativeMethod, NativeIterator, NativeAttributeGet, NativeAttributeSet, NativeProc and NativeCallback inherit from Native.](../assets/architecture/native_hierarchy.svg)
 
 | Class                | Used for                                                       |
 |----------------------|----------------------------------------------------------------|
@@ -84,9 +65,9 @@ flowchart TD
 
     class request,error ruby
     class read,lookup,match,sort,invoke rice
-    classDef ruby fill:#B3282D,stroke:#7A1B1F,color:#fff
-    classDef rice fill:#546E7A,stroke:#37474F,color:#fff
-    classDef cpp fill:#00599C,stroke:#003B66,color:#fff
+    classDef ruby fill:#FFF6E0,stroke:#D9A032,color:#74500B
+    classDef rice fill:#FDEDEE,stroke:#D9666B,color:#8A2328
+    classDef cpp fill:#EAF2FC,stroke:#5B8FD6,color:#234B82
 ```
 
 If there is only one `Native`, then Rice skips scoring. Instead, converting the arguments raises an exception if they have the wrong type.
@@ -132,9 +113,9 @@ flowchart TD
     class values,self,args,result,alive rice
     class release,invoke cpp
     class done,exception ruby
-    classDef ruby fill:#B3282D,stroke:#7A1B1F,color:#fff
-    classDef rice fill:#546E7A,stroke:#37474F,color:#fff
-    classDef cpp fill:#00599C,stroke:#003B66,color:#fff
+    classDef ruby fill:#FFF6E0,stroke:#D9A032,color:#74500B
+    classDef rice fill:#FDEDEE,stroke:#D9666B,color:#8A2328
+    classDef cpp fill:#EAF2FC,stroke:#5B8FD6,color:#234B82
 ```
 
 A C++ method that returns a reference or pointer to its own object, which is common for methods that can be chained, returns the same Ruby object instead of wrapping the C++ object again.
@@ -179,23 +160,7 @@ obj.configure(timeout: 30, retries: 5)
 
 When you call `define_method`, Rice verifies the types that the method uses, describes the method with a `NativeMethod` and stores that in the `NativeRegistry`:
 
-```mermaid
-sequenceDiagram
-    participant Ext as Your extension
-    participant Def as NativeMethod::define
-    participant Types as TypeRegistry
-    participant Ruby as Ruby VM
-    participant Natives as NativeRegistry
-
-    Ext->>Def: define_method("process", &MyClass::process, Arg("x"))
-    Def->>Types: verify the return type
-    opt First overload
-        Def->>Ruby: rb_define_method("process", Native::resolve, -1)
-    end
-    Def->>Types: verify the parameter types
-    Note over Def: Create a NativeMethod with its<br/>Parameters, Args and Return
-    Def->>Natives: add(class, "process", native)
-```
+![NativeMethod::define verifies the types, defines the Ruby method for the first overload and adds a NativeMethod to the NativeRegistry.](../assets/architecture/define_method.svg)
 
 The `-1` arity tells Ruby to pass all arguments to `resolve()`, which then handles overload resolution. Every overload of a method uses the same Ruby method.
 
