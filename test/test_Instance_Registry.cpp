@@ -418,3 +418,45 @@ TESTCASE(OwnerStaysRegistered)
   Object result = m.module_eval(code);
   ASSERT_EQUAL(Qtrue, result.value());
 }
+
+namespace
+{
+  class Slot
+  {
+  public:
+    Slot(int value) : value_(value)
+    {
+    }
+
+    int value() { return this->value_; }
+
+    // Always use the same address, like a memory allocator that reuses freed memory
+    static void* operator new(size_t) { return Slot::memory_; }
+    static void operator delete(void*) { }
+
+  private:
+    alignas(int) static inline char memory_[sizeof(int)];
+    int value_;
+  };
+}
+
+TESTCASE(AddressReusedAfterTransferToCpp)
+{
+  detail::Registries::instance.instances.mode = detail::InstanceRegistry::Mode::Owned;
+
+  define_class<Slot>("Slot")
+    .define_method("value", &Slot::value);
+
+  Module m = define_module("TestingModule");
+  m.define_module_function("create_slot", [](int value) -> Slot* { return new Slot(value); }, Return().takeOwnership());
+  m.define_module_function("destroy_slot", [](Slot* slot) { delete slot; }, Arg("slot").takeOwnership());
+
+  std::string code = R"(
+    first = TestingModule.create_slot(1)
+    TestingModule.destroy_slot(first)
+    second = TestingModule.create_slot(2)
+    [second.equal?(first), second.value]
+  )";
+  Array result = m.module_eval(code);
+  ASSERT_EQUAL("[false, 2]", result.inspect().c_str());
+}

@@ -351,6 +351,7 @@ namespace Rice::detail
     if (takeOwnership)
     {
       wrapper->release();
+      Registries::instance.instances.removeOwned(wrapper);
     }
 
     return result;
