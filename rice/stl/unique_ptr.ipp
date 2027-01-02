@@ -27,7 +27,7 @@ namespace Rice
     Data_Type_T result = define_class_under<detail::intrinsic_type<UniquePtr_T>>(rb_mStd, id).
       define_method("get", &UniquePtr_T::get).
       define_method("release", &UniquePtr_T::release).
-      define_method("reset", &UniquePtr_T::reset, Arg("ptr")).
+      define_method("reset", &UniquePtr_T::reset, Arg("ptr").takeOwnership()).
       define_method("swap", &UniquePtr_T::swap, Arg("other")).
       define_method("empty?", [](UniquePtr_T& self)->bool
       {
@@ -50,45 +50,6 @@ namespace Rice
 
     return result;
   }
-}
-
-// --------- Wrapper ---------
-namespace Rice::detail
-{
-  template<typename T>
-  Wrapper<std::unique_ptr<T>>::Wrapper(rb_data_type_t* rb_data_type, std::unique_ptr<T>&& data)
-    : WrapperBase(rb_data_type), data_(std::move(data))
-  {
-    using Intrinsic_T = intrinsic_type<T>;
-
-    if constexpr (std::is_fundamental_v<Intrinsic_T>)
-    {
-      inner_rb_data_type_ = Data_Type<Pointer<Intrinsic_T>>::ruby_data_type();
-    }
-    else
-    {
-      inner_rb_data_type_ = Data_Type<Intrinsic_T>::ruby_data_type();
-    }
-  }
-
-  template<typename T>
-  void* Wrapper<std::unique_ptr<T>>::get(rb_data_type_t* requestedType)
-  {
-    if (rb_typeddata_inherited_p(this->rb_data_type_, requestedType))
-    {
-      return &this->data_;
-    }
-    else if (rb_typeddata_inherited_p(this->inner_rb_data_type_, requestedType))
-    {
-      return (void*)this->data_.get();
-    }
-    else
-    {
-      throw Exception(rb_eTypeError, "wrong argument type (expected %s)",
-          requestedType->wrap_struct_name);
-    }
-  }
-
 }
 
 // --------- Type ---------

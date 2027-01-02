@@ -10,16 +10,7 @@ namespace Rice
 namespace Rice::detail
 {
   template<typename T>
-  class Wrapper<std::shared_ptr<T>> : public WrapperBase
-  {
-  public:
-    Wrapper(rb_data_type_t* rb_data_type, const std::shared_ptr<T>& data);
-    void* get(rb_data_type_t* requestedType) override;
-
-  private:
-    std::shared_ptr<T> data_;
-    rb_data_type_t* inner_rb_data_type_;
-  };
+  constexpr bool is_smart_pointer_v<std::shared_ptr<T>> = true;
 }
 
 #include "shared_ptr.ipp"

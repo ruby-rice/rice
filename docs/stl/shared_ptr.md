@@ -94,7 +94,7 @@ If a method returns a `std::shared_ptr` by reference or pointer (which would be 
 
 ## Passing to C++ Methods
 
-Rice automatically determines whether to pass the `std::shared_ptr` itself or the underlying raw pointer based on what the C++ method expects. This happens efficiently in C++ without requiring a round-trip through Ruby.
+Rice automatically determines whether to pass the `std::shared_ptr` itself or the object it manages based on what the C++ method expects, which may be a `T*`, `T&` or `T`. This happens efficiently in C++ without requiring a round-trip through Ruby.
 
 ```cpp
 // Method that takes a shared_ptr

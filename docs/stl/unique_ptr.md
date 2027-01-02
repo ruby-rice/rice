@@ -131,6 +131,15 @@ int extractFlag(std::unique_ptr<MyClass>& myClass)
 
 Passing a reference does *not* transfer ownership.
 
+A `std::unique_ptr` can also be passed to a method that takes the object it manages, which may be a `T*`, `T&` or `T`. This does *not* transfer ownership either:
+
+```cpp
+int extractFlag(MyClass* myClass)
+{
+  return myClass->flag;
+}
+```
+
 ## Type Registration
 
 Rice automatically registers `std::unique_ptr<T>` types when they are used. You can also explicitly register them:

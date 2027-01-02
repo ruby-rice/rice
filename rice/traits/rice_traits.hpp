@@ -119,6 +119,12 @@ namespace Rice
     template <typename T>
     constexpr bool is_std_vector_v = is_std_vector<T>::value;
 
+    // Specialize this for smart pointers. Ruby objects that wrap a smart pointer can then be passed to C++
+    // methods that take the object that the smart pointer manages. The smart pointer must define element_type
+    // and get().
+    template<typename T>
+    constexpr bool is_smart_pointer_v = false;
+
     template<typename>
     struct is_std_complex : std::false_type {};
 

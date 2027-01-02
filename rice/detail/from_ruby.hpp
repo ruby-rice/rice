@@ -40,6 +40,7 @@ namespace Rice::detail
     static constexpr double FloatToInt = 0.5;      // Domain change penalty when converting float to int (lossy)
     static constexpr double ConstMismatch = 0.99;  // Penalty for const mismatch
     static constexpr double RValueMismatch = 0.98; // Prefer borrowing wrapped objects over moving from them
+    static constexpr double ManagedObject = 0.9;   // Prefer passing a smart pointer over passing the object it manages
   };
 }
 

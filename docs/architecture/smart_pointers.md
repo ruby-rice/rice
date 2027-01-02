@@ -6,7 +6,7 @@ This document describes how Rice implements smart pointer support and how to add
 
 Rice's smart pointer support involves three key components:
 
-1. **Wrapper specialization** - A `Wrapper<SmartPtr<T>>` class that stores the smart pointer and provides access to both the smart pointer and its managed object
+1. **Smart pointer trait** - `is_smart_pointer_v<SmartPtr<T>>` tells Rice that a class is a smart pointer, so that `Wrapper` provides access to both the smart pointer and its managed object
 2. **Type verification** - A `Type<SmartPtr<T>>` specialization that registers the smart pointer type with Rice
 3. **Ruby class definition** - A function that creates the Ruby class and exposes methods
 
@@ -27,66 +27,26 @@ flowchart LR
     classDef cpp fill:#00599C,stroke:#003B66,color:#fff
 ```
 
-## Wrapper Specialization
+## Smart Pointer Trait
 
-The `Wrapper` class is responsible for storing C++ objects that are wrapped by Ruby. For smart pointers, you need to specialize `Wrapper` to handle the dual nature of smart pointers: they are both a container and provide access to a contained object.
-
-![The wrapper stores the smart pointer, the type of the smart pointer and the type of the object that it manages.](../assets/architecture/smart_pointer.svg)
-
-### Declaration
+The `Wrapper` class is responsible for storing C++ objects that are wrapped by Ruby. Smart pointers have a dual nature: they are an object themselves, and they provide access to the object they manage. To tell Rice that a class is a smart pointer, specialize `is_smart_pointer_v`:
 
 ```cpp
 namespace Rice::detail
 {
   template<typename T>
-  class Wrapper<my_smart_ptr<T>> : public WrapperBase
-  {
-  public:
-    Wrapper(rb_data_type_t* rb_data_type, const my_smart_ptr<T>& data);
-    void* get(rb_data_type_t* requestedType) override;
-
-  private:
-    my_smart_ptr<T> data_;
-    rb_data_type_t* inner_rb_data_type_;
-  };
+  constexpr bool is_smart_pointer_v<my_smart_ptr<T>> = true;
 }
 ```
 
-Key points:
+The smart pointer must define:
 
-- Inherit from `WrapperBase`
-- Store the smart pointer in `data_`
-- Store the `rb_data_type_t*` for the inner type `T` in `inner_rb_data_type_`
+- `element_type`, the type of the object that it manages
+- `get()`, which returns a pointer to the object that it manages
 
-### Constructor
+![The wrapper stores the smart pointer, which points to the object that it manages.](../assets/architecture/smart_pointer.svg)
 
-The constructor must:
-
-1. Call the `WrapperBase` constructor with the `rb_data_type`
-2. Store the smart pointer
-3. Look up the `rb_data_type_t*` for the inner type
-
-```cpp
-template<typename T>
-Wrapper<my_smart_ptr<T>>::Wrapper(rb_data_type_t* rb_data_type, const my_smart_ptr<T>& data)
-  : WrapperBase(rb_data_type), data_(data)
-{
-  using Intrinsic_T = intrinsic_type<T>;
-
-  if constexpr (std::is_fundamental_v<Intrinsic_T>)
-  {
-    inner_rb_data_type_ = Data_Type<Pointer<Intrinsic_T>>::ruby_data_type();
-  }
-  else
-  {
-    inner_rb_data_type_ = Data_Type<Intrinsic_T>::ruby_data_type();
-  }
-}
-```
-
-### get() Method
-
-The `get()` method is the heart of smart pointer support. It examines the `requestedType` and returns either the smart pointer or the object that it manages:
+When Rice needs the C++ object from a `Wrapper`, it calls the `get()` method with the type that the C++ method takes. For a smart pointer, `get()` returns either the smart pointer or the object that it manages:
 
 ```mermaid
 flowchart TD
@@ -102,29 +62,9 @@ flowchart TD
     classDef cpp fill:#00599C,stroke:#003B66,color:#fff
 ```
 
-```cpp
-template<typename T>
-void* Wrapper<my_smart_ptr<T>>::get(rb_data_type_t* requestedType)
-{
-  if (rb_typeddata_inherited_p(this->rb_data_type_, requestedType))
-  {
-    // Caller wants the smart pointer itself
-    return &this->data_;
-  }
-  else if (rb_typeddata_inherited_p(this->inner_rb_data_type_, requestedType))
-  {
-    // Caller wants the managed object
-    return (void*)this->data_.get();
-  }
-  else
-  {
-    throw Exception(rb_eTypeError, "wrong argument type (expected %s)",
-        requestedType->wrap_struct_name);
-  }
-}
-```
+This allows Rice to pass either the smart pointer or the managed object to C++ methods, depending on whether their parameter is a `my_smart_ptr<T>` or a `T*`, `T&` or `T`. If a method is overloaded for both, then Rice prefers the overload that takes the smart pointer.
 
-This allows Rice to pass either the smart pointer or the managed object to C++ methods, depending on whether their parameter is a `my_smart_ptr<T>` or a `T&`.
+The exception is a pointer parameter that is marked with `takeOwnership()`. It does not accept smart pointers, because the object would be freed twice.
 
 ## Type Specialization
 
@@ -276,7 +216,7 @@ private:
 
 To add support for a custom smart pointer:
 
-1. Specialize `Wrapper<YourSmartPtr<T>>` with a `get()` method that can return either the smart pointer or the managed object
+1. Specialize `is_smart_pointer_v<YourSmartPtr<T>>`
 2. Specialize `Type<YourSmartPtr<T>>` to verify and register the type
 3. Create a `define_your_smart_ptr<T>()` function to define the Ruby class
 4. Optionally specialize `From_Ruby` if your smart pointer has special copy/move semantics
@@ -295,49 +235,9 @@ namespace Rice
 
 namespace Rice::detail
 {
-  // Wrapper specialization
+  // Smart pointer trait
   template<typename T>
-  class Wrapper<my_smart_ptr<T>> : public WrapperBase
-  {
-  public:
-    Wrapper(rb_data_type_t* rb_data_type, const my_smart_ptr<T>& data)
-      : WrapperBase(rb_data_type), data_(data)
-    {
-      using Intrinsic_T = intrinsic_type<T>;
-
-      // Note: The is_fundamental check is only needed if your smart pointer
-      // supports fundamental types (int, double, etc.)
-      if constexpr (std::is_fundamental_v<Intrinsic_T>)
-      {
-        inner_rb_data_type_ = Data_Type<Pointer<Intrinsic_T>>::ruby_data_type();
-      }
-      else
-      {
-        inner_rb_data_type_ = Data_Type<Intrinsic_T>::ruby_data_type();
-      }
-    }
-
-    void* get(rb_data_type_t* requestedType) override
-    {
-      if (rb_typeddata_inherited_p(this->rb_data_type_, requestedType))
-      {
-        return &this->data_;
-      }
-      else if (rb_typeddata_inherited_p(this->inner_rb_data_type_, requestedType))
-      {
-        return (void*)this->data_.get();
-      }
-      else
-      {
-        throw Exception(rb_eTypeError, "wrong argument type (expected %s)",
-            requestedType->wrap_struct_name);
-      }
-    }
-
-  private:
-    my_smart_ptr<T> data_;
-    rb_data_type_t* inner_rb_data_type_;
-  };
+  constexpr bool is_smart_pointer_v<my_smart_ptr<T>> = true;
 
   // Type specialization
   template<typename T>

@@ -616,6 +616,225 @@ TESTCASE(InheritedForwarding)
   ASSERT_EQUAL(456, detail::From_Ruby<int>().convert(result));
 }
 
+// Passing smart pointers to methods that take the object they manage
+namespace
+{
+  class Lamp
+  {
+  public:
+    Lamp(int watts) : watts(watts)
+    {
+    }
+
+    int watts;
+  };
+
+  std::shared_ptr<Lamp>& sharedLamp()
+  {
+    static std::shared_ptr<Lamp> lamp = std::make_shared<Lamp>(60);
+    return lamp;
+  }
+
+  // Overloads that take the smart pointer and the object it manages
+  std::string lampKind(std::shared_ptr<Lamp>&)
+  {
+    return "smart pointer";
+  }
+
+  std::string lampKind(Lamp*)
+  {
+    return "pointer";
+  }
+
+  // Overloads that take the object that the smart pointer manages
+  std::string lampValue(int)
+  {
+    return "integer";
+  }
+
+  std::string lampValue(const Lamp&)
+  {
+    return "reference";
+  }
+
+  std::string lampValue(Lamp&&)
+  {
+    return "rvalue reference";
+  }
+
+  Module defineLamps()
+  {
+    Module m = define_module("Lamps");
+    if (Data_Type<Lamp>::is_bound())
+    {
+      return m;
+    }
+
+    define_class<Lamp>("Lamp").
+      define_constructor(Constructor<Lamp, int>(), Arg("watts"));
+    define_shared_ptr<Lamp>("SharedLamp");
+
+    m.define_module_function("by_value", []()
+      {
+        return std::make_shared<Lamp>(40);
+      }).
+      define_module_function("by_reference", &sharedLamp).
+      define_module_function("empty", []()
+      {
+        return std::shared_ptr<Lamp>();
+      }).
+      define_module_function("pointer", [](Lamp* lamp)
+      {
+        return lamp ? lamp->watts : -1;
+      }).
+      define_module_function("reference", [](Lamp& lamp)
+      {
+        return lamp.watts;
+      }).
+      define_module_function("value", [](Lamp lamp)
+      {
+        return lamp.watts;
+      }).
+      define_module_function<std::string(*)(std::shared_ptr<Lamp>&)>("kind", &lampKind).
+      define_module_function<std::string(*)(Lamp*)>("kind", &lampKind).
+      define_module_function<std::string(*)(int)>("lamp_value", &lampValue).
+      define_module_function<std::string(*)(const Lamp&)>("lamp_value", &lampValue).
+      define_module_function<std::string(*)(Lamp&&)>("lamp_value", &lampValue);
+    return m;
+  }
+}
+
+TESTCASE(ManagedObjectFromValue)
+{
+  Module m = defineLamps();
+
+  std::string code = R"(lamp = by_value
+                        [pointer(lamp), reference(lamp), value(lamp)])";
+  Array result = m.instance_eval(code);
+  ASSERT_EQUAL("[40, 40, 40]", result.inspect().str());
+}
+
+TESTCASE(ManagedObjectFromReference)
+{
+  Module m = defineLamps();
+
+  std::string code = R"(lamp = by_reference
+                        [pointer(lamp), reference(lamp), value(lamp)])";
+  Array result = m.instance_eval(code);
+  ASSERT_EQUAL("[60, 60, 60]", result.inspect().str());
+}
+
+TESTCASE(ManagedObjectFromConstructor)
+{
+  Module m = defineLamps();
+
+  std::string code = R"(lamp = Std::SharedLamp.new(Lamp.new(100))
+                        [pointer(lamp), reference(lamp), value(lamp)])";
+  Array result = m.instance_eval(code);
+  ASSERT_EQUAL("[100, 100, 100]", result.inspect().str());
+}
+
+TESTCASE(ManagedObjectEmpty)
+{
+  Module m = defineLamps();
+
+  Object result = m.instance_eval("pointer(empty)");
+  ASSERT_EQUAL(-1, detail::From_Ruby<int>().convert(result));
+}
+
+TESTCASE(ManagedObjectOverloads)
+{
+  Module m = defineLamps();
+
+  // Use the overload that takes the smart pointer if there is one. Do not move from the object it manages.
+  std::string code = R"(lamp = by_value
+                        [kind(lamp), kind(Lamp.new(1)), lamp_value(lamp)])";
+  Array result = m.instance_eval(code);
+  ASSERT_EQUAL(R"(["smart pointer", "pointer", "reference"])", result.inspect().str());
+}
+
+TESTCASE(ManagedObjectFundamental)
+{
+  Module m = define_module("ManagedObjectFundamental").
+    define_module_function("create_pointer", &createPointer).
+    define_module_function("add", [](int* left, int* right)
+    {
+      return *left + *right;
+    });
+
+  std::string code = R"(add(create_pointer(3), create_pointer(4)))";
+  Object result = m.instance_eval(code);
+  ASSERT_EQUAL(7, detail::From_Ruby<int>().convert(result));
+}
+
+TESTCASE(ManagedObjectTakeOwnership)
+{
+  Module m = defineLamps();
+
+  // The object would be freed twice if two smart pointers that do not know about each other managed it
+  std::string code = R"(Std::SharedLamp.new(by_value))";
+  ASSERT_EXCEPTION_CHECK(
+    Exception,
+    m.instance_eval(code),
+    ASSERT_EQUAL("Wrong argument type. Expected Lamp. Received Std::SharedLamp.", ex.what()));
+}
+
+TESTCASE(ManagedObjectWrongType)
+{
+  Module m = defineLamps();
+
+  std::string code = R"(pointer(Factory.new.share))";
+  ASSERT_EXCEPTION_CHECK(
+    Exception,
+    m.instance_eval(code),
+    ASSERT_EQUAL(rb_eTypeError, ex.class_of()));
+}
+
+// A smart pointer that is not part of the STL
+namespace
+{
+  template<typename T>
+  class Handle
+  {
+  public:
+    using element_type = T;
+
+    explicit Handle(T* object) : object_(object)
+    {
+    }
+
+    T* get() const
+    {
+      return this->object_.get();
+    }
+
+  private:
+    std::shared_ptr<T> object_;
+  };
+}
+
+namespace Rice::detail
+{
+  template<typename T>
+  constexpr bool is_smart_pointer_v<Handle<T>> = true;
+}
+
+TESTCASE(CustomSmartPointer)
+{
+  Module m = defineLamps();
+  define_class<Handle<Lamp>>("LampHandle");
+
+  m.define_module_function("handle", []()
+    {
+      return Handle<Lamp>(new Lamp(25));
+    });
+
+  std::string code = R"(lamp = handle
+                        [pointer(lamp), reference(lamp), value(lamp)])";
+  Array result = m.instance_eval(code);
+  ASSERT_EQUAL("[25, 25, 25]", result.inspect().str());
+}
+
 // --- shared_ptr<const T> tests ---
 // When shared_ptr wraps a const T, the Wrapper::get() method must handle
 // the const-to-void* conversion. Without a cast, data_.get() returns
