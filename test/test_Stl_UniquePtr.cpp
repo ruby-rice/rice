@@ -260,6 +260,55 @@ TESTCASE(Release)
     ASSERT(std::string(ex.what()).find("undefined method") == 0));
 }
 
+TESTCASE(ManagedObject)
+{
+  Module m = define_module("UniquePtrManagedObject");
+  m.define_module_function("flag_pointer", [](MyClass* myClass)
+    {
+      return myClass->flag;
+    }).
+    define_module_function("flag_reference", [](MyClass& myClass)
+    {
+      return myClass.flag;
+    });
+
+  std::string code = R"(pointer = Factory.new.transfer
+                        pointer.set_flag(6)
+                        [flag_pointer(pointer), flag_reference(pointer), pointer.empty?])";
+  Array result = m.instance_eval(code);
+  ASSERT_EQUAL("[6, 6, false]", result.inspect().str());
+}
+
+TESTCASE(Reset)
+{
+  MyClass::reset();
+  Module m = define_module("UniquePtrReset");
+
+  std::string code = R"(pointer = Factory.new.transfer
+                        object = MyClass.new
+                        object.set_flag(12)
+                        pointer.reset(object)
+                        pointer.get_flag)";
+  Object result = m.instance_eval(code);
+  ASSERT_EQUAL(12, detail::From_Ruby<int>().convert(result));
+
+  // The unique_ptr now owns the object, so Ruby must not free it too
+  rb_gc_start();
+  ASSERT(MyClass::destructorCalls <= MyClass::constructorCalls);
+}
+
+TESTCASE(ResetSmartPointer)
+{
+  Module m = define_module("UniquePtrResetSmartPointer");
+
+  // The object would be freed twice if two smart pointers managed it
+  std::string code = R"(Factory.new.transfer.reset(Factory.new.transfer))";
+  ASSERT_EXCEPTION_CHECK(
+    Exception,
+    m.instance_eval(code),
+    ASSERT_EQUAL(rb_eTypeError, ex.class_of()));
+}
+
 // --- unique_ptr<const T> tests ---
 // When unique_ptr wraps a const T, the Wrapper::get() method must handle
 // the const-to-void* conversion. Without a cast, data_.get() returns
