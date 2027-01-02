@@ -80,6 +80,7 @@ This release fixes many crashes, memory leaks and object lifetime bugs. A few me
 * Return the set from `std::set#merge`
 * Fix references returned by `std::set#to_a` (#454)
 * Return a copy of the memory from `Buffer#bytes`
+* Write strings that contain a null byte to a `std::ostream` (#510)
 * Fix the size of buffers created from strings
 * Fix buffers of `long double`, `bool` and pointers
 
