@@ -329,3 +329,19 @@ TESTCASE(OFStreamInheritsFromOStream)
   Object result = m.module_eval(code);
   ASSERT_EQUAL(Qtrue, result.value());
 }
+
+TESTCASE(WriteNullByte)
+{
+  define_ostringstream();
+
+  Module m = define_module("TestOStream");
+
+  std::string code = R"(
+    stream = Std::OStringStream.new
+    stream.write("a\0b")
+    stream << "\0c"
+    stream.str
+  )";
+  Object result = m.module_eval(code);
+  ASSERT_EQUAL(std::string("a\0b\0c", 5), detail::From_Ruby<std::string>().convert(result));
+}
