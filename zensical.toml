@@ -96,6 +96,7 @@ nav = [
     { "Pointer" = "ruby_api/pointer.md" },
     { "Reference" = "ruby_api/reference.md" },
     { "Registries" = "ruby_api/registries.md" },
+    { "Module Registry" = "ruby_api/module_registry.md" },
     { "Native Registry" = "ruby_api/native_registry.md" },
     { "Type Registry" = "ruby_api/type_registry.md" },
     { "Native" = "ruby_api/native.md" },

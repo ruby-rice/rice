@@ -26,6 +26,21 @@ registries = Rice::Registries.instance
 
 ## Instance Methods
 
+### modules → ModuleRegistry
+
+Returns a reference to the module registry.
+
+**Returns:**
+
+A [ModuleRegistry](module_registry.md) instance containing all modules defined with Rice.
+
+```ruby
+module_registry = Rice::Registries.instance.modules
+module_registry.modules.each { |mod| puts mod.name }
+```
+
+---
+
 ### natives → NativeRegistry
 
 Returns a reference to the native registry.
@@ -80,6 +95,7 @@ end
 
 ## See Also
 
+* [ModuleRegistry](module_registry.md) - Registry of modules
 * [TypeRegistry](type_registry.md) - Registry of wrapped C++ types
 * [NativeRegistry](native_registry.md) - Registry of wrapped C++ functions and methods
 * [Enabling the Introspection API](overview.md#enabling-the-introspection-api) - How to enable the introspection API

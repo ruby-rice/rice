@@ -24,20 +24,32 @@ The mapping of C++ exceptions to Ruby exceptions is summarized in the table belo
 | `std::regex_error`                        | `RegexpError`     |
 | `std::system_error`                       | `SystemCallError` |
 | `std::underflow_error`                    | `RangeError`      |
-| `Rice::Exception`                         | `RuntimeError`    |
+| `Rice::Exception`                         | The Ruby exception it contains |
 | Any other exception                       | `RuntimeError`    |
 
-Note the Rice::Exception class is a custom exception type defined by Rice and used when Rice itself needs to raise an exception.
+`Rice::Exception` is a C++ exception that contains a Ruby exception. Throw it to raise a specific Ruby exception.
 
 ## Custom Handlers
 
-Rice also enables you to register a custom exception handler. This can be done like this:
+You can also install your own exception handler, for example to translate the exceptions of a C++ library to Ruby exceptions. A handler is a function, lambda or functor that takes no arguments. It is called while the C++ exception is being handled, so it uses `throw;` to rethrow the exception and then catches the types it knows about:
 
 ```cpp
+void handleException()
+{
+  try
+  {
+    throw;
+  }
+  catch (const MyException& exception)
+  {
+    throw Rice::Exception(rb_eIOError, "%s", exception.what());
+  }
+}
+
 extern "C"
 void Init_test()
 {
-  register_handler<MyException>(handle_my_exception);
+  detail::Registries::instance.handlers.set(handleException);
 
   Data_Type<Test> rb_cTest =
     define_class<Test>("Test")
@@ -47,29 +59,9 @@ void Init_test()
 }
 ```
 
-The `handle_my_exception` can any type of exception it wants. For example, it can throw a C++ exception:
+Now when `Test::error` throws a `MyException`, Ruby raises an `IOError`. Exceptions that the handler does not catch are converted using the table above.
 
-```cpp
-void handle_my_exception(const MyException& ex)
-{
-  throw std::runtime_error(ex.what());
-}
-```
-
-Perhaps more useful though is to translate a C++ exception to a Ruby exception. That is done by using the `Rice::Exception` class like this:
-
-```cpp
-void handle_my_exception(const MyException& ex)
-{
-  throw Rice::Exception(rb_eRuntimeError, ex.what_without_backtrace());
-}
-```
-
-## Handler Order
-
-Previous versions of Rice allowed you to install multiple exception handlers. That support was removed in version 4.5.
-
-Exception handlers are global, meaning they are used when Ruby calls C++ functions or reads/writes attributes. They are also applied if you use cpp_protect (see [C++ Exceptions](#c-exceptions)).
+There is one handler, so setting a new handler replaces the previous one. It is used when Ruby calls C++ functions or reads and writes attributes. It is also used by `cpp_protect` (see [C++ Exceptions](#c-exceptions)).
 
 ## Ruby Exceptions
 
@@ -89,7 +81,7 @@ If your C++ code calls a Ruby API it must protect the call to catch any Ruby exc
 
 In almost all cases, the `protect` method will correctly map its function parameters to the Ruby API being called. However, in rare instances you must help it deduce the correct parameter types. See the C++ Exceptions section below for an example.
 
-Rice uses a similar class called `Jump_Tag` to handle symbols thrown by
+Rice uses a similar class called `JumpException` to handle symbols thrown by
 Ruby's `throw`/`catch` or other non-local jumps from inside the Ruby VM.
 
 ## C++ Exceptions
