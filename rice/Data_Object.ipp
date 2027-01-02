@@ -391,7 +391,9 @@ namespace Rice::detail
     T convert(VALUE value)
     {
       using Intrinsic_T = intrinsic_type<T>;
-      Intrinsic_T& instance = detail::unwrapReference<Intrinsic_T>(value, Data_Type<Intrinsic_T>::ruby_data_type(), this->arg_ && this->arg_->isOwner());
+
+      // C++ gets its own copy, so Ruby still owns the original
+      Intrinsic_T& instance = detail::unwrapReference<Intrinsic_T>(value, Data_Type<Intrinsic_T>::ruby_data_type(), false);
 
       if constexpr (std::is_constructible_v<T, T> && !std::is_convertible_v<T, T>)
       {
@@ -493,7 +495,8 @@ namespace Rice::detail
     {
       using Intrinsic_T = intrinsic_type<T>;
 
-      Intrinsic_T& object = detail::unwrapReference<Intrinsic_T>(value, Data_Type<Intrinsic_T>::ruby_data_type(), this->arg_ && this->arg_->isOwner());
+      // C++ moves the contents, so Ruby still owns the object
+      Intrinsic_T& object = detail::unwrapReference<Intrinsic_T>(value, Data_Type<Intrinsic_T>::ruby_data_type(), false);
       return std::move(object);
     }
 

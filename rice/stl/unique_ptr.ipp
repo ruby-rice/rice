@@ -102,7 +102,7 @@ namespace Rice::detail
 
     std::unique_ptr<T> convert(VALUE value)
     {
-      std::unique_ptr<T>* result = detail::unwrap<std::unique_ptr<T>>(value, Data_Type<std::unique_ptr<T>>::ruby_data_type(), this->arg_ && this->arg_->isOwner());
+      std::unique_ptr<T>* result = detail::unwrap<std::unique_ptr<T>>(value, Data_Type<std::unique_ptr<T>>::ruby_data_type(), false);
       // The reason we need this overriden From_Ruby is to do this std::move.
       return std::move(*result);
     }

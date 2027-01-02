@@ -49,6 +49,7 @@ This release fixes many crashes, memory leaks and object lifetime bugs. A few me
 * Fix creating a `Buffer<std::string*>` from an array
 * Fix marking objects whose class is no longer bound
 * Fix `std::unique_ptr#reset`, which freed the object twice
+* Raise an `ArgumentError` when an object is given to C++ twice. Previously it was freed twice (#495)
 * Fix writing to destroyed `Data_Type` instances
 
 ### Memory Leaks
