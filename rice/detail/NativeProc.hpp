@@ -31,7 +31,7 @@ namespace Rice::detail
     VALUE returnKlass() override;
 
   private:
-    static VALUE finalizerCallback(VALUE yielded_arg, VALUE callback_arg, int argc, const VALUE* argv, VALUE blockarg);
+    static rb_data_type_t* rubyDataType();
 
     // Convert Ruby values to C++ values
     template<typename std::size_t...I>

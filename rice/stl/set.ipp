@@ -313,7 +313,6 @@ namespace Rice
     template<typename T>
     std::set<T> toSet(VALUE rubySet)
     {
-      using Function_T = VALUE(*)(VALUE, ID, int, const VALUE*, rb_block_call_func_t, VALUE);
       static Identifier identifier("each");
 
       std::set<T> result;
@@ -323,12 +322,9 @@ namespace Rice
         return Qnil;
       };
       
-      using Proc_T = decltype(block);
-      using NativeProc_T = NativeProc<Proc_T>;
-      std::unique_ptr<NativeProc_T> proc(NativeProc_T::define(std::forward<Proc_T>(block)));
+      VALUE proc = NativeProc<decltype(block)>::createRubyProc(std::move(block));
+      detail::protect(rb_funcall_with_block, rubySet, identifier.id(), 0, (const VALUE*)nullptr, proc);
 
-      detail::protect<Function_T>(rb_block_call, rubySet, identifier.id(), 0, nullptr, NativeProc_T::resolve, (VALUE)proc.get());
-      
       return result;
     }
 

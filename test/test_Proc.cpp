@@ -108,3 +108,31 @@ TESTCASE(SquareWithProc)
   Object result = m.module_eval(code);
   ASSERT_EQUAL(16, detail::From_Ruby<int>().convert(result));
 }
+
+namespace
+{
+  int(*getSquare())(int)
+  {
+    return square;
+  }
+}
+
+TESTCASE(CopiedProc)
+{
+  Module m = define_module("TestingCopiedProc");
+  m.define_module_function("get_square", &getSquare);
+
+  std::string code = R"(
+    def self.copies
+      1000.times.map { get_square.dup }
+    end
+
+    procs = copies
+    3.times { GC.start }
+    1000.times { get_square }
+    procs.sum { |copy| copy.call(3) }
+  )";
+
+  Object result = m.module_eval(code);
+  ASSERT_EQUAL(9000, detail::From_Ruby<int>().convert(result));
+}
