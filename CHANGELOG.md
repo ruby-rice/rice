@@ -42,6 +42,7 @@ This release fixes many crashes, memory leaks and object lifetime bugs. A few me
 * Fix `size` on enumerators of subclasses
 * Fix passing built-in Ruby objects, such as a `Thread`, to `void*` parameters
 * Fix functions that use `NoGVL()` and throw an exception
+* Fix calling a `std::function` that was created in Ruby and is stored by C++ (#496)
 * Fix callbacks that use enums, `long` or `short`. Callbacks that use unsupported types now raise an exception
 * Fix converting a null `std::string*`. It is now `nil`
 * Fix passing empty smart pointers to methods that take a reference or value. It now raises an `ArgumentError`
