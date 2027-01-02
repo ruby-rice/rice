@@ -114,3 +114,47 @@ TESTCASE(TupleFromRuby)
   Object result = m.module_eval(code);
   ASSERT_EQUAL(Qtrue, result.value());
 }
+
+namespace
+{
+  class Planet
+  {
+  public:
+    ~Planet() { destroyed++; }
+
+    static inline int destroyed = 0;
+  };
+
+  std::tuple<Planet*, int> borrowPlanet()
+  {
+    static Planet planet;
+    return { &planet, 1 };
+  }
+
+  std::tuple<Planet*, int> createPlanet()
+  {
+    return { new Planet(), 1 };
+  }
+}
+
+TESTCASE(TuplePointerOwnership)
+{
+  define_class<Planet>("Planet");
+
+  Module m = define_module("TupleTesting");
+  m.define_module_function("borrow_planet", &borrowPlanet);
+  m.define_module_function("create_planet", &createPlanet, Return().takeOwnership());
+
+  m.module_eval(R"(
+    100.times { borrow_planet }
+    3.times { GC.start }
+  )");
+  ASSERT_EQUAL(0, Planet::destroyed);
+
+  // A few planets can stay alive because there are still references to them on the stack
+  m.module_eval(R"(
+    100.times { create_planet }
+    3.times { GC.start }
+  )");
+  ASSERT((Planet::destroyed > 90));
+}
