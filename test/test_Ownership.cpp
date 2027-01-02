@@ -600,3 +600,37 @@ TESTCASE(AbstractVirtualDestructor)
 
   ASSERT_EQUAL(1, AbstractVirtualDtor::destructorCalls);
 }
+
+TESTCASE(TransferPointerToCppTwice)
+{
+  Module m = define_module("TestingModule");
+
+  std::string code = R"(
+    factory = Factory.new
+    my_class = MyCopyableClass.new
+    factory.transfer_pointer_to_cpp(my_class)
+    factory.transfer_pointer_to_cpp(my_class)
+  )";
+
+  ASSERT_EXCEPTION_CHECK(
+    Exception,
+    m.module_eval(code),
+    ASSERT_EQUAL("ownership of this MyCopyableClass was already given to C++", ex.what())
+  );
+}
+
+TESTCASE(TransferValueToCpp)
+{
+  Module m = define_module("TestingModule");
+
+  std::string code = R"(
+    factory = Factory.new
+    factory.transfer_pointer_to_cpp(factory.value)
+  )";
+
+  ASSERT_EXCEPTION_CHECK(
+    Exception,
+    m.module_eval(code),
+    ASSERT_EQUAL("cannot give ownership of this MyCopyableClass to C++ because it is stored inside the Ruby object", ex.what())
+  );
+}

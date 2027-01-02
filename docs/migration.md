@@ -83,6 +83,17 @@ Ruby no longer takes ownership of a pointer returned in a `std::variant`. If Rub
 define_method("create", &Factory::create, Return().takeOwnership());
 ```
 
+### Giving ownership to C++
+
+Giving the same object to C++ twice, using an argument with `takeOwnership()`, now raises an `ArgumentError`. Previously the object was freed twice. Creating a `std::shared_ptr` or `std::unique_ptr` from an object also gives it to C++:
+
+```ruby
+pointer = Std::SharedPtr≺MyClass≻.new(my_object)
+pointer = Std::SharedPtr≺MyClass≻.new(my_object)  # => ArgumentError
+```
+
+Objects that C++ returned by value are stored inside the Ruby object, so they cannot be given to C++ either.
+
 ## Version 4.10 to 4.11
 
 Version 4.11 introduces several breaking changes in instance tracking and the C++ API wrappers.

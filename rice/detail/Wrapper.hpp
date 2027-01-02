@@ -28,7 +28,8 @@ namespace Rice::detail
     void addKeepAlive(VALUE value);
     const std::vector<VALUE>& getKeepAlive() const;
     void setKeepAlive(const std::vector<VALUE>& keepAlive);
-    void setOwner(bool value);
+    // Gives ownership of the C++ object to C++. Raises an exception if that would free it twice.
+    virtual void release();
 
   protected:
     // Returns data, or if it is a smart pointer the object it manages, depending on the requested type
@@ -40,6 +41,7 @@ namespace Rice::detail
 
     rb_data_type_t* rb_data_type_;
     bool isOwner_ = false;
+    bool isReleased_ = false;
     bool isConst_ = false;
 
   private:
@@ -58,6 +60,7 @@ namespace Rice::detail
     ~Wrapper() = default;
     void* get(rb_data_type_t* requestedType) override;
     bool isManaging(rb_data_type_t* requestedType) override;
+    void release() override;
 
   private:
     T data_;
