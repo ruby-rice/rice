@@ -589,6 +589,65 @@ TESTCASE(update_pointer_of_objects)
   ASSERT_EQUAL(9, detail::From_Ruby<int>().convert(result));
 }
 
+namespace
+{
+  // Keeps track of how many instances have not been freed
+  class CountedBuf
+  {
+  public:
+    static inline int count = 0;
+
+    CountedBuf() { count++; }
+    CountedBuf(const CountedBuf&) { count++; }
+    CountedBuf& operator=(const CountedBuf&) = default;
+    ~CountedBuf() { count--; }
+  };
+}
+
+TESTCASE(FreesObjects)
+{
+  define_class<CountedBuf>("CountedBuf").
+    define_constructor(Constructor<CountedBuf>());
+  define_buffer<CountedBuf>();
+
+  Module m = define_module("Testing");
+  std::string code = R"(
+    200.times { Rice::Buffer≺AnonymousNamespace꞉꞉CountedBuf≻.new([CountedBuf.new, CountedBuf.new]) }
+    3.times { GC.start }
+  )";
+  m.module_eval(code);
+  ASSERT((CountedBuf::count < 50));
+
+  // Only the first object is copied before the exception
+  code = R"(
+    200.times do
+      Rice::Buffer≺AnonymousNamespace꞉꞉CountedBuf≻.new([CountedBuf.new, "a string"])
+    rescue => error
+      error
+    end
+    3.times { GC.start }
+  )";
+  m.module_eval(code);
+  ASSERT((CountedBuf::count < 50));
+}
+
+TESTCASE(MoveAssignmentFreesObjects)
+{
+  define_class<CountedBuf>("CountedBuf").
+    define_constructor(Constructor<CountedBuf>());
+
+  Module m = define_module("Testing");
+  Array array = m.module_eval("3.times.map { CountedBuf.new }");
+  int before = CountedBuf::count;
+  {
+    Buffer<CountedBuf> buffer(array.value());
+    buffer = Buffer<CountedBuf>(array.value());
+    ASSERT_EQUAL(3u, buffer.size());
+    ASSERT_EQUAL(before + 3, CountedBuf::count);
+  }
+  ASSERT_EQUAL(before, CountedBuf::count);
+}
+
 TESTCASE(array_of_const_objects)
 {
   define_buffer<const MyClassBuf*>();
