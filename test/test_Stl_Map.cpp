@@ -1036,3 +1036,15 @@ TESTCASE(PointerKeysFromHash)
   Object sum = m.module_eval("Testing.sum_songs({ Song.new => 2, Song.new => 3 })");
   ASSERT_EQUAL(5, detail::From_Ruby<int>().convert(sum));
 }
+
+TESTCASE(NilPointer)
+{
+  Module m = define_module("TestingNilMap");
+  m.define_module_function("size", [](std::map<std::string, int>* collection) -> int
+  {
+    return collection ? (int)collection->size() : -1;
+  });
+
+  Array result = m.module_eval(R"([size(nil), size({"one" => 1, "two" => 2})])");
+  ASSERT_EQUAL("[-1, 2]", result.inspect().c_str());
+}

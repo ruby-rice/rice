@@ -1131,3 +1131,15 @@ TESTCASE(MergeKeepsElementsAlive)
     ASSERT_EQUAL(0, detail::From_Ruby<int>().convert(freed));
   }
 }
+
+TESTCASE(NilPointer)
+{
+  Module m = define_module("TestingNilSet");
+  m.define_module_function("size", [](std::set<int>* collection) -> int
+  {
+    return collection ? (int)collection->size() : -1;
+  });
+
+  Array result = m.module_eval(R"([size(nil), size(Set[1, 2])])");
+  ASSERT_EQUAL("[-1, 2]", result.inspect().c_str());
+}

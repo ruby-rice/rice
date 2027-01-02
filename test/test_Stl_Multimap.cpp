@@ -818,3 +818,15 @@ TESTCASE(Count)
   Array result = m.module_eval(code);
   ASSERT_EQUAL("[3, 2, 0]", result.inspect().str());
 }
+
+TESTCASE(NilPointer)
+{
+  Module m = define_module("TestingNilMultimap");
+  m.define_module_function("size", [](std::multimap<std::string, int>* collection) -> int
+  {
+    return collection ? (int)collection->size() : -1;
+  });
+
+  Array result = m.module_eval(R"([size(nil), size({"one" => 1, "two" => 2})])");
+  ASSERT_EQUAL("[-1, 2]", result.inspect().c_str());
+}
