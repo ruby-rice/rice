@@ -145,7 +145,7 @@ intVector.push_back(3)
 enumerator = intVector.each
 
 # Now  use it
-enumerator.map |i|
+enumerator.map do |i|
   i * 2
 end
 ```

@@ -14,55 +14,85 @@ end
 enumerator = a.each
 
 # Now use it
-enumerator.map |i|
+enumerator.map do |i|
   i * 2
 end
 ```
 
 Rice has built-in support to returning enumerators for STL containers such as [std::vector](../stl/vector.md), [std::map](../stl/map.md) and [std::unordered_map](../stl/unordered_map.md).
 
-Implementing enumerators is tricky - and in fact requires a number of Rice features. So let's take a look at how enumerator support is implemented for std::vector.
+You can add the same support to your own classes with `define_iterator`:
+
+```cpp
+define_class<Container>("Container")
+  .define_iterator(&Container::begin, &Container::end);
+```
+
+See [Iterators](../bindings/iterators.md) for how to use it. The rest of this page explains how it works.
 
 ## Implementation
 
-Let's start with looking at the code:
+`define_iterator` creates a `NativeIterator`, which stores pointers to the `begin` and `end` methods. Each time Ruby calls `each`, it checks if there is a block:
 
-```cpp
-define_method("each", [](T& vector) -> const std::variant<std::reference_wrapper<T>, Object>
-{
-  if (!rb_block_given_p())
-  {
-    auto rb_size_function = [](VALUE recv, VALUE argv, VALUE eobj) -> VALUE
-    {
-      T* receiver = Data_Object<T>::from_ruby(recv);
-      return detail::To_Ruby<size_t>().convert(receiver->size());
-    };
+```mermaid
+flowchart TD
+    each["container.each"] --> block{"Is there a block?"}
+    block -- no --> enumerator["Create an Enumerator and return it"]
+    block -- yes --> begin["Call begin() and end()"]
+    begin --> done{"it == end?"}
+    done -- no --> convert["Convert *it with To_Ruby"]
+    convert --> keep["Keep the container alive as long as the element"]
+    keep --> yield["Yield the element to the block"]
+    yield -- "++it" --> done
+    done -- yes --> self["Return self"]
 
-    return rb_enumeratorize_with_size(detail::selfThread, Identifier("each").to_sym(), 0, nullptr, rb_size_function);
-  }
-
-  for (Value_T& item : vector)
-  {
-    VALUE element = detail::To_Ruby<Value_T>().convert(item);
-    detail::protect(rb_yield, element);
-  }
-
-  return std::ref(vector);
-});
+    class each,yield,enumerator,self ruby
+    class convert,keep rice
+    class begin cpp
+    classDef ruby fill:#B3282D,stroke:#7A1B1F,color:#fff
+    classDef rice fill:#546E7A,stroke:#37474F,color:#fff
+    classDef cpp fill:#00599C,stroke:#003B66,color:#fff
 ```
-
-## Method Signature
-
-Rice defines an each method to support Ruby's enumerable module. The vector is passed by reference to avoid a copy. The return type is a std::variant because the method can either return a Ruby enumerator or the vector.
 
 ## Creating an Enumerator
 
-If a block is not provided, the method returns an enumerator using rb_enumeratorize_with_size.
+If there is no block, then Rice creates an enumerator by calling Ruby's `rb_enumeratorize_with_size`. The enumerator remembers the container and the name of the method. It does not iterate until Ruby asks it to, and then it calls the same method again, but this time with a block:
+
+```mermaid
+sequenceDiagram
+    participant Ruby as Ruby code
+    participant Enum as Enumerator
+    participant Iter as NativeIterator
+    participant Cpp as C++ container
+
+    Ruby->>Iter: container.each
+    Iter-->>Ruby: enumerator
+    Ruby->>Enum: enumerator.map { ... }
+    Enum->>Iter: container.each { ... }
+    Iter->>Cpp: begin(), end()
+    loop each element
+        Iter->>Enum: yield element
+        Enum->>Ruby: yield element
+    end
+    Ruby->>Enum: enumerator.size
+    Enum->>Iter: size function
+    Iter->>Cpp: std::distance(begin(), end())
+    Iter-->>Ruby: number of elements
+```
+
+The size function is a plain C function pointer, so it cannot capture the `NativeIterator` that created the enumerator. Instead, Rice stores the Ruby class and method ID in hidden attributes on the enumerator, and the size function uses them to find the `NativeIterator` in the [NativeRegistry](registries.md#nativeregistry). The names of the attributes do not start with `@`, so Ruby code cannot see them.
 
 ## Yielding to a Block
 
-The code iterates over each item by reference, wraps it in a Ruby object, and yields it to the block.
+Rice converts each element using the iterator's `reference` type. If the iterator returns a reference, then the element is not copied. Instead, the Ruby object refers to the element inside the container, and keeps the container alive so that the element is not freed while Ruby is using it.
+
+The block may raise an exception or use `break`, so the element is yielded using [detail::protect](exceptions.md#from-ruby-to-c).
 
 ## Returning Self
 
-Returns a reference to the vector wrapped in std::reference_wrapper to enable method chaining.
+After the last element, `each` returns `self`, just like `Array#each`. That enables method chaining.
+
+## See Also
+
+- [Iterators](../bindings/iterators.md) - How to define iterators
+- [Method Binding](method_binding.md) - How Ruby calls a `NativeIterator`

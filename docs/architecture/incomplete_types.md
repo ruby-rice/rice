@@ -117,7 +117,7 @@ If you try to use an incomplete type without registering it, Rice will raise a R
 define_global_function("create_handle", &createHandle);
 
 // Calling from Ruby will raise:
-// Rice::Exception: Type is not registered with Rice: OpaqueHandle
+// ArgumentError: Type is not registered with Rice: OpaqueHandle
 ```
 
 Always register incomplete types with `define_class` before wrapping functions that use them.
@@ -175,6 +175,27 @@ Rice handles incomplete types by:
 
 Since Rice only stores pointers and never copies incomplete types by value, it doesn't need the complete type definition. The actual object lifetime is managed by the C++ code that owns it.
 
+Rice uses `is_complete_v<T>` at compile time to choose what it can do with a type:
+
+```mermaid
+flowchart TD
+    type["C++ type T"] --> complete{"is_complete_v#lt;T#gt;?"}
+    complete -- yes --> c1["Registered using typeid(T)"]
+    c1 --> c2["Returned objects can be copied, moved or referenced"]
+    c2 --> c3["Base class pointers are wrapped as the actual child class"]
+    c3 --> c4["Ruby can own and delete the object"]
+    complete -- no --> i1["Registered using typeid(T*)"]
+    i1 --> i2["Returned objects can only be referenced"]
+    i2 --> i3["Pointers are wrapped as the declared type"]
+    i3 --> i4["Ruby never deletes the object"]
+
+    class type cpp
+    class c1,c2,c3,c4,i1,i2,i3,i4 rice
+    classDef ruby fill:#B3282D,stroke:#7A1B1F,color:#fff
+    classDef rice fill:#546E7A,stroke:#37474F,color:#fff
+    classDef cpp fill:#00599C,stroke:#003B66,color:#fff
+```
+
 ## Limitations
 
 - Cannot create instances of incomplete types from Ruby (no constructor)
@@ -206,8 +227,11 @@ Rice's `define_shared_ptr<T>()` function uses `is_complete_v<T>` to detect incom
 // From rice/stl/shared_ptr.ipp
 if constexpr (detail::is_complete_v<T> && !std::is_void_v<T>)
 {
-    result.define_constructor(Constructor<SharedPtr_T, T*>(),
-        Arg("value").takeOwnership());
+  // is_abstract_v requires a complete type, so it must be nested inside the is_complete_v check
+  if constexpr (!std::is_abstract_v<T>)
+  {
+    result.define_constructor(Constructor<SharedPtr_T, typename SharedPtr_T::element_type*>(), Arg("value").takeOwnership());
+  }
 }
 ```
 

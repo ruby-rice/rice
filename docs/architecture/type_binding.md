@@ -23,34 +23,62 @@ Rice creates a Ruby class and registers the binding in the `TypeRegistry`. This 
 
 `Data_Type<T>` inherits from `Class`, which inherits from `Module`:
 
-```
-Module
-  |
-  +-- Class
-        |
-        +-- Data_Type<T>
+```mermaid
+classDiagram
+    direction LR
+    Object <|-- Module
+    Module <|-- Class
+    Class <|-- Data_Type~T~
+    Data_Type~T~ <|-- Enum~T~
 ```
 
 This means `Data_Type<T>` has access to all module/class methods like `define_method`, `define_singleton_method`, `include_module`, etc.
 
 ### One-Time Binding
 
-Each C++ type can only be bound once. Attempting to bind the same type twice raises an error:
+Each C++ type is bound to one Ruby class. If you define the same type again, Rice returns the class that already exists. If the second name is different, then it becomes another name for the same class:
 
 ```cpp
-define_class<Foo>("Foo");   // OK
-define_class<Foo>("Bar");   // Error! Foo already bound
+define_class<Foo>("Foo");   // Creates the Ruby class Foo
+define_class<Foo>("Bar");   // Does not create a class. Bar is now the same class as Foo
 ```
 
-This is enforced by static class members that track binding state.
+Rice stores the Ruby class and its `rb_data_type_t` in static members of `Data_Type<T>`.
+
+## Creating Objects
+
+Ruby creates an object in two steps, and the C++ object only exists after the second one. `define_constructor` sets up both:
+
+```mermaid
+sequenceDiagram
+    participant Ruby as Ruby code
+    participant Alloc as default_allocation_func
+    participant Con as Constructor#lt;MyClass#gt;
+    participant Reg as InstanceRegistry
+
+    Ruby->>Alloc: MyClass.new(42)
+    Note over Alloc: TypedData_Wrap_Struct<br/>without a C++ object
+    Alloc-->>Ruby: empty Ruby object
+    Ruby->>Con: initialize(42)
+    Note over Con: new MyClass(42)
+    Note over Con: Store it in a Wrapper#lt;MyClass*#gt;<br/>that is owned by Ruby
+    Con->>Reg: add
+    Con-->>Ruby: done
+```
+
+If a Ruby subclass overrides `initialize` and does not call `super`, then the second step never happens. Rice detects that and raises an exception the first time the object is used.
 
 ## Wrapper<T>
 
 When a C++ object is returned to Ruby, it must be stored in a way Ruby's garbage collector can manage. `Wrapper<T>` handles this.
 
+![A Ruby object refers to its class, its rb_data_type_t and its Wrapper. The Wrapper refers to the C++ object and to other Ruby objects that it keeps alive.](../assets/architecture/wrapped_object.svg)
+
 ### Template Specializations
 
 Different specializations handle different storage needs:
+
+![Wrapper of T contains the C++ object. Wrapper of T pointer points to an object that Ruby deletes if it is the owner. Wrapper of T reference refers to an object that Ruby never deletes.](../assets/architecture/wrapper_storage.svg)
 
 **Value types** (`Wrapper<T>`)
 
@@ -68,8 +96,7 @@ class Wrapper : public WrapperBase
 template <typename T>
 class Wrapper<T*> : public WrapperBase
 {
-  T* data_;      // Stores pointer
-  bool isOwner_; // Tracks ownership for deletion
+  T* data_;  // Stores pointer, WrapperBase::isOwner_ tracks ownership
 };
 ```
 
@@ -83,6 +110,39 @@ class Wrapper<T&> : public WrapperBase
 };
 ```
 
+There are also specializations for `T**` and for [smart pointers](smart_pointers.md).
+
+### Choosing a Wrapper
+
+`detail::wrap` picks the specialization based on what the C++ method returns and who owns it:
+
+```mermaid
+flowchart TD
+    start["C++ returns an object"] --> kind{"How?"}
+    kind -- "T*" --> lookupP{"Already in the InstanceRegistry?"}
+    kind -- "T&" --> owner{"Return().takeOwnership()?"}
+    kind -- "T" --> copy
+    owner -- yes --> copy{"Can T be copied?"}
+    owner -- no --> lookupR{"Already in the InstanceRegistry?"}
+    lookupP -- yes --> existing["Return the existing Ruby object"]
+    lookupR -- yes --> existing
+    lookupP -- no --> pointer["Wrapper#lt;T*#gt;"]
+    lookupR -- no --> reference["Wrapper#lt;T&#gt;"]
+    copy -- yes --> value["Wrapper#lt;T#gt;<br/>holds a copy"]
+    copy -- "no, move it" --> moved["Wrapper#lt;T#gt;<br/>holds the moved object"]
+
+    class start cpp
+    class existing ruby
+    class pointer,reference,value,moved rice
+    classDef ruby fill:#B3282D,stroke:#7A1B1F,color:#fff
+    classDef rice fill:#546E7A,stroke:#37474F,color:#fff
+    classDef cpp fill:#00599C,stroke:#003B66,color:#fff
+```
+
+By default, the [InstanceRegistry](registries.md#instanceregistry) only tracks C++ objects that Ruby owns, so a pointer or reference to an object that C++ owns gets a new Ruby object each time.
+
+An [incomplete type](incomplete_types.md) can be neither copied nor moved, so a reference to one always uses `Wrapper<T&>`.
+
 ### Ownership
 
 The `isOwner_` flag determines whether the wrapper deletes the C++ object when Ruby garbage collects it:
@@ -93,9 +153,9 @@ The `isOwner_` flag determines whether the wrapper deletes the C++ object when R
 Ownership rules:
 
 - Objects created via Ruby constructors are owned
-- Objects returned by value are owned (moved into wrapper)
+- Objects returned by value are owned (copied or moved into the wrapper)
 - Objects returned by pointer: controlled by `Return().takeOwnership()`
-- Objects returned by reference are never owned
+- Objects returned by reference are not owned, unless `Return().takeOwnership()` tells Rice to make a copy
 
 ## Ruby Integration
 
@@ -120,9 +180,23 @@ rb_data_type_t rb_data_type = {
 
 **size callback**: Reports memory usage for Ruby's memory profiling.
 
+The diagram below shows the life of a Ruby object that owns its C++ object:
+
+```mermaid
+stateDiagram-v2
+    direction LR
+    [*] --> Empty: allocate
+    Empty --> Live: initialize creates<br/>the C++ object
+    Live --> Live: GC mark calls dmark<br/>on reachable objects
+    Live --> Freed: unreachable, GC calls dfree
+    Freed --> [*]: Wrapper deletes<br/>the C++ object
+```
+
 ### Keep Alive
 
-Sometimes a C++ object holds references to Ruby objects that must not be collected. The `keepAlive_` mechanism handles this:
+Sometimes a C++ object refers to another C++ object that belongs to a Ruby object. Ruby does not know that, so it could free the second object too early. The `keepAlive_` list tells it:
+
+![The Ruby container's wrapper lists the Ruby listener in keepAlive_, so the listener's C++ object is not freed while the C++ container still points to it.](../assets/architecture/keep_alive.svg)
 
 ```cpp
 class WrapperBase
@@ -134,7 +208,10 @@ class WrapperBase
 };
 ```
 
-This is used by the `Return().keepAlive()` feature to prevent Ruby arguments from being collected while the C++ object references them.
+The list is filled in two cases:
+
+- `Arg("listener").keepAlive()` adds the argument to the list of `self`, so the argument lives at least as long as `self`. This is the case shown above.
+- `Return().keepAlive()` adds `self` to the list of the returned object, so `self` lives at least as long as the returned object.
 
 ## See Also
 

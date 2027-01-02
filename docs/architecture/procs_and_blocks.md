@@ -5,6 +5,29 @@ Rice provides bidirectional support for Ruby procs/blocks and C++ function point
 1. **C++ to Ruby**: Wrapping C++ function pointers as Ruby procs
 2. **Ruby to C++**: Passing Ruby blocks/procs to C++ code
 
+```mermaid
+flowchart LR
+    subgraph toRuby["C++ to Ruby"]
+        direction LR
+        fp["Function pointer"] --> np["NativeProc"] --> proc1["Ruby proc"]
+    end
+    subgraph toCpp["Ruby to C++"]
+        direction LR
+        proc2["Ruby proc or block"]
+        proc2 -- "Arg.setValue()" --> value["VALUE"]
+        proc2 --> lambda["Lambda that<br/>holds a Pin"] --> function["std::function"]
+        proc2 --> nc["NativeCallback"] --> callback["Function pointer"]
+    end
+    toRuby ~~~ toCpp
+
+    class proc1,proc2 ruby
+    class np,lambda,nc rice
+    class fp,value,function,callback cpp
+    classDef ruby fill:#B3282D,stroke:#7A1B1F,color:#fff
+    classDef rice fill:#546E7A,stroke:#37474F,color:#fff
+    classDef cpp fill:#00599C,stroke:#003B66,color:#fff
+```
+
 ## C++ Function Pointers to Ruby Procs
 
 When a C++ function returns a function pointer, Rice automatically wraps it as a Ruby `Proc`.
@@ -54,11 +77,23 @@ class To_Ruby<Return_T(*)(Parameter_Ts...)>
 2. Wraps it in a Ruby proc via `rb_proc_new`
 3. Attaches a finalizer to clean up the `NativeProc` when the Ruby proc is garbage collected
 
-When Ruby invokes the proc, `NativeProc::resolve` is called which:
+When Ruby invokes the proc, `NativeProc::resolve` is called:
 
-1. Converts Ruby arguments to C++ types
-2. Calls the stored function pointer
-3. Converts the return value back to Ruby
+```mermaid
+sequenceDiagram
+    participant Ruby as Ruby code
+    participant Proc as Ruby proc
+    participant Native as NativeProc
+    participant Cpp as square
+
+    Ruby->>Proc: call(9)
+    Proc->>Native: resolve
+    Note over Native: From_Ruby#lt;int#gt;
+    Native->>Cpp: square(9)
+    Cpp-->>Native: 81
+    Note over Native: To_Ruby#lt;int#gt;
+    Native-->>Ruby: 81
+```
 
 ## Ruby Blocks and Procs to C++
 
@@ -140,7 +175,40 @@ Rice synthesizes a C++ lambda that:
 The captured `Pin` keeps the Ruby proc alive for as long as the synthesized
 `std::function` exists.
 
+```mermaid
+sequenceDiagram
+    participant Ruby as Ruby proc
+    participant Lambda as std::function
+    participant Cpp as invokeFunction
+
+    Cpp->>Lambda: func(5, 3)
+    Note over Lambda: To_Ruby#lt;int#gt; for each argument
+    Lambda->>Ruby: call(5, 3)
+    Ruby-->>Lambda: 15
+    Note over Lambda: From_Ruby#lt;int#gt;
+    Lambda-->>Cpp: 15
+```
+
 ## Callbacks
+
+A C++ function can also take a plain function pointer, which cannot store which Ruby proc to call. Rice creates a `NativeCallback` that stores the proc, and gives C++ a function pointer that leads to it:
+
+```mermaid
+flowchart TD
+    proc["Ruby proc"] --> ffi{"Is Rice built with libffi?"}
+    ffi -- yes --> closure["Create a new C function for each proc"]
+    ffi -- no --> static["Use one C function for each callback type"]
+    closure --> many["Many procs of the same type can be used at once"]
+    static --> one["Only the last proc of each type is called"]
+
+    class proc ruby
+    class closure,static rice
+    classDef ruby fill:#B3282D,stroke:#7A1B1F,color:#fff
+    classDef rice fill:#546E7A,stroke:#37474F,color:#fff
+    classDef cpp fill:#00599C,stroke:#003B66,color:#fff
+```
+
+Rice does not know when C++ stops using the function pointer, so a `NativeCallback` and its proc are never freed.
 
 For more complex callback scenarios where C++ code stores and later invokes Ruby procs (such as event handlers or async callbacks), see the [Callbacks](../bindings/callbacks.md) documentation. This covers:
 

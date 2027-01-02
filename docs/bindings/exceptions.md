@@ -17,7 +17,7 @@ The mapping of C++ exceptions to Ruby exceptions is summarized in the table belo
 | `std::exception`                          | `RuntimeError`    |
 | `std::invalid_argument`                   | `ArgumentError`   |
 | `std::filesystem::filesystem_error`       | `IOError`         |
-| `std::length_error`                       | `RuntimeError`    |
+| `std::length_error`                       | `IndexError`      |
 | `std::out_of_range`                       | `IndexError`      |
 | `std::overflow_error`                     | `RangeError`      |
 | `std::range_error`                        | `RangeError`      |
