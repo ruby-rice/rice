@@ -51,6 +51,9 @@ namespace Rice
   private:
     void define_methods(Data_Type<Enum_T> klass);
 
+    // Converts an enum or integer. Returns nothing for other types, since they can't be compared to an enum.
+    static std::optional<Enum_T> comparable(VALUE value);
+
     static inline std::map<Enum_T, std::string> valuesToNames_;
   };
 
