@@ -2,7 +2,7 @@
 
 ## 4.13.0 (Unreleased)
 
-This release fixes many crashes, memory leaks and object lifetime bugs. A few methods behave differently, so please see the [migration guide](docs/migration.md).
+This release fixes many crashes, memory leaks and object lifetime bugs. A few methods behave differently, so please see the [migration guide](https://ruby-rice.github.io/rice/migration/).
 
 ### Ruby and Compiler Support
 

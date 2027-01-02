@@ -4,7 +4,24 @@ This document explains how Rice resolves C++ method and constructor overloads wh
 
 ## Overview
 
-When a C++ class has multiple methods with the same name but different parameter types (overloads), Rice must determine which one to call based on the Ruby arguments provided. Rice uses a numeric scoring system where each overload receives a score from 0.0 to 1.0, and the highest-scoring overload is selected.
+When a C++ class has multiple methods with the same name but different parameter types (overloads), Rice must determine which one to call based on the Ruby arguments provided. Rice uses a numeric scoring system where each overload receives a score from 0.0 to 1.0, and the highest-scoring overload is selected:
+
+```mermaid
+flowchart LR
+    request["foo(42)"] --> a["foo(int)"] --> sa["0.49"]
+    request --> b["foo(double)"] --> sb["0.42"]
+    request --> c["foo(std::string)"] --> sc["0.0"]
+    sa --> best["Call foo(int)"]
+
+    class request ruby
+    class sa,sb,sc rice
+    class a,b,c,best cpp
+    classDef ruby fill:#B3282D,stroke:#7A1B1F,color:#fff
+    classDef rice fill:#546E7A,stroke:#37474F,color:#fff
+    classDef cpp fill:#00599C,stroke:#003B66,color:#fff
+```
+
+If a method is not overloaded, then there is nothing to choose from and Rice skips scoring.
 
 ## Scoring Constants
 
@@ -29,7 +46,8 @@ Ruby numeric types have precision defined in terms of bits:
 
 | Ruby Type               | Precision Bits  | Notes                       |
 |-------------------------|-----------------|-----------------------------|
-| Integer (Fixnum/Bignum) | 63              | Same as C++ long long       |
+| Integer (Fixnum)        | 63              | Same as C++ long long       |
+| Integer (Bignum)        | Actual size     | Number of bits in the value |
 | Float                   | 53              | Same as C++ double mantissa |
 
 C++ types use `std::numeric_limits<T>::digits`:
@@ -59,6 +77,8 @@ When converting within the same numeric domain (integer-to-integer or float-to-f
 **Widening conversion (target >= source bits):** Score = 1.0
 
 **Narrowing conversion (target < source bits):** Score = targetBits / sourceBits
+
+A Ruby integer that is too large to be a Fixnum cannot be narrowed to an integer type, so in that case the score is 0.0.
 
 Example: Ruby Integer (63 bits) to C++ short (15 bits)
 ```
@@ -154,7 +174,7 @@ The following table shows conversion scores for all Ruby-to-C++ type combination
 | float              | 24   |      |       |     |        | 0.19 = 24/63×0.5 |   0.45 = 24/53   |
 | double             | 53   |      |       |     |        | 0.42 = 53/63×0.5 |   1.0 = 53/53    |
 
-\* `long` is platform-dependent. On 64-bit systems: `long` = 63 bits, `unsigned long` = 64 bits.
+\* `long` is platform-dependent. The table shows Windows. On 64-bit Linux and macOS, `long` has 63 bits and `unsigned long` has 64 bits.
 
 **Score formulas:**
 - **Integer → signed integer**: `targetBits / 63` (narrowing) or `1.0` (widening)
@@ -186,6 +206,26 @@ Where:
 - `parameterMatch` is the penalty for default parameters (0.99 per default)
 
 Using the minimum ensures that one bad match cannot be hidden by good matches elsewhere.
+
+The diagram below shows how Rice scores one overload:
+
+```mermaid
+flowchart TD
+    start["Overload"] --> many{"Too many arguments?"}
+    many -- yes --> zero["Score = 0.0"]
+    many -- no --> missing{"Is a parameter without a default value missing?"}
+    missing -- yes --> zero
+    missing -- no --> scores["Score each argument that was passed"]
+    scores --> min["Take the lowest score"]
+    min --> defaults["Multiply by 0.99 for each default value that is used"]
+    defaults --> final["Final score"]
+
+    class start cpp
+    class zero,scores,min,defaults,final rice
+    classDef ruby fill:#B3282D,stroke:#7A1B1F,color:#fff
+    classDef rice fill:#546E7A,stroke:#37474F,color:#fff
+    classDef cpp fill:#00599C,stroke:#003B66,color:#fff
+```
 
 ## Const Correctness
 
@@ -229,6 +269,23 @@ consumer = Consumer.new(source)
 Rice will prefer `Consumer(const Source&)` over `Consumer(Source&&)` because `source` already wraps a live
 C++ object and should be borrowed rather than consumed.
 
+```mermaid
+flowchart TD
+    wrapped["Wrapped Ruby object"] --> const{"Is it const, and the parameter is not?"}
+    const -- yes --> none["0.0"]
+    const -- no --> rvalue{"Is the parameter T&&?"}
+    rvalue -- yes --> r["0.98"]
+    rvalue -- no --> mismatch{"Is the parameter const, but the object is not?"}
+    mismatch -- yes --> c["0.99"]
+    mismatch -- no --> exact["1.0"]
+
+    class wrapped ruby
+    class none,r,c,exact rice
+    classDef ruby fill:#B3282D,stroke:#7A1B1F,color:#fff
+    classDef rice fill:#546E7A,stroke:#37474F,color:#fff
+    classDef cpp fill:#00599C,stroke:#003B66,color:#fff
+```
+
 This penalty only applies to wrapped Ruby objects. If there is no borrowing overload available, `T&&`
 overloads remain callable, which allows move-only constructor and method parameters to continue working.
 
@@ -241,6 +298,8 @@ The resolution happens in `rice/detail/Native.ipp`:
 3. Overloads are sorted by score (highest first)
 4. The highest-scoring overload is selected
 5. If no overload scores above 0.0, an error is raised
+
+See [Method Binding](method_binding.md#method-resolution) for a diagram of the entire process.
 
 ## Examples
 
@@ -256,7 +315,7 @@ Called with Ruby Integer `foo(42)`:
 
 | Overload | Parameter Score | Final Score |
 |----------|-----------------|-------------|
-| foo(int) | 1.0 (exact) | 1.0 |
+| foo(int) | 0.49 (31/63) | 0.49 |
 | foo(double) | 0.42 (int to float) | 0.42 |
 
 Result: `foo(int)` is selected.
@@ -265,7 +324,7 @@ Called with Ruby Float `foo(3.14)`:
 
 | Overload | Parameter Score | Final Score |
 |----------|-----------------|-------------|
-| foo(int) | 0.5 (float to int) | 0.5 |
+| foo(int) | 0.29 (float to int) | 0.29 |
 | foo(double) | 1.0 (exact) | 1.0 |
 
 Result: `foo(double)` is selected.
@@ -282,8 +341,8 @@ Called with `bar(1)`:
 
 | Overload | Min Score | Param Match | Final Score |
 |----------|-----------|-------------|-------------|
-| bar(int) | 1.0 | 1.0 | 1.0 |
-| bar(int, int=0) | 1.0 | 0.99 | 0.99 |
+| bar(int) | 0.49 | 1.0 | 0.49 |
+| bar(int, int=0) | 0.49 | 0.99 | 0.487 |
 
 Result: `bar(int)` is selected because it has no defaults.
 
@@ -292,7 +351,7 @@ Called with `bar(1, 2)`:
 | Overload | Min Score | Param Match | Final Score |
 |----------|-----------|-------------|-------------|
 | bar(int) | N/A | N/A | 0.0 (too many args) |
-| bar(int, int=0) | 1.0 | 1.0 | 1.0 |
+| bar(int, int=0) | 0.49 | 1.0 | 0.49 |
 
 Result: `bar(int, int=0)` is selected.
 
@@ -315,7 +374,7 @@ Result: `baz(long long)` is selected because it can hold the full precision.
 
 ### Example 4: Mixed Arguments
 
-Given this C++ overload:
+Given these C++ overloads:
 ```cpp
 void qux(int a, double b);
 void qux(double a, int b);
@@ -325,8 +384,8 @@ Called with `qux(1, 2.0)` (Integer, Float):
 
 | Overload | Scores | Min Score | Final |
 |----------|--------|-----------|-------|
-| qux(int, double) | 1.0, 1.0 | 1.0 | 1.0 |
-| qux(double, int) | 0.42, 0.5 | 0.42 | 0.42 |
+| qux(int, double) | 0.49, 1.0 | 0.49 | 0.49 |
+| qux(double, int) | 0.42, 0.29 | 0.29 | 0.29 |
 
 Result: `qux(int, double)` is selected.
 
@@ -334,8 +393,8 @@ Called with `qux(1.0, 2)` (Float, Integer):
 
 | Overload | Scores | Min Score | Final |
 |----------|--------|-----------|-------|
-| qux(int, double) | 0.5, 0.42 | 0.42 | 0.42 |
-| qux(double, int) | 1.0, 1.0 | 1.0 | 1.0 |
+| qux(int, double) | 0.29, 0.42 | 0.29 | 0.29 |
+| qux(double, int) | 1.0, 0.49 | 0.49 | 0.49 |
 
 Result: `qux(double, int)` is selected.
 

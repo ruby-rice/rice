@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 250" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="15">
+  <title id="title">A wrapped smart pointer</title>
+  <desc id="desc">The wrapper stores a smart pointer and the types of both the smart pointer and the object it manages, so get can return either one.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#7D8790"/>
+    </marker>
+  </defs>
+  <rect x="20" y="90" width="210" height="40" rx="8" fill="#B3282D"/>
+  <text x="125.0" y="116" fill="#fff" font-size="16" font-weight="700" text-anchor="middle">Ruby object (T_DATA)</text>
+  <path d="M230 110 L304 110" fill="none" stroke="#7D8790" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="310" y="20" width="340" height="178" rx="8" fill="#546E7A"/>
+  <text x="480.0" y="46" fill="#fff" font-size="16" font-weight="700" text-anchor="middle">Wrapper&lt;my_smart_ptr&lt;T&gt;&gt;</text>
+  <rect x="318" y="60" width="324" height="40" rx="4" fill="#000" fill-opacity="0.22"/>
+  <text x="328" y="85.0" fill="#fff" font-size="14" font-weight="400" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">rb_data_type_</text>
+  <rect x="318" y="104" width="324" height="40" rx="4" fill="#000" fill-opacity="0.22"/>
+  <text x="328" y="129.0" fill="#fff" font-size="14" font-weight="400" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">inner_rb_data_type_</text>
+  <rect x="318" y="148" width="324" height="40" rx="4" fill="#000" fill-opacity="0.22"/>
+  <text x="328" y="173.0" fill="#fff" font-size="14" font-weight="400" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">data_</text>
+  <rect x="390" y="151" width="235" height="34" rx="6" fill="#00599C"/>
+  <text x="507.5" y="173.0" fill="#fff" font-size="13" font-weight="600" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">my_smart_ptr&lt;T&gt;</text>
+  <rect x="740" y="148" width="140" height="40" rx="8" fill="#00599C"/>
+  <text x="810.0" y="174" fill="#fff" font-size="16" font-weight="700" text-anchor="middle">T</text>
+  <path d="M625 168 L734 168" fill="none" stroke="#7D8790" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="271.2" y="214" width="417.5" height="23" rx="11" fill="#7D8790"/>
+  <text x="480.0" y="230" fill="#fff" font-size="13" font-weight="600" text-anchor="middle">get(type) returns the smart pointer or the T it manages</text>
+</svg>

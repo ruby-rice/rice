@@ -6,16 +6,36 @@ Method binding connects C++ functions and methods to Ruby. This is handled by th
 
 The `Native` base class defines the interface for all bound callables:
 
+```mermaid
+classDiagram
+    direction LR
+    class Native {
+        <<abstract>>
+        #string name_
+        #Return returnInfo_
+        #ParameterAbstract[] parameters_
+        +resolve(argc, argv, self)$ VALUE
+        +matches(values) Resolved
+        +operator()(values, self)* VALUE
+    }
+    Native <|-- NativeFunction
+    Native <|-- NativeMethod
+    Native <|-- NativeIterator
+    Native <|-- NativeAttributeGet
+    Native <|-- NativeAttributeSet
+    Native <|-- NativeProc
+    Native <|-- NativeCallback
 ```
-Native (abstract base)
-+-- NativeFunction      - Module/class functions (define_function)
-+-- NativeMethod        - Instance methods (define_method)
-+-- NativeIterator      - Iterator methods (define_iterator)
-+-- NativeAttributeGet  - Attribute readers (define_attr)
-+-- NativeAttributeSet  - Attribute writers (define_attr)
-+-- NativeProc          - Ruby blocks as C++ callables
-+-- NativeCallback      - C-style function pointer callbacks
-```
+
+| Class                | Used for                                                       |
+|----------------------|----------------------------------------------------------------|
+| `NativeFunction`     | Functions that do not take `self` (`define_function`)          |
+| `NativeMethod`       | Methods, including constructors (`define_method`)              |
+| `NativeIterator`     | Iterator methods (`define_iterator`)                           |
+| `NativeAttributeGet` | Attribute readers (`define_attr`)                              |
+| `NativeAttributeSet` | Attribute writers (`define_attr`)                              |
+| `NativeProc`         | C++ function pointers that are returned to Ruby as procs       |
+| `NativeCallback`     | Ruby procs that are passed to C++ as function pointers         |
 
 ### Native Base Class
 
@@ -50,15 +70,28 @@ Each `Native` subclass:
 
 When Ruby calls a wrapped method, `Native::resolve()` finds and invokes the correct C++ overload:
 
-1. **Lookup**: Retrieve all `Native` instances registered for this method name from `NativeRegistry`
+```mermaid
+flowchart TD
+    request["Ruby calls a method"] --> read["Collect the positional arguments, keyword arguments and block"]
+    read --> lookup["Look up the Natives for the class and method"]
+    lookup --> count{"How many?"}
+    count -- one --> invoke["Invoke it"]
+    count -- several --> match["Call matches() on each one"]
+    match --> sort["Sort by score"]
+    sort --> any{"Best score > 0?"}
+    any -- yes --> invoke
+    any -- no --> error["Raise an ArgumentError that lists the overloads"]
 
-2. **Match**: For each candidate, call `matches()` to check argument compatibility
+    class request,error ruby
+    class read,lookup,match,sort,invoke rice
+    classDef ruby fill:#B3282D,stroke:#7A1B1F,color:#fff
+    classDef rice fill:#546E7A,stroke:#37474F,color:#fff
+    classDef cpp fill:#00599C,stroke:#003B66,color:#fff
+```
 
-3. **Rank**: Score matches by conversion quality using `Convertible` enum
+If there is only one `Native`, then Rice skips scoring. Instead, converting the arguments raises an exception if they have the wrong type.
 
-4. **Select**: Pick the candidate with the highest score
-
-5. **Invoke**: Call the winner's `operator()`
+There are two special cases where Rice calls the Ruby method of the superclass. One is when `==` has several overloads but none of them match, so that an object can be compared to an object of another type. The other is when `count` is called with a block on a collection, which is implemented by Ruby's `Enumerable` module.
 
 ### Overload Resolution Example
 
@@ -72,37 +105,39 @@ void process(const string& s); // Overload 3
 
 When Ruby calls `process(42)`:
 
-- Overload 1: `Exact` match (Ruby Integer -> C++ int)
-- Overload 2: `Narrow` match (Ruby Integer -> C++ double)
-- Overload 3: `None` (Ruby Integer cannot convert to string)
+- Overload 1: 0.49 (Ruby Integer -> C++ int)
+- Overload 2: 0.42 (Ruby Integer -> C++ double)
+- Overload 3: 0.0 (Ruby Integer cannot convert to string)
 
-Overload 1 wins with the `Exact` match.
+Overload 1 wins because it has the highest score. See [Overload Resolution](overload_resolution.md) for how scores are calculated.
 
 ## Invocation Flow
 
-When a `Native` is invoked:
+Once an overload is chosen, its `operator()` does the following:
 
-```cpp
-VALUE NativeMethod<T, Func>::operator()(std::map<std::string, VALUE>& values, VALUE self)
-{
-  // 1. Get the C++ receiver object
-  T* receiver = From_Ruby<T*>().convert(self);
+```mermaid
+flowchart TD
+    values["Match the Ruby values to parameters and fill in default values"] --> self["Convert self to the C++ object"]
+    self --> args["Convert each argument with From_Ruby"]
+    args --> gvl{"NoGVL?"}
+    gvl -- yes --> release["Release the GVL, call the C++ method, reacquire the GVL"]
+    gvl -- no --> invoke["Call the C++ method"]
+    release --> result["Convert the result with To_Ruby"]
+    invoke --> result
+    result --> alive["Apply keepAlive to the arguments and the result"]
+    alive --> done["Return to Ruby"]
+    release -. throws .-> exception["Apply keepAlive to the arguments, then raise a Ruby exception"]
+    invoke -. throws .-> exception
 
-  // 2. Convert Ruby arguments to C++ types
-  auto args = convertArguments(argc, argv);
-
-  // 3. Call the C++ method
-  auto result = std::apply(
-    [&](auto&&... args) {
-      return (receiver->*method_)(std::forward<decltype(args)>(args)...);
-    },
-    args
-  );
-
-  // 4. Convert result to Ruby
-  return To_Ruby<ReturnType>().convert(result);
-}
+    class values,self,args,result,alive rice
+    class release,invoke cpp
+    class done,exception ruby
+    classDef ruby fill:#B3282D,stroke:#7A1B1F,color:#fff
+    classDef rice fill:#546E7A,stroke:#37474F,color:#fff
+    classDef cpp fill:#00599C,stroke:#003B66,color:#fff
 ```
+
+A C++ method that returns a reference or pointer to its own object, which is common for methods that can be chained, returns the same Ruby object instead of wrapping the C++ object again.
 
 ## Parameter Handling
 
@@ -125,44 +160,44 @@ When Ruby omits an argument, Rice uses the stored default.
 
 ### Keyword Arguments
 
-Rice supports Ruby keyword arguments:
+Every argument can also be passed by name, using the name given to its `Arg`:
 
 ```cpp
 define_method("configure", &Config::set,
-  Arg("timeout").setKeyword(),
-  Arg("retries").setKeyword() = 3);
+  Arg("timeout"),
+  Arg("retries") = 3);
 ```
 
 Ruby can then call:
 
 ```ruby
+obj.configure(30, 5)
 obj.configure(timeout: 30, retries: 5)
 ```
 
 ## Registration
 
-When you call `define_method`, Rice:
+When you call `define_method`, Rice verifies the types that the method uses, describes the method with a `NativeMethod` and stores that in the `NativeRegistry`:
 
-1. Creates a `NativeMethod` instance storing the method pointer
-2. Registers it in `NativeRegistry` under the method name
-3. Defines a Ruby method that calls `Native::resolve`
+```mermaid
+sequenceDiagram
+    participant Ext as Your extension
+    participant Def as NativeMethod::define
+    participant Types as TypeRegistry
+    participant Ruby as Ruby VM
+    participant Natives as NativeRegistry
 
-```cpp
-template<typename Method_T>
-void define_method(const char* name, Method_T method)
-{
-  // Create native wrapper
-  auto native = std::make_unique<NativeMethod<T, Method_T>>(name, method);
-
-  // Register in NativeRegistry
-  detail::Registries::instance().natives().add(klass_, std::move(native));
-
-  // Define Ruby method pointing to resolve()
-  rb_define_method(klass_, name, &Native::resolve, -1);
-}
+    Ext->>Def: define_method("process", &MyClass::process, Arg("x"))
+    Def->>Types: verify the return type
+    opt First overload
+        Def->>Ruby: rb_define_method("process", Native::resolve, -1)
+    end
+    Def->>Types: verify the parameter types
+    Note over Def: Create a NativeMethod with its<br/>Parameters, Args and Return
+    Def->>Natives: add(class, "process", native)
 ```
 
-The `-1` arity tells Ruby to pass all arguments to `resolve()`, which then handles overload resolution.
+The `-1` arity tells Ruby to pass all arguments to `resolve()`, which then handles overload resolution. Every overload of a method uses the same Ruby method.
 
 ## See Also
 
