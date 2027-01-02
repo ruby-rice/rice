@@ -88,6 +88,26 @@ TESTCASE(values)
   ASSERT_EQUAL(GREEN, *enum_2);
 }
 
+namespace
+{
+  enum class Size { Small = 1, Large = 2 };
+}
+
+TESTCASE(unknown_value)
+{
+  define_enum<Size>("ShirtSize")
+    .define_value("Small", Size::Small)
+    .define_value("Large", Size::Large);
+
+  Module m = define_module("Testing");
+  std::string code = R"(
+    unknown = ShirtSize.new
+    [unknown.to_s, unknown.inspect, ShirtSize.values.size]
+  )";
+  Array result = m.module_eval(code);
+  ASSERT_EQUAL("[\"0\", \"#<ShirtSize::0>\", 2]", result.inspect().c_str());
+}
+
 TESTCASE(seasons_values)
 {
   Module m = define_module("Testing");

@@ -10,6 +10,13 @@ namespace Rice
   }
 
   template<typename Enum_T>
+  inline std::string Enum<Enum_T>::valueName(Enum_T value)
+  {
+    auto iter = valuesToNames_.find(value);
+    return iter == valuesToNames_.end() ? std::to_string((Underlying_T)value) : iter->second;
+  }
+
+  template<typename Enum_T>
   inline Enum<Enum_T>& Enum<Enum_T>::define_value(std::string name, Enum_T value)
   {
     // Save mapping from value to name
@@ -30,7 +37,7 @@ namespace Rice
 
     klass.define_method("to_s", [](Enum_T& self) -> String
     {
-      return String(valuesToNames_[self]);
+      return String(valueName(self));
     })
     .define_method("to_int", [](Enum_T& self) ->  Underlying_T
     {
@@ -58,7 +65,7 @@ namespace Rice
       std::stringstream result;
       VALUE rubyKlass = Enum<Enum_T>::klass().value();
       result << "#<" << detail::protect(rb_class2name, rubyKlass)
-        << "::" << Enum<Enum_T>::valuesToNames_[self] << ">";
+        << "::" << valueName(self) << ">";
 
       // We have to return string because we don't know if std::string support has
       // been included by the user
