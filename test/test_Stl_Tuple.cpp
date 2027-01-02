@@ -158,3 +158,20 @@ TESTCASE(TuplePointerOwnership)
   )");
   ASSERT((Planet::destroyed > 90));
 }
+
+TESTCASE(ComplexDuringGarbageCollection)
+{
+  // Ruby has to create objects for floats this large
+  std::complex<double> value(1e200, 2e200);
+
+  rb_eval_string("GC.stress = true");
+  bool equal = true;
+  for (int i = 0; i < 100; i++)
+  {
+    VALUE converted = detail::To_Ruby<std::complex<double>>().convert(value);
+    equal = equal && detail::From_Ruby<std::complex<double>>().convert(converted) == value;
+  }
+  rb_eval_string("GC.stress = false");
+
+  ASSERT(equal);
+}
