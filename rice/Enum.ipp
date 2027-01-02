@@ -23,6 +23,23 @@ namespace Rice
   }
 
   template<typename Enum_T>
+  inline std::optional<Enum_T> Enum<Enum_T>::comparable(VALUE value)
+  {
+    if (Data_Type<Enum_T>::is_descendant(value))
+    {
+      return *detail::unwrap<Enum_T>(value, Data_Type<Enum_T>::ruby_data_type(), false);
+    }
+
+    detail::From_Ruby<Underlying_T> fromRuby;
+    if (fromRuby.is_convertible(value) > detail::Convertible::None)
+    {
+      return (Enum_T)fromRuby.convert(value);
+    }
+
+    return std::nullopt;
+  }
+
+  template<typename Enum_T>
   inline void Enum<Enum_T>::define_methods(Data_Type<Enum_T> klass)
   {
     // First we need a constructor
@@ -68,14 +85,11 @@ namespace Rice
     {
       return (Underlying_T)self;
     })
-    .define_method("eql?", [](Enum_T& self, Enum_T& other)
+    .define_method("eql?", [](Enum_T& self, VALUE value)
     {
-      return self == other;
-    })
-    .define_method("eql?", [](Enum_T& self, Underlying_T& other)
-    {
-      return self == (Enum_T)other;
-    });
+      std::optional<Enum_T> other = comparable(value);
+      return other && self == *other;
+    }, Arg("other").setValue());
 
     // Add aliases
     rb_define_alias(klass, "===", "eql?");
@@ -83,36 +97,27 @@ namespace Rice
 
     // Add comparable support
     klass.include_module(rb_mComparable)
-      .define_method("<=>", [](Enum_T& self, Enum_T& other)
+      .define_method("<=>", [](Enum_T& self, VALUE value) -> Object
       {
-        if (self == other)
+        std::optional<Enum_T> other = comparable(value);
+        if (!other)
         {
-          return 0;
+          // This is how Ruby expects <=> to say that the values can't be compared
+          return Qnil;
         }
-        else if (self < other)
+        else if (self == *other)
         {
-          return -1;
+          return INT2FIX(0);
+        }
+        else if (self < *other)
+        {
+          return INT2FIX(-1);
         }
         else
         {
-          return 1;
+          return INT2FIX(1);
         }
-      })
-      .define_method("<=>", [](Enum_T& self, Underlying_T& other)
-      {
-        if (self == (Enum_T)other)
-        {
-          return 0;
-        }
-        else if (self < (Enum_T)other)
-        {
-          return -1;
-        }
-        else
-        {
-          return 1;
-        }
-      });
+      }, Arg("other").setValue());
 
     // Add ability to get enum values
     klass.define_singleton_method("values", [](VALUE ruby_klass) -> VALUE

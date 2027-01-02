@@ -80,6 +80,7 @@ This release fixes many crashes, memory leaks and object lifetime bugs. A few me
 ### Other
 
 * Rethrow C++ exceptions from `detail::protect`
+* Support comparing an enum with `nil` and other types (#504)
 * Fix `respond_to?` on smart pointers
 * Fix `rice-rbs` when given a relative path
 * Make `Init_Module_Registry` and `Init_Type_Registry` inline
