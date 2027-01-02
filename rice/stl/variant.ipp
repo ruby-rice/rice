@@ -93,14 +93,17 @@ namespace Rice::detail
     template<typename U>
     VALUE convert(U& data)
     {
+      // Values are copied and always owned by Ruby. Pointers are only owned if Return says so.
+      bool isOwner = (this->arg_ && this->arg_->isOwner());
       auto indices = std::make_index_sequence<std::variant_size_v<std::variant<Types...>>>{};
-      return convertIterator(data, true, indices);
+      return convertIterator(data, isOwner, indices);
     }
 
     template<typename U>
     VALUE convert(U&& data)
     {
-      bool isOwner = true;
+      // Values are copied and always owned by Ruby. Pointers are only owned if Return says so.
+      bool isOwner = (this->arg_ && this->arg_->isOwner());
       auto indices = std::make_index_sequence<std::variant_size_v<std::variant<Types...>>>{};
       return convertIterator(data, isOwner, indices);
     }

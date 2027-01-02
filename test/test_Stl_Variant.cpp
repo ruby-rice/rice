@@ -406,6 +406,48 @@ namespace
   };
 }
 
+namespace
+{
+  // Counts how many instances have not been destroyed
+  struct Motor
+  {
+    static inline int count = 0;
+
+    Motor() { count++; }
+    Motor(const Motor&) { count++; }
+    ~Motor() { count--; }
+  };
+}
+
+TESTCASE(PointersAreNotOwned)
+{
+  define_class<Motor>("Motor");
+
+  // C++ owns the motor
+  std::unique_ptr<Motor> motor = std::make_unique<Motor>();
+
+  Module m = define_module("Testing");
+  m.define_module_function("motor_pointer", [&motor]() -> std::variant<int, Motor*>
+  {
+    return motor.get();
+  });
+  m.define_module_function("motor_value", []() -> std::variant<int, Motor>
+  {
+    return Motor();
+  });
+
+  std::string code = R"(
+    200.times { Testing.motor_pointer; Testing.motor_value; nil }
+    3.times { GC.start }
+  )";
+  m.module_eval(code);
+
+  // Ruby frees the motors that were returned by value, except for a few that can still be referenced
+  // from the stack. It must not free the one that belongs to C++.
+  ASSERT((Motor::count >= 1));
+  ASSERT((Motor::count < 50));
+}
+
 TESTCASE(VariantWithTwoVectors)
 {
   using namespace std::complex_literals;
