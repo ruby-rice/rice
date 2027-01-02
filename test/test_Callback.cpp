@@ -397,3 +397,28 @@ TESTCASE(VoidReturn)
   Object result = m.call("trigger_callback4");
   ASSERT(result.is_nil());
 }
+
+namespace
+{
+  using NullableCallback_T = int(*)(int);
+
+  bool isNullCallback(NullableCallback_T callback)
+  {
+    return callback == nullptr;
+  }
+
+  NullableCallback_T getNullCallback()
+  {
+    return nullptr;
+  }
+}
+
+TESTCASE(NullCallbacks)
+{
+  Module m = define_module("TestingNullCallback");
+  m.define_module_function("null_callback?", isNullCallback).
+    define_module_function("get_null_callback", getNullCallback);
+
+  Array result = m.module_eval("[null_callback?(nil), null_callback?(proc { |i| i }), get_null_callback]");
+  ASSERT_EQUAL("[true, false, nil]", result.inspect().c_str());
+}
