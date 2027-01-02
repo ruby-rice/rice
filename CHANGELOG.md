@@ -47,6 +47,7 @@ This release fixes many crashes, memory leaks and object lifetime bugs. A few me
 * Fix returning a `std::variant` that contains a pointer, which freed an object owned by C++
 * Fix creating a `Buffer<std::string*>` from an array
 * Fix marking objects whose class is no longer bound
+* Fix returning a `std::complex` during garbage collection (#503)
 * Fix `std::unique_ptr#reset`, which freed the object twice
 * Fix writing to destroyed `Data_Type` instances
 
