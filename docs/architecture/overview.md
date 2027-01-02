@@ -20,37 +20,7 @@ Rice is a header-only C++ library that bridges Ruby and C++ using template metap
 
 Rice does its work at two different times. When Ruby loads your extension, calls such as `define_class` and `define_method` describe your C++ code and store the descriptions in [registries](registries.md). Later, when Ruby code runs, Rice uses the registries to find and call the right C++ code.
 
-```mermaid
-flowchart LR
-    subgraph load["When the extension loads"]
-        direction TB
-        init["Init_my_extension"] --> define["define_class<br/>define_method<br/>define_attr"]
-    end
-
-    subgraph registries["Registries"]
-        direction TB
-        types["TypeRegistry<br/>C++ type to Ruby class"]
-        natives["NativeRegistry<br/>Ruby method to C++ code"]
-        instances["InstanceRegistry<br/>C++ object to Ruby object"]
-    end
-
-    subgraph run["When Ruby code runs"]
-        direction TB
-        request["obj.process(42)"] --> resolve["Native::resolve"] --> method["MyClass::process"]
-    end
-
-    define --> types
-    define --> natives
-    resolve --> natives
-    resolve --> instances
-
-    class request ruby
-    class define,types,natives,instances,resolve rice
-    class init,method cpp
-    classDef ruby fill:#B3282D,stroke:#7A1B1F,color:#fff
-    classDef rice fill:#546E7A,stroke:#37474F,color:#fff
-    classDef cpp fill:#00599C,stroke:#003B66,color:#fff
-```
+![Definitions fill the type and native registries when the extension loads. When Ruby code runs, Native::resolve uses the native and instance registries to call C++.](../assets/architecture/overview.svg)
 
 The diagrams in this section use the same colors: red for Ruby, gray for Rice and blue for your C++ code.
 
