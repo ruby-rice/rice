@@ -20,70 +20,15 @@ Rice is a header-only C++ library that bridges Ruby and C++ using template metap
 
 Rice does its work at two different times. When Ruby loads your extension, calls such as `define_class` and `define_method` describe your C++ code and store the descriptions in [registries](registries.md). Later, when Ruby code runs, Rice uses the registries to find and call the right C++ code.
 
-```mermaid
-flowchart LR
-    subgraph load["When the extension loads"]
-        direction TB
-        init["Init_my_extension"] --> define["define_class<br/>define_method<br/>define_attr"]
-    end
+![Definitions fill the type and native registries when the extension loads. When Ruby code runs, Native::resolve uses the native and instance registries to call C++.](../assets/architecture/overview.svg)
 
-    subgraph registries["Registries"]
-        direction TB
-        types["TypeRegistry<br/>C++ type to Ruby class"]
-        natives["NativeRegistry<br/>Ruby method to C++ code"]
-        instances["InstanceRegistry<br/>C++ object to Ruby object"]
-    end
-
-    subgraph run["When Ruby code runs"]
-        direction TB
-        request["obj.process(42)"] --> resolve["Native::resolve"] --> method["MyClass::process"]
-    end
-
-    define --> types
-    define --> natives
-    resolve --> natives
-    resolve --> instances
-
-    class request ruby
-    class define,types,natives,instances,resolve rice
-    class init,method cpp
-    classDef ruby fill:#B3282D,stroke:#7A1B1F,color:#fff
-    classDef rice fill:#546E7A,stroke:#37474F,color:#fff
-    classDef cpp fill:#00599C,stroke:#003B66,color:#fff
-```
-
-The diagrams in this section use the same colors: red for Ruby, gray for Rice and blue for your C++ code.
+The diagrams in this section use the same colors: red for Rice, amber for Ruby and blue for your C++ code.
 
 ## Call Flow
 
 The diagram below shows what happens when Ruby calls a C++ method:
 
-```mermaid
-sequenceDiagram
-    participant Ruby as Ruby code
-    participant Native as Native::resolve
-    participant Registry as NativeRegistry
-    participant From as From_Ruby#lt;T#gt;
-    participant Cpp as C++ method
-    participant To as To_Ruby#lt;T#gt;
-
-    Ruby->>Native: obj.process(42)
-    Native->>Registry: lookup(class, method)
-    Registry-->>Native: one Native per overload
-    Note over Native: Pick the overload that<br/>best matches the arguments
-    Native->>From: convert(self) and convert(42)
-    From-->>Native: C++ values
-    Native->>Cpp: process(42)
-    alt returns a value
-        Cpp-->>Native: C++ result
-        Native->>To: convert(result)
-        To-->>Native: VALUE
-        Native-->>Ruby: Ruby object
-    else throws an exception
-        Cpp--xNative: C++ exception
-        Native--xRuby: Ruby exception
-    end
-```
+![Native::resolve looks up the overloads, converts the arguments with From_Ruby, calls the C++ method and converts the result with To_Ruby. A C++ exception becomes a Ruby exception.](../assets/architecture/call_flow.svg)
 
 See [Method Binding](method_binding.md) for the details of each step and [Exceptions](exceptions.md) for how exceptions get from one language to the other.
 

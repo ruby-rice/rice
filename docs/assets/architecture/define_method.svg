@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="919" height="404" viewBox="0 0 919 404" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+  <title id="title">What define_method does</title>
+  <desc id="desc">NativeMethod::define verifies the types, defines the Ruby method for the first overload and adds a NativeMethod to the NativeRegistry.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#8792A0"/>
+    </marker>
+    <marker id="cross" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="8" markerHeight="8">
+      <path d="M1 1 L9 9 M9 1 L1 9" stroke="#D9666B" stroke-width="2"/>
+    </marker>
+  </defs>
+  <path d="M96 50 L96 400" stroke="#8792A0" stroke-opacity="0.5"/>
+  <path d="M339 50 L339 400" stroke="#8792A0" stroke-opacity="0.5"/>
+  <path d="M559 50 L559 400" stroke="#8792A0" stroke-opacity="0.5"/>
+  <path d="M687 50 L687 400" stroke="#8792A0" stroke-opacity="0.5"/>
+  <path d="M823 50 L823 400" stroke="#8792A0" stroke-opacity="0.5"/>
+  <rect x="26" y="10" width="140" height="40" rx="8" fill="#EAF2FC" stroke="#5B8FD6" stroke-width="1.5"/>
+  <text x="96" y="35" fill="#234B82" font-size="15" font-weight="600" text-anchor="middle">Your extension</text>
+  <rect x="245" y="10" width="188" height="40" rx="8" fill="#FDEDEE" stroke="#D9666B" stroke-width="1.5"/>
+  <text x="339" y="35" fill="#8A2328" font-size="15" font-weight="600" text-anchor="middle">NativeMethod::define</text>
+  <rect x="497" y="10" width="124" height="40" rx="8" fill="#FDEDEE" stroke="#D9666B" stroke-width="1.5"/>
+  <text x="559" y="35" fill="#8A2328" font-size="15" font-weight="600" text-anchor="middle">TypeRegistry</text>
+  <rect x="645" y="10" width="84" height="40" rx="8" fill="#FFF6E0" stroke="#D9A032" stroke-width="1.5"/>
+  <text x="687" y="35" fill="#74500B" font-size="15" font-weight="600" text-anchor="middle">Ruby VM</text>
+  <rect x="753" y="10" width="140" height="40" rx="8" fill="#FDEDEE" stroke="#D9666B" stroke-width="1.5"/>
+  <text x="823" y="35" fill="#8A2328" font-size="15" font-weight="600" text-anchor="middle">NativeRegistry</text>
+  <text x="217.5" y="92" fill="#707D8C" font-size="14" font-weight="400" text-anchor="middle">define_method("process", ...)</text>
+  <path d="M96 100 L337 100" fill="none" stroke="#8792A0" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="449.0" y="134" fill="#707D8C" font-size="14" font-weight="400" text-anchor="middle">verify the return type</text>
+  <path d="M339 142 L557 142" fill="none" stroke="#8792A0" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="20" y="182" fill="#707D8C" font-size="13" font-weight="600" text-anchor="start">if first overload</text>
+  <text x="513.0" y="212" fill="#707D8C" font-size="14" font-weight="400" text-anchor="middle">rb_define_method("process", ...)</text>
+  <path d="M339 220 L685 220" fill="none" stroke="#8792A0" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="10" y="164" width="899" height="74" rx="8" fill="none" stroke="#8792A0" stroke-opacity="0.45"/>
+  <text x="449.0" y="268" fill="#707D8C" font-size="14" font-weight="400" text-anchor="middle">verify the parameter types</text>
+  <path d="M339 276 L557 276" fill="none" stroke="#8792A0" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="223.0" y="294" width="232" height="48" rx="5" fill="#FDEDEE" stroke="#D9666B" stroke-opacity="0.6"/>
+  <text x="339" y="313" fill="#8A2328" font-size="13" font-weight="400" text-anchor="middle">Create a NativeMethod with its</text>
+  <text x="339" y="331" fill="#8A2328" font-size="13" font-weight="400" text-anchor="middle">Parameters, Args and Return</text>
+  <text x="581.0" y="372" fill="#707D8C" font-size="14" font-weight="400" text-anchor="middle">add(class, "process", native)</text>
+  <path d="M339 380 L821 380" fill="none" stroke="#8792A0" stroke-width="1.5" marker-end="url(#arrow)"/>
+</svg>

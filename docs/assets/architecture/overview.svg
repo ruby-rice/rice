@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="370" viewBox="0 0 960 370" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="15">
+  <title id="title">How the pieces of Rice fit together</title>
+  <desc id="desc">When the extension loads, Init_my_extension calls define_class, which adds to the TypeRegistry, and define_method and define_attr, which add to the NativeRegistry. When Ruby code calls obj.process(42), Native::resolve uses the NativeRegistry and the InstanceRegistry and then calls MyClass::process.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#8792A0"/>
+    </marker>
+  </defs>
+  <text x="130.0" y="22" fill="#707D8C" font-size="15" font-weight="600" text-anchor="middle">When the extension loads</text>
+  <rect x="10" y="36" width="240" height="324" rx="12" fill="none" stroke="#8792A0" stroke-opacity="0.45"/>
+  <text x="480.0" y="22" fill="#707D8C" font-size="15" font-weight="600" text-anchor="middle">Registries</text>
+  <rect x="350" y="36" width="260" height="324" rx="12" fill="none" stroke="#8792A0" stroke-opacity="0.45"/>
+  <text x="830.0" y="22" fill="#707D8C" font-size="15" font-weight="600" text-anchor="middle">When Ruby code runs</text>
+  <rect x="710" y="36" width="240" height="324" rx="12" fill="none" stroke="#8792A0" stroke-opacity="0.45"/>
+  <rect x="30" y="56" width="200" height="40" rx="8" fill="#EAF2FC" stroke="#5B8FD6" stroke-width="1.5"/>
+  <text x="130.0" y="82" fill="#234B82" font-size="15" font-weight="600" text-anchor="middle">Init_my_extension</text>
+  <path d="M130 96 L130 142" fill="none" stroke="#8792A0" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="30" y="148" width="200" height="148" rx="8" fill="#FDEDEE" stroke="#D9666B" stroke-width="1.5"/>
+  <text x="130.0" y="174" fill="#8A2328" font-size="15" font-weight="600" text-anchor="middle">Rice API</text>
+  <rect x="38" y="188" width="184" height="30" rx="4" fill="#fff"/>
+  <text x="48" y="208.0" fill="#8A2328" font-size="13.5" font-weight="400" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">define_class</text>
+  <rect x="38" y="222" width="184" height="30" rx="4" fill="#fff"/>
+  <text x="48" y="242.0" fill="#8A2328" font-size="13.5" font-weight="400" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">define_method</text>
+  <rect x="38" y="256" width="184" height="30" rx="4" fill="#fff"/>
+  <text x="48" y="276.0" fill="#8A2328" font-size="13.5" font-weight="400" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">define_attr</text>
+  <rect x="370" y="56" width="220" height="76" rx="8" fill="#FDEDEE" stroke="#D9666B" stroke-width="1.5"/>
+  <text x="480.0" y="82" fill="#8A2328" font-size="15" font-weight="600" text-anchor="middle">TypeRegistry</text>
+  <rect x="378" y="96" width="204" height="26" rx="4" fill="#fff"/>
+  <text x="388" y="114.0" fill="#8A2328" font-size="13.5" font-weight="400" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">C++ type → Ruby class</text>
+  <rect x="370" y="158" width="220" height="76" rx="8" fill="#FDEDEE" stroke="#D9666B" stroke-width="1.5"/>
+  <text x="480.0" y="184" fill="#8A2328" font-size="15" font-weight="600" text-anchor="middle">NativeRegistry</text>
+  <rect x="378" y="198" width="204" height="26" rx="4" fill="#fff"/>
+  <text x="388" y="216.0" fill="#8A2328" font-size="13.5" font-weight="400" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">Ruby method → C++ code</text>
+  <rect x="370" y="260" width="220" height="76" rx="8" fill="#FDEDEE" stroke="#D9666B" stroke-width="1.5"/>
+  <text x="480.0" y="286" fill="#8A2328" font-size="15" font-weight="600" text-anchor="middle">InstanceRegistry</text>
+  <rect x="378" y="300" width="204" height="26" rx="4" fill="#fff"/>
+  <text x="388" y="318.0" fill="#8A2328" font-size="13.5" font-weight="400" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">C++ object → Ruby object</text>
+  <path d="M230 203.0 L285 203.0 L285 94 L364 94" fill="none" stroke="#8792A0" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M230 237.0 L300 237.0 L300 196 L364 196" fill="none" stroke="#8792A0" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M230 271.0 L300 271.0 L300 237.0" fill="none" stroke="#8792A0" stroke-width="1.5"/>
+  <rect x="730" y="56" width="200" height="40" rx="8" fill="#FFF6E0" stroke="#D9A032" stroke-width="1.5"/>
+  <text x="830.0" y="82" fill="#74500B" font-size="15" font-weight="600" text-anchor="middle">obj.process(42)</text>
+  <path d="M830 96 L830 170" fill="none" stroke="#8792A0" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="730" y="176" width="200" height="40" rx="8" fill="#FDEDEE" stroke="#D9666B" stroke-width="1.5"/>
+  <text x="830.0" y="202" fill="#8A2328" font-size="15" font-weight="600" text-anchor="middle">Native::resolve</text>
+  <path d="M830 216 L830 290" fill="none" stroke="#8792A0" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="730" y="296" width="200" height="40" rx="8" fill="#EAF2FC" stroke="#5B8FD6" stroke-width="1.5"/>
+  <text x="830.0" y="322" fill="#234B82" font-size="15" font-weight="600" text-anchor="middle">MyClass::process</text>
+  <path d="M730 196 L596 196" fill="none" stroke="#8792A0" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M660 196 L660 298 L596 298" fill="none" stroke="#8792A0" stroke-width="1.5" marker-end="url(#arrow)"/>
+</svg>

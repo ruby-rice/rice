@@ -24,9 +24,11 @@ flowchart LR
     class modules,types,natives,handlers,instances rice
     class define_module,define_class,define_method,register_handler cpp
     class wrap ruby
-    classDef ruby fill:#B3282D,stroke:#7A1B1F,color:#fff
-    classDef rice fill:#546E7A,stroke:#37474F,color:#fff
-    classDef cpp fill:#00599C,stroke:#003B66,color:#fff
+    classDef ruby fill:#FFF6E0,stroke:#D9A032,color:#74500B
+    classDef rice fill:#FDEDEE,stroke:#D9666B,color:#8A2328
+    classDef cpp fill:#EAF2FC,stroke:#5B8FD6,color:#234B82
+    class fill,dynamic group
+    classDef group fill:#fff,stroke:#8792A0
 ```
 
 ## Registries Singleton
@@ -85,9 +87,9 @@ flowchart TD
     class create cpp
     class typeid,wrapDerived,wrapBase rice
     class error ruby
-    classDef ruby fill:#B3282D,stroke:#7A1B1F,color:#fff
-    classDef rice fill:#546E7A,stroke:#37474F,color:#fff
-    classDef cpp fill:#00599C,stroke:#003B66,color:#fff
+    classDef ruby fill:#FFF6E0,stroke:#D9A032,color:#74500B
+    classDef rice fill:#FDEDEE,stroke:#D9666B,color:#8A2328
+    classDef cpp fill:#EAF2FC,stroke:#5B8FD6,color:#234B82
 ```
 
 Falling back to `Base` is needed to support [directors](../bindings/directors.md), and C++ classes that are private to a library.
@@ -192,9 +194,9 @@ flowchart TD
     class ret cpp
     class existing ruby
     class create,add rice
-    classDef ruby fill:#B3282D,stroke:#7A1B1F,color:#fff
-    classDef rice fill:#546E7A,stroke:#37474F,color:#fff
-    classDef cpp fill:#00599C,stroke:#003B66,color:#fff
+    classDef ruby fill:#FFF6E0,stroke:#D9A032,color:#74500B
+    classDef rice fill:#FDEDEE,stroke:#D9666B,color:#8A2328
+    classDef cpp fill:#EAF2FC,stroke:#5B8FD6,color:#234B82
 ```
 
 By default, Rice only tracks C++ objects that Ruby owns. See [Instance Registry](../bindings/instance_registry.md) for the available modes and when to use them.
@@ -266,19 +268,7 @@ The registries are not safe to use with Ractors, which do not share a GVL.
 
 The `InstanceRegistry` does not stop Ruby from garbage collecting objects. Instead, it is told when that happens:
 
-```mermaid
-sequenceDiagram
-    participant GC as Ruby GC
-    participant Wrapper as Wrapper#lt;T*#gt;
-    participant Registry as InstanceRegistry
-    participant Cpp as C++ object
-
-    GC->>Wrapper: dfree
-    Wrapper->>Registry: remove(this)
-    opt isOwner_
-        Wrapper->>Cpp: delete
-    end
-```
+![The Ruby garbage collector calls dfree. The Wrapper removes itself from the InstanceRegistry and deletes the C++ object if it owns it.](../assets/architecture/free_object.svg)
 
 ## Introspection API
 

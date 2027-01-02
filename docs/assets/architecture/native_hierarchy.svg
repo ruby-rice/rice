@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="554" height="384" viewBox="0 0 554 384" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+  <title id="title">The Native class hierarchy</title>
+  <desc id="desc">NativeFunction, NativeMethod, NativeIterator, NativeAttributeGet, NativeAttributeSet, NativeProc and NativeCallback inherit from Native.</desc>
+  <path d="M362.8 30 L338.8 30 L338.8 192" fill="none" stroke="#8792A0" stroke-width="1.5"/>
+  <path d="M362.8 84 L338.8 84 L338.8 192" fill="none" stroke="#8792A0" stroke-width="1.5"/>
+  <path d="M362.8 138 L338.8 138 L338.8 192" fill="none" stroke="#8792A0" stroke-width="1.5"/>
+  <path d="M362.8 192 L338.8 192 L338.8 192" fill="none" stroke="#8792A0" stroke-width="1.5"/>
+  <path d="M362.8 246 L338.8 246 L338.8 192" fill="none" stroke="#8792A0" stroke-width="1.5"/>
+  <path d="M362.8 300 L338.8 300 L338.8 192" fill="none" stroke="#8792A0" stroke-width="1.5"/>
+  <path d="M362.8 354 L338.8 354 L338.8 192" fill="none" stroke="#8792A0" stroke-width="1.5"/>
+  <path d="M338.8 192 L316.8 192" stroke="#8792A0" stroke-width="1.5"/>
+  <path d="M304.8 192 L316.8 185 L316.8 199 z" fill="none" stroke="#8792A0" stroke-width="1.5"/>
+  <rect x="362.8" y="10" width="181.2" height="40" rx="8" fill="#FDEDEE" stroke="#D9666B" stroke-width="1.5"/>
+  <text x="453.4" y="36" fill="#8A2328" font-size="15" font-weight="600" text-anchor="middle">NativeFunction</text>
+  <rect x="362.8" y="64" width="181.2" height="40" rx="8" fill="#FDEDEE" stroke="#D9666B" stroke-width="1.5"/>
+  <text x="453.4" y="90" fill="#8A2328" font-size="15" font-weight="600" text-anchor="middle">NativeMethod</text>
+  <rect x="362.8" y="118" width="181.2" height="40" rx="8" fill="#FDEDEE" stroke="#D9666B" stroke-width="1.5"/>
+  <text x="453.4" y="144" fill="#8A2328" font-size="15" font-weight="600" text-anchor="middle">NativeIterator</text>
+  <rect x="362.8" y="172" width="181.2" height="40" rx="8" fill="#FDEDEE" stroke="#D9666B" stroke-width="1.5"/>
+  <text x="453.4" y="198" fill="#8A2328" font-size="15" font-weight="600" text-anchor="middle">NativeAttributeGet</text>
+  <rect x="362.8" y="226" width="181.2" height="40" rx="8" fill="#FDEDEE" stroke="#D9666B" stroke-width="1.5"/>
+  <text x="453.4" y="252" fill="#8A2328" font-size="15" font-weight="600" text-anchor="middle">NativeAttributeSet</text>
+  <rect x="362.8" y="280" width="181.2" height="40" rx="8" fill="#FDEDEE" stroke="#D9666B" stroke-width="1.5"/>
+  <text x="453.4" y="306" fill="#8A2328" font-size="15" font-weight="600" text-anchor="middle">NativeProc</text>
+  <rect x="362.8" y="334" width="181.2" height="40" rx="8" fill="#FDEDEE" stroke="#D9666B" stroke-width="1.5"/>
+  <text x="453.4" y="360" fill="#8A2328" font-size="15" font-weight="600" text-anchor="middle">NativeCallback</text>
+  <rect x="10" y="85" width="292.8" height="214" rx="8" fill="#FDEDEE" stroke="#D9666B" stroke-width="1.5"/>
+  <text x="156.4" y="111" fill="#8A2328" font-size="15" font-weight="600" text-anchor="middle">Native</text>
+  <rect x="18" y="125" width="276.8" height="24" rx="4" fill="#fff"/>
+  <text x="28" y="142" fill="#8A2328" font-size="13" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">name_</text>
+  <rect x="18" y="153" width="276.8" height="24" rx="4" fill="#fff"/>
+  <text x="28" y="170" fill="#8A2328" font-size="13" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">returnInfo_</text>
+  <rect x="18" y="181" width="276.8" height="24" rx="4" fill="#fff"/>
+  <text x="28" y="198" fill="#8A2328" font-size="13" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">parameters_</text>
+  <rect x="18" y="209" width="276.8" height="24" rx="4" fill="#fff"/>
+  <text x="28" y="226" fill="#8A2328" font-size="13" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">static resolve(argc, argv, self)</text>
+  <rect x="18" y="237" width="276.8" height="24" rx="4" fill="#fff"/>
+  <text x="28" y="254" fill="#8A2328" font-size="13" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">matches(values)</text>
+  <rect x="18" y="265" width="276.8" height="24" rx="4" fill="#fff"/>
+  <text x="28" y="282" fill="#8A2328" font-size="13" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">operator()(values, self) = 0</text>
+</svg>

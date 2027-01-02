@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="930" height="730" viewBox="0 0 930 730" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+  <title id="title">Calling a C++ method from Ruby</title>
+  <desc id="desc">Native::resolve looks up the overloads, converts the arguments with From_Ruby, calls the C++ method and converts the result with To_Ruby. A C++ exception becomes a Ruby exception.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#8792A0"/>
+    </marker>
+    <marker id="cross" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="8" markerHeight="8">
+      <path d="M1 1 L9 9 M9 1 L1 9" stroke="#D9666B" stroke-width="2"/>
+    </marker>
+  </defs>
+  <path d="M76 50 L76 726" stroke="#8792A0" stroke-opacity="0.5"/>
+  <path d="M224 50 L224 726" stroke="#8792A0" stroke-opacity="0.5"/>
+  <path d="M422 50 L422 726" stroke="#8792A0" stroke-opacity="0.5"/>
+  <path d="M578 50 L578 726" stroke="#8792A0" stroke-opacity="0.5"/>
+  <path d="M718 50 L718 726" stroke="#8792A0" stroke-opacity="0.5"/>
+  <path d="M850 50 L850 726" stroke="#8792A0" stroke-opacity="0.5"/>
+  <rect x="26" y="10" width="100" height="40" rx="8" fill="#FFF6E0" stroke="#D9A032" stroke-width="1.5"/>
+  <text x="76" y="35" fill="#74500B" font-size="15" font-weight="600" text-anchor="middle">Ruby code</text>
+  <rect x="150" y="10" width="148" height="40" rx="8" fill="#FDEDEE" stroke="#D9666B" stroke-width="1.5"/>
+  <text x="224" y="35" fill="#8A2328" font-size="15" font-weight="600" text-anchor="middle">Native::resolve</text>
+  <rect x="352" y="10" width="140" height="40" rx="8" fill="#FDEDEE" stroke="#D9666B" stroke-width="1.5"/>
+  <text x="422" y="35" fill="#8A2328" font-size="15" font-weight="600" text-anchor="middle">NativeRegistry</text>
+  <rect x="516" y="10" width="124" height="40" rx="8" fill="#FDEDEE" stroke="#D9666B" stroke-width="1.5"/>
+  <text x="578" y="35" fill="#8A2328" font-size="15" font-weight="600" text-anchor="middle">From_Ruby&lt;T&gt;</text>
+  <rect x="664" y="10" width="108" height="40" rx="8" fill="#EAF2FC" stroke="#5B8FD6" stroke-width="1.5"/>
+  <text x="718" y="35" fill="#234B82" font-size="15" font-weight="600" text-anchor="middle">C++ method</text>
+  <rect x="796" y="10" width="108" height="40" rx="8" fill="#FDEDEE" stroke="#D9666B" stroke-width="1.5"/>
+  <text x="850" y="35" fill="#8A2328" font-size="15" font-weight="600" text-anchor="middle">To_Ruby&lt;T&gt;</text>
+  <text x="150.0" y="92" fill="#707D8C" font-size="14" font-weight="400" text-anchor="middle">obj.process(42)</text>
+  <path d="M76 100 L222 100" fill="none" stroke="#8792A0" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="323.0" y="134" fill="#707D8C" font-size="14" font-weight="400" text-anchor="middle">lookup(class, method)</text>
+  <path d="M224 142 L420 142" fill="none" stroke="#8792A0" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="323.0" y="176" fill="#707D8C" font-size="14" font-weight="400" text-anchor="middle">one Native per overload</text>
+  <path d="M422 184 L226 184" fill="none" stroke="#8792A0" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+  <rect x="136.0" y="202" width="176" height="48" rx="5" fill="#FDEDEE" stroke="#D9666B" stroke-opacity="0.6"/>
+  <text x="224" y="221" fill="#8A2328" font-size="13" font-weight="400" text-anchor="middle">Pick the overload that</text>
+  <text x="224" y="239" fill="#8A2328" font-size="13" font-weight="400" text-anchor="middle">best matches 42</text>
+  <text x="401.0" y="280" fill="#707D8C" font-size="14" font-weight="400" text-anchor="middle">convert to C++</text>
+  <path d="M224 288 L576 288" fill="none" stroke="#8792A0" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="401.0" y="322" fill="#707D8C" font-size="14" font-weight="400" text-anchor="middle">C++ object and int</text>
+  <path d="M578 330 L226 330" fill="none" stroke="#8792A0" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+  <text x="471.0" y="364" fill="#707D8C" font-size="14" font-weight="400" text-anchor="middle">process(42)</text>
+  <path d="M224 372 L716 372" fill="none" stroke="#8792A0" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="20" y="412" fill="#707D8C" font-size="13" font-weight="600" text-anchor="start">it returns a value</text>
+  <text x="471.0" y="442" fill="#707D8C" font-size="14" font-weight="400" text-anchor="middle">C++ result</text>
+  <path d="M718 450 L226 450" fill="none" stroke="#8792A0" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+  <text x="537.0" y="484" fill="#707D8C" font-size="14" font-weight="400" text-anchor="middle">convert to Ruby</text>
+  <path d="M224 492 L848 492" fill="none" stroke="#8792A0" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="537.0" y="526" fill="#707D8C" font-size="14" font-weight="400" text-anchor="middle">Ruby object</text>
+  <path d="M850 534 L226 534" fill="none" stroke="#8792A0" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+  <text x="150.0" y="568" fill="#707D8C" font-size="14" font-weight="400" text-anchor="middle">Ruby object</text>
+  <path d="M224 576 L78 576" fill="none" stroke="#8792A0" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+  <path d="M10 594 L920 594" stroke="#8792A0" stroke-opacity="0.45" stroke-dasharray="5 4"/>
+  <text x="20" y="612" fill="#707D8C" font-size="13" font-weight="600" text-anchor="start">it throws an exception</text>
+  <text x="471.0" y="642" fill="#707D8C" font-size="14" font-weight="400" text-anchor="middle">C++ exception</text>
+  <path d="M718 650 L233 650" fill="none" stroke="#8792A0" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#cross)"/>
+  <text x="150.0" y="684" fill="#707D8C" font-size="14" font-weight="400" text-anchor="middle">Ruby exception</text>
+  <path d="M224 692 L85 692" fill="none" stroke="#8792A0" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#cross)"/>
+  <rect x="10" y="394" width="910" height="316" rx="8" fill="none" stroke="#8792A0" stroke-opacity="0.45"/>
+</svg>
