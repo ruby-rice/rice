@@ -45,9 +45,15 @@ namespace Rice::detail
     this->keepAlive_ = keepAlive;
   }
 
-  inline void WrapperBase::setOwner(bool value)
+  inline void WrapperBase::release()
   {
-    this->isOwner_ = value;
+    if (this->isReleased_)
+    {
+      throw Exception(rb_eArgError, "ownership of this %s was already given to C++", this->rb_data_type_->wrap_struct_name);
+    }
+
+    this->isOwner_ = false;
+    this->isReleased_ = true;
   }
 
   inline bool WrapperBase::isManaging(rb_data_type_t*)
@@ -115,6 +121,13 @@ namespace Rice::detail
   inline bool Wrapper<T>::isManaging(rb_data_type_t* requestedType)
   {
     return this->template isManagedType<T>(requestedType);
+  }
+
+  template <typename T>
+  inline void Wrapper<T>::release()
+  {
+    throw Exception(rb_eArgError, "cannot give ownership of this %s to C++ because it is stored inside the Ruby object",
+                    this->rb_data_type_->wrap_struct_name);
   }
 
   // ----  Wrapper& -----
@@ -333,12 +346,14 @@ namespace Rice::detail
       throw std::runtime_error(message);
     }
 
+    T* result = static_cast<T*>(wrapper->get(rb_data_type));
+
     if (takeOwnership)
     {
-      wrapper->setOwner(false);
+      wrapper->release();
     }
 
-    return static_cast<T*>(wrapper->get(rb_data_type));
+    return result;
   }
 
   template <typename T>
