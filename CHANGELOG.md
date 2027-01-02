@@ -33,6 +33,7 @@ This release fixes many crashes, memory leaks and object lifetime bugs. A few me
 * Ignore `Return().keepAlive()` when a method returns `nil` or a plain Ruby value, instead of raising an exception
 * Keep arguments marked with `keepAlive()` alive when the C++ function throws an exception (#185)
 * Fix returning the wrong object from the instance registry when two C++ objects have the same address (#444)
+* Fix returning the Ruby object of a C++ object that was freed when a new one has the same address (#502)
 * Fix freeing a C++ object twice because the instance registry lost track of its owner
 
 ### Crashes
