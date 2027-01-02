@@ -914,3 +914,18 @@ TESTCASE(ElementsWithoutPackDirective)
   result = m.module_eval(code);
   ASSERT_EQUAL("[4, true, [true, false, false, true]]", result.inspect().str());
 }
+
+TESTCASE(pointer_buffer_index_out_of_range)
+{
+  define_buffer<int*>();
+  Module m = define_module("Testing");
+
+  String result = m.module_eval("Rice::Buffer≺int∗≻.new([[1, 2]])[0].class.name");
+  ASSERT_EQUAL("Rice::Pointer≺int≻", result.c_str());
+
+  ASSERT_EXCEPTION_CHECK(
+    Exception,
+    m.module_eval("Rice::Buffer≺int∗≻.new([[1, 2]])[1]"),
+    ASSERT_EQUAL(rb_eIndexError, rb_class_of(ex.value()))
+  );
+}
