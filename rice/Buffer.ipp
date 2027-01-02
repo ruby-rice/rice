@@ -489,6 +489,12 @@ namespace Rice
   template <typename T>
   inline T* Buffer<T*, std::enable_if_t<!detail::is_wrapped_v<T> && !std::is_void_v<T>>>::operator[](size_t index)
   {
+    // A buffer created from a pointer without a size has a size of zero. Its real size is unknown, so it can't be checked.
+    bool sizeKnown = this->m_size > 0 || this->m_owner;
+    if (sizeKnown && index >= this->m_size)
+    {
+      throw Exception(rb_eIndexError, "index %ld outside of bounds: 0..%ld", index, this->m_size);
+    }
     return this->m_buffer[index];
   }
 
