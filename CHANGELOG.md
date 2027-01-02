@@ -37,6 +37,7 @@ This release fixes many crashes, memory leaks and object lifetime bugs. A few me
 
 ### Crashes
 
+* Fix using a `Director` object that is returned from C++ (#501)
 * Fix calling base class methods when the base class is not at the start of the derived class, which happens with multiple inheritance. Previously this read the wrong memory (#492)
 * Fix calling C++ functions that take a reference to a pointer, such as `MyClass* const&`
 * Fix `vector.delete_at` and `vector[start, length]` with indexes and lengths that are out of range

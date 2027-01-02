@@ -376,3 +376,103 @@ TESTCASE(director_allows_abstract_types_used_as_parameters_reference)
 
   ASSERT_EQUAL(30, detail::From_Ruby<int>().convert(result.value()));
 }
+
+namespace
+{
+  class Critter
+  {
+    public:
+      virtual ~Critter() = default;
+      virtual int legs() { return 4; }
+      int getLegs() { return this->legs(); }
+
+    private:
+      int value_ = 99;
+  };
+
+  // Critter is not at the start of the object
+  class CritterDirector : public Director, public Critter
+  {
+    public:
+      CritterDirector(Object self) : Director(self) { }
+
+      int legs() override
+      {
+        return detail::From_Ruby<int>().convert(getSelf().call("legs"));
+      }
+
+      int default_legs()
+      {
+        return Critter::legs();
+      }
+  };
+
+  Critter* sameCritter(Critter* critter)
+  {
+    return critter;
+  }
+
+  int countLegs(Critter& critter)
+  {
+    return critter.getLegs();
+  }
+
+  Critter* wildCritter()
+  {
+    static Critter critter;
+    return &critter;
+  }
+
+  void defineCritters(Module m)
+  {
+    define_class<Critter>("Critter")
+      .define_director<CritterDirector>()
+      .define_constructor(Constructor<CritterDirector, Object>())
+      .define_method("legs", &CritterDirector::default_legs)
+      .define_method("get_legs", &Critter::getLegs);
+
+    m.define_module_function("same_critter", &sameCritter);
+    m.define_module_function("count_legs", &countLegs);
+    m.define_module_function("wild_critter", &wildCritter);
+
+    std::string code = R"(
+      class Sparrow < Critter
+        def legs
+          super - 2
+        end
+      end
+    )";
+    m.module_eval(code);
+  }
+}
+
+TESTCASE(return_director)
+{
+  Module m = define_module("TestingCritters");
+  defineCritters(m);
+
+  std::string code = R"(
+    bird = Sparrow.new
+    same = same_critter(bird)
+    GC.start
+    [bird.legs, bird.get_legs, count_legs(bird), same.get_legs, count_legs(same), same.legs]
+  )";
+  Array result = m.module_eval(code);
+  ASSERT_EQUAL("[2, 2, 2, 2, 2, 4]", result.inspect().c_str());
+}
+
+TESTCASE(call_director_method_on_other_object)
+{
+  Module m = define_module("TestingCritters");
+  defineCritters(m);
+
+  Object legs = m.module_eval("wild_critter.get_legs");
+  ASSERT_EQUAL(4, detail::From_Ruby<int>().convert(legs));
+
+  // C++ created this object, so it is not a Director
+  ASSERT_EXCEPTION_CHECK(
+    Exception,
+    m.module_eval("wild_critter.legs"),
+    ASSERT_EQUAL(rb_eTypeError, rb_class_of(ex.value()))
+  );
+}

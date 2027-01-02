@@ -446,15 +446,15 @@ namespace Rice::detail
   {
     using Wrapper_T = Wrapper<T*>;
 
-    Wrapper_T* wrapper = nullptr;
-    TypedData_Get_Struct(value, Wrapper_T, rb_data_type, wrapper);
-    if (wrapper)
+    // The type of the Ruby object is not always rb_data_type. If T is a Director then it is the type T inherits from.
+    WrapperBase* existing = getWrapper(value);
+    if (existing)
     {
-      Registries::instance.instances.remove(wrapper);
-      delete wrapper;
+      Registries::instance.instances.remove(existing);
+      delete existing;
     }
 
-    wrapper = new Wrapper_T(rb_data_type, data, (void*)data, true);
+    Wrapper_T* wrapper = new Wrapper_T(rb_data_type, data, (void*)data, true);
     RTYPEDDATA_DATA(value) = wrapper;
 
     Registries::instance.instances.add(data, rb_data_type, value, true);

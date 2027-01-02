@@ -10,9 +10,20 @@ namespace Rice
 
     // Get the underlying data and call custom mark function (if any)
     // Use the wrapper's stored rb_data_type because T may have been unbound, or bound again, since
-    // the object was created. That would raise an exception during garbage collection.
-    T* data = static_cast<T*>(wrapper->get(wrapper->rb_data_type()));
-    ruby_mark<T>(data);
+    // the object was created. That would raise an exception during garbage collection. The wrapped
+    // object can be a Director that inherits from T, so find the type that uses this mark function.
+    void(*mark)(void*) = reinterpret_cast<void(*)(void*)>(&Rice::ruby_mark_internal<T>);
+    const rb_data_type_t* type = wrapper->rb_data_type();
+    while (type && type->function.dmark != mark)
+    {
+      type = type->parent;
+    }
+
+    if (type)
+    {
+      T* data = static_cast<T*>(wrapper->get(const_cast<rb_data_type_t*>(type)));
+      ruby_mark<T>(data);
+    }
   }
 
   template<typename T>
@@ -247,14 +258,13 @@ namespace Rice
   template<typename Director_T>
   inline Data_Type<T>& Data_Type<T>::define_director()
   {
+    // Ruby only sees the class that wraps T. The Director has its own data type, which inherits from
+    // the data type of T, so that Rice can convert pointers between the two C++ classes.
     if (!Data_Type<Director_T>::is_defined())
     {
-      Data_Type<Director_T>::bind(*this);
+      Data_Type<Director_T>::template bind<T>(*this);
     }
 
-    // TODO - hack to fake Ruby into thinking that a Director is
-    // the same as the base data type
-    Data_Type<Director_T>::rb_data_type_ = Data_Type<T>::rb_data_type_;
     return *this;
   }
 
