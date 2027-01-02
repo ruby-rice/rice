@@ -2165,3 +2165,17 @@ TESTCASE(AddedElementsAreCopied)
   String result = m.module_eval(code);
   ASSERT_EQUAL("Bob Ann Joe Joe Bob", result.c_str());
 }
+
+TESTCASE(PopEmptyVector)
+{
+  define_class<Person>("Person");
+  define_vector<std::unique_ptr<Person>>("UniquePersonVector");
+  define_vector<int>("IntVector");
+
+  Module m = define_module("Testing");
+  std::string code = R"(
+    [Std::UniquePersonVector.new, Std::IntVector.new].map { |vector| [vector.pop, vector.size] }
+  )";
+  Array result = m.module_eval(code);
+  ASSERT_EQUAL("[[nil, 0], [nil, 0]]", result.inspect().c_str());
+}

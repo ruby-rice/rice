@@ -339,13 +339,14 @@ namespace Rice
           }, Arg("pos"), Arg("value").keepAlive())
           .define_method("pop", [](T& vector) -> std::optional<Value_T>
           {
+            if (vector.empty())
+            {
+              return std::nullopt;
+            }
+
             if constexpr (!std::is_copy_assignable_v<Value_T>)
             {
               vector.pop_back();
-              return std::nullopt;
-            }
-            else if (vector.empty())
-            {
               return std::nullopt;
             }
             else
