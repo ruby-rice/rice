@@ -1419,6 +1419,27 @@ namespace
   }
 }
 
+namespace
+{
+  struct Unused
+  {
+  };
+}
+
+TESTCASE(PopEmptyVector)
+{
+  define_class<Unused>("Unused");
+  define_vector<std::unique_ptr<Unused>>("UniqueUnusedVector");
+  define_vector<int>("IntVector");
+
+  Module m = define_module("Testing");
+  std::string code = R"(
+    [Std::UniqueUnusedVector.new, Std::IntVector.new].map { |vector| [vector.pop, vector.size] }
+  )";
+  Array result = m.module_eval(code);
+  ASSERT_EQUAL("[[nil, 0], [nil, 0]]", result.inspect().c_str());
+}
+
 TESTCASE(StringPointerVector)
 {
   define_global_function("vector_of_string_pointers", &vectorOfStringPointers);
