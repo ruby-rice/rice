@@ -230,3 +230,159 @@ TESTCASE(base_pointer_constructor)
                                         processor.process)");
   ASSERT_EQUAL("Push", detail::From_Ruby<std::string>().convert(result));
 }
+
+namespace
+{
+  class Engine
+  {
+  public:
+    int power() { return this->power_; }
+
+  private:
+    int power_ = 11;
+  };
+
+  class Stereo
+  {
+  public:
+    int volume() { return this->volume_; }
+    void setVolume(int value) { this->volume_ = value; }
+
+  private:
+    int volume_ = 22;
+  };
+
+  // Stereo is not at the start of a Sedan
+  class Sedan : public Engine, public Stereo
+  {
+  public:
+    int seats() { return this->seats_; }
+
+  private:
+    int seats_ = 33;
+  };
+
+  // Stereo is not at the start of a Pickup because Pickup has a virtual table and Stereo does not
+  class Pickup : public Stereo
+  {
+  public:
+    virtual ~Pickup() = default;
+    virtual int axles() { return 44; }
+  };
+
+  class HeavyPickup : public Pickup
+  {
+  };
+
+  int volumeOf(Stereo& radio)
+  {
+    return radio.volume();
+  }
+
+  void defineVehicles()
+  {
+    define_class<Stereo>("Stereo")
+      .define_method("volume", &Stereo::volume)
+      .define_method("volume=", &Stereo::setVolume);
+    define_class<Sedan, Stereo>("Sedan")
+      .define_constructor(Constructor<Sedan>())
+      .define_method("seats", &Sedan::seats);
+    define_class<Pickup, Stereo>("Pickup")
+      .define_constructor(Constructor<Pickup>())
+      .define_method("axles", &Pickup::axles);
+    define_class<HeavyPickup, Pickup>("HeavyPickup")
+      .define_constructor(Constructor<HeavyPickup>());
+  }
+}
+
+TESTCASE(base_class_not_first)
+{
+  defineVehicles();
+  define_shared_ptr<Sedan>("SedanPointer");
+  Module m = define_module("TestingVehicles");
+  m.define_module_function("volume_of", &volumeOf);
+  m.define_module_function("copy_sedan", [](Sedan& sedan) -> Sedan { return sedan; });
+
+  std::string code = R"(
+    [Sedan.new, copy_sedan(Sedan.new), Pickup.new, HeavyPickup.new, Std::SedanPointer.new(Sedan.new)].map do |vehicle|
+      before = volume_of(vehicle)
+      vehicle.volume = 5
+      [before, vehicle.volume]
+    end
+  )";
+  Array result = m.module_eval(code);
+  ASSERT_EQUAL("[[22, 5], [22, 5], [22, 5], [22, 5], [22, 5]]", result.inspect().c_str());
+
+  result = m.module_eval("[Sedan.new.seats, Pickup.new.axles, HeavyPickup.new.axles]");
+  ASSERT_EQUAL("[33, 44, 44]", result.inspect().c_str());
+}
+
+namespace
+{
+  class Swimmer
+  {
+  public:
+    virtual ~Swimmer() = default;
+    int depth() { return 55 + this->offset_; }
+
+  private:
+    int offset_ = 0;
+  };
+
+  class Flyer
+  {
+  public:
+    virtual ~Flyer() { destroyed++; }
+    int height() { return this->height_; }
+
+    static inline int destroyed = 0;
+
+  private:
+    int height_ = 66;
+  };
+
+  class Duck : public Swimmer, public Flyer
+  {
+  public:
+    int age() { return this->age_; }
+
+  private:
+    int age_ = 77;
+  };
+
+  Duck duck;
+}
+
+TESTCASE(return_base_class_not_first)
+{
+  define_class<Flyer>("Flyer")
+    .define_method("height", &Flyer::height);
+  define_class<Duck, Flyer>("Duck")
+    .define_constructor(Constructor<Duck>())
+    .define_method("age", &Duck::age);
+
+  Module m = define_module("TestingFlyers");
+  m.define_module_function("flyer_pointer", []() -> Flyer* { return &duck; });
+  m.define_module_function("flyer_reference", []() -> Flyer& { return duck; });
+  m.define_module_function("create_flyer", []() -> Flyer* { return new Duck(); }, Return().takeOwnership());
+
+  std::string code = R"(
+    [flyer_pointer, flyer_reference, create_flyer, Duck.new].map { |flyer| [flyer.class.name, flyer.height, flyer.age] }.uniq
+  )";
+  Array result = m.module_eval(code);
+  ASSERT_EQUAL("[[\"Duck\", 66, 77]]", result.inspect().c_str());
+
+  // The same object is found no matter which of its classes C++ returns
+  detail::Registries::instance.instances.mode = detail::InstanceRegistry::Mode::All;
+  m.define_module_function("duck_pointer", []() -> Duck* { return &duck; });
+  Object same = m.module_eval("flyer = flyer_pointer; duck_pointer.equal?(flyer)");
+  detail::Registries::instance.instances.mode = detail::InstanceRegistry::Mode::Owned;
+  ASSERT_EQUAL(Qtrue, same.value());
+
+  Flyer::destroyed = 0;
+  m.module_eval(R"(
+    100.times { create_flyer }
+    3.times { GC.start }
+  )");
+  ASSERT((Flyer::destroyed > 90));
+}

@@ -90,7 +90,7 @@ Rice provides automatic conversion to the base class type when a wrapped member 
 
 ## Multiple inheritance
 
-Rice provides no mechanism for multiple inheritance. Multiple inheritance can be simulated via mixins, though this is not yet as easy as it could be.
+Rice supports C++ classes that have multiple base classes, but a Ruby class can only inherit from one of them. Multiple inheritance can be simulated via mixins, though this is not yet as easy as it could be.
 
 ## GC Safety
 

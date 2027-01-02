@@ -53,7 +53,8 @@ namespace Rice
 
     klass_ = klass;
 
-    rb_data_type_ = new rb_data_type_t();
+    detail::WrapperType* wrapperType = new detail::WrapperType();
+    rb_data_type_ = wrapperType;
     rb_data_type_->wrap_struct_name = strdup(Rice::detail::protect(rb_class2name, klass_));
     rb_data_type_->function.dmark = reinterpret_cast<void(*)(void*)>(&Rice::ruby_mark_internal<T>);
     rb_data_type_->function.dfree = reinterpret_cast<void(*)(void*)>(&Rice::ruby_free_internal<T>);
@@ -64,6 +65,18 @@ namespace Rice
     if constexpr (!std::is_void_v<Base_T>)
     {
       rb_data_type_->parent = Data_Type<Base_T>::ruby_data_type();
+      wrapperType->toBase = [](void* data) -> void*
+      {
+        // The compiler can't convert the pointer if T is incomplete or if its base class is not public
+        if constexpr (std::is_convertible_v<T*, Base_T*>)
+        {
+          return static_cast<Base_T*>(static_cast<T*>(data));
+        }
+        else
+        {
+          return data;
+        }
+      };
     }
 
     std::set<Data_Type<T>*>& instances = unbound_instances();

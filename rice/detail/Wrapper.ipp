@@ -2,6 +2,16 @@
 
 namespace Rice::detail
 {
+  inline void* toBaseType(void* address, const rb_data_type_t* type, const rb_data_type_t* baseType)
+  {
+    while (type != baseType)
+    {
+      address = static_cast<const WrapperType*>(type)->toBase(address);
+      type = type->parent;
+    }
+    return address;
+  }
+
   inline bool WrapperBase::isConst(VALUE object)
   {
     WrapperBase* wrapper = getWrapper(object);
@@ -62,20 +72,26 @@ namespace Rice::detail
   }
 
   template <typename T>
-  inline bool WrapperBase::isManagedType(rb_data_type_t* requestedType)
+  inline rb_data_type_t* WrapperBase::managedType()
   {
     if constexpr (is_smart_pointer_v<std::remove_cv_t<T>>)
     {
       // Rice wraps pointers to fundamental types, such as int*, with the Pointer class
       using Element_T = intrinsic_type<typename T::element_type>;
       using Managed_T = std::conditional_t<std::is_fundamental_v<Element_T>, Pointer<Element_T>, Element_T>;
-      return Data_Type<Managed_T>::is_bound() &&
-             rb_typeddata_inherited_p(Data_Type<Managed_T>::ruby_data_type(), requestedType);
+      return Data_Type<Managed_T>::is_bound() ? Data_Type<Managed_T>::ruby_data_type() : nullptr;
     }
     else
     {
-      return false;
+      return nullptr;
     }
+  }
+
+  template <typename T>
+  inline bool WrapperBase::isManagedType(rb_data_type_t* requestedType)
+  {
+    rb_data_type_t* type = managedType<T>();
+    return type && rb_typeddata_inherited_p(type, requestedType);
   }
 
   template <typename T>
@@ -83,14 +99,14 @@ namespace Rice::detail
   {
     if (rb_typeddata_inherited_p(this->rb_data_type_, requestedType))
     {
-      return (void*)data;
+      return toBaseType(this->address_, this->rb_data_type_, requestedType);
     }
 
     if constexpr (is_smart_pointer_v<std::remove_cv_t<T>>)
     {
       if (isManagedType<T>(requestedType))
       {
-        return (void*)data->get();
+        return toBaseType((void*)data->get(), managedType<T>(), requestedType);
       }
     }
 
@@ -103,12 +119,14 @@ namespace Rice::detail
   template <typename T>
   inline Wrapper<T>::Wrapper(rb_data_type_t* rb_data_type, T& data) : WrapperBase(rb_data_type), data_(data)
   {
+    this->address_ = (void*)&this->data_;
     this->isConst_ = std::is_const_v<std::remove_reference_t<T>>;
   }
 
   template <typename T>
   inline Wrapper<T>::Wrapper(rb_data_type_t* rb_data_type, T&& data) : WrapperBase(rb_data_type), data_(std::move(data))
   {
+    this->address_ = (void*)&this->data_;
   }
 
   template <typename T>
@@ -134,6 +152,7 @@ namespace Rice::detail
   template <typename T>
   inline Wrapper<T&>::Wrapper(rb_data_type_t* rb_data_type, T& data) : WrapperBase(rb_data_type), data_(data)
   {
+    this->address_ = Registries::instance.types.figureAddress(&data, rb_data_type);
     this->isConst_ = std::is_const_v<std::remove_reference_t<T>>;
   }
 
@@ -159,6 +178,7 @@ namespace Rice::detail
   template <typename T>
   inline Wrapper<T*>::Wrapper(rb_data_type_t* rb_data_type, T* data, bool isOwner) : WrapperBase(rb_data_type), data_(data)
   {
+    this->address_ = Registries::instance.types.figureAddress(data, rb_data_type);
     this->isOwner_ = isOwner;
     this->isConst_ = std::is_const_v<std::remove_pointer_t<T>>;
   }
@@ -253,12 +273,13 @@ namespace Rice::detail
   template <typename T>
   inline VALUE wrapReference(VALUE klass, rb_data_type_t* rb_data_type, T& data, bool isOwner)
   {
-    VALUE result = Registries::instance.instances.lookup(&data, rb_data_type, isOwner);
+    void* address = Registries::instance.types.figureAddress(&data, rb_data_type);
+    VALUE result = Registries::instance.instances.lookup(address, rb_data_type, isOwner);
     if (result == Qnil)
     {
       WrapperBase* wrapper = new Wrapper<T&>(rb_data_type, data);
       result = TypedData_Wrap_Struct(klass, rb_data_type, wrapper);
-      Registries::instance.instances.add(&data, rb_data_type, result, isOwner);
+      Registries::instance.instances.add(address, rb_data_type, result, isOwner);
     }
     return result;
   }
@@ -313,7 +334,8 @@ namespace Rice::detail
   template <typename T>
   inline VALUE wrap(VALUE klass, rb_data_type_t* rb_data_type, T* data, bool isOwner)
   {
-    VALUE result = Registries::instance.instances.lookup(data, rb_data_type, isOwner);
+    void* address = Registries::instance.types.figureAddress(data, rb_data_type);
+    VALUE result = Registries::instance.instances.lookup(address, rb_data_type, isOwner);
 
     if (result != Qnil)
       return result;
@@ -321,7 +343,7 @@ namespace Rice::detail
     WrapperBase* wrapper = new Wrapper<T*>(rb_data_type, data, isOwner);
     result = TypedData_Wrap_Struct(klass, rb_data_type, wrapper);
 
-    Registries::instance.instances.add(data, rb_data_type, result, isOwner);
+    Registries::instance.instances.add(address, rb_data_type, result, isOwner);
     return result;
   };
 

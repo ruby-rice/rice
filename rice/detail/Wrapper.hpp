@@ -8,6 +8,16 @@ namespace Rice::detail
   // value ("RICE"), and not an address, so that it is the same in every extension.
   inline void* const RICE_DATA_TYPE = reinterpret_cast<void*>(0x52494345);
 
+  // The data type Rice creates for each C++ class. A base class is not always at the start of a derived class, so
+  // it also stores how to convert a pointer to the C++ class to a pointer to its base class.
+  struct WrapperType : public rb_data_type_t
+  {
+    void* (*toBase)(void*) = nullptr;
+  };
+
+  // Converts a pointer to an object of one type to a pointer to the same object as one of the types it inherits from
+  void* toBaseType(void* address, const rb_data_type_t* type, const rb_data_type_t* baseType);
+
   class WrapperBase
   {
   public:
@@ -32,14 +42,23 @@ namespace Rice::detail
     virtual void release();
 
   protected:
-    // Returns data, or if it is a smart pointer the object it manages, depending on the requested type
+    // Returns the address of the wrapped object as the requested type. If the object is a smart pointer then
+    // the requested type can also be the type of the object it manages.
     template <typename T>
     void* getData(T* data, rb_data_type_t* requestedType);
+
+    // The type of the object that a smart pointer manages, or null if T is not a smart pointer or the type is not bound
+    template <typename T>
+    static rb_data_type_t* managedType();
 
     template <typename T>
     static bool isManagedType(rb_data_type_t* requestedType);
 
     rb_data_type_t* rb_data_type_;
+
+    // The address of the whole C++ object, see TypeRegistry::figureAddress
+    void* address_ = nullptr;
+
     bool isOwner_ = false;
     bool isReleased_ = false;
     bool isConst_ = false;
