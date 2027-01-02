@@ -480,3 +480,33 @@ TESTCASE(not_defined)
     ASSERT_EQUAL(message, ex.what())
   );
 }
+
+TESTCASE(compare_with_other_types)
+{
+  define_color_enum();
+  Module m = define_module("Testing");
+
+  std::string code = R"(
+    match = case nil
+              when Color::RED then true
+              else false
+            end
+    [Color::RED == nil, Color::RED == "red", Color::RED.eql?(nil), Color::RED != nil,
+     [Color::RED].include?(nil), match, Color::RED <=> nil]
+  )";
+  Array result = m.module_eval(code);
+  ASSERT_EQUAL("[false, false, false, true, false, false, nil]", result.inspect().c_str());
+
+  code = R"(
+    [Color::BLACK == Color::BLACK, Color::BLACK == 1, Color::BLACK == 2, Color::BLACK.eql?(1),
+     Color::BLACK === 1, Color::BLACK > Color::RED, Color::BLACK < 2]
+  )";
+  result = m.module_eval(code);
+  ASSERT_EQUAL("[true, true, false, true, true, true, true]", result.inspect().c_str());
+
+  ASSERT_EXCEPTION_CHECK(
+    Exception,
+    m.module_eval("Color::RED < nil"),
+    ASSERT_EQUAL(rb_eArgError, rb_class_of(ex.value()))
+  );
+}
