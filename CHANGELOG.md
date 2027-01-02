@@ -46,6 +46,7 @@ This release fixes many crashes, memory leaks and object lifetime bugs. A few me
 * Fix passing empty smart pointers to methods that take a reference or value. It now raises an `ArgumentError`
 * Fix returning a `std::variant` that contains a pointer, which freed an object owned by C++
 * Fix creating a `Buffer<std::string*>` from an array
+* Check the index passed to `Buffer#[]` for pointers, such as `Buffer<int*>` (#509)
 * Fix marking objects whose class is no longer bound
 * Fix `std::unique_ptr#reset`, which freed the object twice
 * Fix writing to destroyed `Data_Type` instances
