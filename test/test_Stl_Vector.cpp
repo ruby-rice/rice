@@ -2127,3 +2127,41 @@ TESTCASE(DataKeepsVectorAlive)
   // A few vectors from before the test can be freed during the test
   ASSERT((detail::From_Ruby<int>().convert(alive) >= 90));
 }
+
+namespace
+{
+  class Person
+  {
+  public:
+    Person(std::string name) : name_(name)
+    {
+    }
+
+    std::string name() { return this->name_; }
+
+  private:
+    std::string name_;
+  };
+}
+
+TESTCASE(AddedElementsAreCopied)
+{
+  define_class<Person>("Person")
+    .define_constructor(Constructor<Person, std::string>(), Arg("name"))
+    .define_method("name", &Person::name);
+  define_vector<Person>("PersonVector");
+
+  Module m = define_module("Testing");
+  std::string code = R"(
+    bob = Person.new("Bob")
+    ann = Person.new("Ann")
+    joe = Person.new("Joe")
+    people = Std::PersonVector.new
+    people << bob
+    people.insert(0, ann)
+    people[0] = joe
+    [bob, ann, joe, people[0], people[1]].map(&:name).join(" ")
+  )";
+  String result = m.module_eval(code);
+  ASSERT_EQUAL("Bob Ann Joe Joe Bob", result.c_str());
+}

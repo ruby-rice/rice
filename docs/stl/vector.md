@@ -51,6 +51,8 @@ In this case, Rice will *copy* the Ruby array instead of wrapping it. Thus any m
 
 Rice tries to make `std::vector` look like a Ruby Array by giving it an API that is a subset of `Array`. However, there are differences you need to keep in mind.
 
+Adding an object to a `std::vector<T>` copies it, the same as in C++, so later changes to the original do not affect the element in the vector. To share the object instead, use a `std::vector<T*>` or `std::vector<std::shared_ptr<T>>`.
+
 First, the following methods only work if the vector type is copyable (copying is done in C++):
 
 * Vector#copy(other)
