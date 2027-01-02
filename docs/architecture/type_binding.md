@@ -110,7 +110,7 @@ class Wrapper<T&> : public WrapperBase
 };
 ```
 
-There are also specializations for `T**` and for [smart pointers](smart_pointers.md).
+There is also a specialization for `T**`. All of them support [smart pointers](smart_pointers.md).
 
 ### Choosing a Wrapper
 
