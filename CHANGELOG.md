@@ -38,6 +38,7 @@ This release fixes many crashes, memory leaks and object lifetime bugs. A few me
 
 * Fix calling C++ functions that take a reference to a pointer, such as `MyClass* const&`
 * Fix `vector.delete_at` and `vector[start, length]` with indexes and lengths that are out of range
+* Fix `vector.pop` when the vector is empty and its elements cannot be copied (#499)
 * Fix `size` on enumerators of subclasses
 * Fix passing built-in Ruby objects, such as a `Thread`, to `void*` parameters
 * Fix functions that use `NoGVL()` and throw an exception
