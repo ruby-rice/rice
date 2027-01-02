@@ -324,3 +324,43 @@ TESTCASE(ReferenceParameter)
   Object result = m.module_eval(code);
   ASSERT_EQUAL(37, detail::From_Ruby<int>().convert(result));
 }
+
+namespace
+{
+  std::function<int(int)> savedFunction;
+
+  void saveFunction(std::function<int(int)> function)
+  {
+    savedFunction = function;
+  }
+
+  int runSavedFunction(int value)
+  {
+    return savedFunction(value);
+  }
+}
+
+TESTCASE(SavedFunctionKeepsProcAlive)
+{
+  define_stl_function<int(int)>("FunctionSaved");
+
+  Module m = define_module("TestFunctionSaved");
+  m.define_module_function("save_function", saveFunction);
+  m.define_module_function("run_saved_function", runSavedFunction);
+
+  std::string code = R"(
+    def self.save(offset)
+      save_function(Std::FunctionSaved.new(proc { |value| value + offset }))
+      nil
+    end
+
+    save(10)
+    GC.start
+    1000.times { |i| proc { |value| value - i } }
+    run_saved_function(1)
+  )";
+
+  Object result = m.module_eval(code);
+  savedFunction = nullptr;
+  ASSERT_EQUAL(11, detail::From_Ruby<int>().convert(result));
+}

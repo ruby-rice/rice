@@ -23,10 +23,11 @@ namespace Rice::stl
       // Constructor from Ruby callable
       klass_.define_method("initialize", [](VALUE self, VALUE callable) -> void
       {
-        // Create std::function that wraps the Ruby callable
-        Function_T* data = new Function_T([callable](auto&&... args)
+        // Create std::function that wraps the Ruby callable. C++ can copy the std::function, and the copy can
+        // outlive the Ruby object that wraps it, so the std::function has to keep the callable alive.
+        Function_T* data = new Function_T([callable = Pin(callable)](auto&&... args)
         {
-          Object result = Object(callable).call("call", std::forward<decltype(args)>(args)...);
+          Object result = Object(callable.value()).call("call", std::forward<decltype(args)>(args)...);
 
           using Return_T = typename Function_T::result_type;
           if constexpr (!std::is_void_v<Return_T>)
@@ -37,7 +38,7 @@ namespace Rice::stl
 
         // Wrap the function
         detail::wrapConstructed<T>(self, Data_Type<T>::ruby_data_type(), data);
-      }, Arg("callable").setValue().keepAlive());
+      }, Arg("callable").setValue());
     }
 
     void define_methods()
