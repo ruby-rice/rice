@@ -75,9 +75,9 @@ vector[4, 1]  # => nil, previously []
 
 If a function called by `detail::protect` throws a C++ exception, then `detail::protect` now rethrows it. Previously the exception was lost if the function returned `void`, and was replaced by `std::bad_optional_access` if it did not.
 
-### Pointers in a `std::variant`
+### Pointers in a `std::variant` or `std::tuple`
 
-Ruby no longer takes ownership of a pointer returned in a `std::variant`. If Ruby should own it, then say so:
+Ruby no longer takes ownership of a pointer returned in a `std::variant` or `std::tuple`. If Ruby should own it, then say so:
 
 ```cpp
 define_method("create", &Factory::create, Return().takeOwnership());

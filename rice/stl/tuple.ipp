@@ -40,9 +40,12 @@ namespace Rice::detail
     {
       Array result;
 
+      // Values are copied and always owned by Ruby. Pointers are only owned if Return says so.
+      bool isOwner = (this->arg_ && this->arg_->isOwner());
+
       for_each_tuple(data, [&](auto element)
       {
-        result.push(element, true);
+        result.push(element, isOwner || !std::is_pointer_v<decltype(element)>);
       });
 
       return result.value();
