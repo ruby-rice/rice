@@ -20,16 +20,17 @@ Array a;  // []
 
 ---
 
-### Array(long capacity)
+### Array(detail::Length_T capacity)
 
 Construct a new array with pre-allocated capacity.
 
 **Parameters:**
 
-* `capacity` - The initial capacity.
+* `capacity` - The initial capacity. `detail::Length_T` is the type Ruby uses for lengths.
 
 ```cpp
-Array a(100);  // Empty array with space for 100 elements
+detail::Length_T capacity = 100;
+Array a(capacity);  // Empty array with space for 100 elements
 ```
 
 ---
@@ -101,7 +102,7 @@ Array a(values);
 
 ## Public Methods
 
-### size() const → long
+### size() const → detail::Length_T
 
 Get the number of elements in the array.
 
@@ -113,12 +114,12 @@ The array size.
 Array a;
 a.push(1, false);
 a.push(2, false);
-long sz = a.size();  // 2
+detail::Length_T sz = a.size();  // 2
 ```
 
 ---
 
-### `operator[](long index) const` → Object
+### `operator[](detail::Length_T index) const` → Object
 
 Get the element at the given index (read-only).
 
@@ -133,13 +134,15 @@ The element as an Object.
 ```cpp
 Array a;
 a.push("hello", false);
-Object elem = a[0];   // "hello"
-Object last = a[-1];  // "hello"
+
+const Array& b = a;
+Object elem = b[0];   // "hello"
+Object last = b[-1];  // "hello"
 ```
 
 ---
 
-### `operator[](long index)` → Proxy
+### `operator[](detail::Length_T index)` → Proxy
 
 Get a proxy for the element at the given index (read-write).
 
@@ -149,12 +152,24 @@ Get a proxy for the element at the given index (read-write).
 
 **Returns:**
 
-A Proxy that allows assignment.
+A Proxy that allows assignment. A Proxy is an [Object](object.md), so you can call any of Object's methods on it.
 
 ```cpp
 Array a;
-a.push(1, false);
-a[0] = 42;  // Replace first element
+a.push("hello", false);
+a.push("world", false);
+
+a[0] = "goodbye";                  // Replace first element
+a[1] = a[0];                       // Copy an element
+Object upper = a[0].call("upcase");  // "GOODBYE"
+```
+
+A Proxy holds the value that the element had when the Proxy was created. Changing the array later does not change the Proxy:
+
+```cpp
+auto first = a[0];
+a[0] = "hello again";
+std::cout << first << std::endl;  // "goodbye"
 ```
 
 ---
@@ -350,8 +365,10 @@ auto it = a.begin();
 it += 2;  // Jump to third element
 std::cout << *it << std::endl;  // 3
 
-// STL algorithms work with const_iterators
+// STL algorithms
 auto dist = std::distance(a.begin(), a.end());  // 3
+std::reverse(a.begin(), a.end());               // [3, 2, 1]
+std::sort(a.begin(), a.end());                  // [1, 2, 3]
 ```
 
 ---

@@ -24,7 +24,8 @@ Struct rb_cMyStruct = define_struct()
   .define_member("c")
   .initialize(rb_mKernel, "MyStruct");
 
-Struct::Instance instance = rb_cMyStruct.new_instance(Array({1, 2, 3}));
+int values[] = {1, 2, 3};
+Struct::Instance instance = rb_cMyStruct.new_instance(Array(values));
 ```
 
 ---
@@ -171,7 +172,8 @@ Create a new instance of a Struct.
 * `args` - Initial values for the members.
 
 ```cpp
-Struct::Instance instance(myStruct, Array({1, 2, 3}));
+int values[] = {1, 2, 3};
+Struct::Instance instance(myStruct, Array(values));
 ```
 
 ---
@@ -192,9 +194,9 @@ Struct::Instance instance(myStruct, existing_instance);
 
 ---
 
-### `operator[](T index)` -> Object
+### `operator[](T index)` -> Proxy
 
-Get a member by index or name.
+Get or set a member by index or name.
 
 **Template Parameters:**
 
@@ -202,11 +204,15 @@ Get a member by index or name.
 
 **Parameters:**
 
-* `index` - The member index (0-based) or name.
+* `index` - The member index (0-based, may be negative to count from the end) or name.
 
 **Returns:**
 
-The member value as an Object.
+A Proxy that allows assignment. A Proxy is an [Object](object.md) that holds the value the member had when the Proxy was created. If the Struct::Instance is `const` then an Object is returned instead.
+
+**Throws:**
+
+`Exception` if the member does not exist.
 
 ```cpp
 Struct s = define_struct()
@@ -228,6 +234,9 @@ Object name2 = p[Identifier("name")];
 
 // Access by name (C string)
 Object age2 = p["age"];
+
+// Update a member
+p["age"] = 31;
 ```
 
 ---

@@ -1,5 +1,83 @@
 # Changelog
 
+## 4.13.0 (Unreleased)
+
+This release fixes many crashes, memory leaks and object lifetime bugs. A few methods behave differently, so please see the [migration guide](docs/migration.md).
+
+### Ruby and Compiler Support
+
+* Support Ruby 4.1. Ruby 3.2 is no longer tested
+* Fix compiling with MSVC when Ruby was built with clang-cl
+* Support `String` and `Array` lengths larger than 2GB with MSVC and Ruby 4.1
+* Include `<algorithm>` and `<exception>` in `rice.hpp`, so that they are also in the combined header (#408)
+* Test C++20 and C++23, and test with Clang on Linux
+
+### C++ API
+
+* `Array`, `Hash` and `Struct` elements are now Objects, so `array[0].call("upcase")`, `if (hash["key"])` and `std::cout << array[0]` work
+* Fix assigning one `Array` or `Hash` element to another, such as `array[0] = array[1]`
+* Fix assigning `Struct` members, such as `point["x"] = 9`
+* Support `std::sort`, `std::reverse` and `it++` with `Array` iterators
+* Support `operator[]` on a `const Hash` and a `const Struct::Instance`
+* Support comparing an `Object` to a `VALUE` with `==` and `!=`
+* Convert `const char*` variables used as `Array`, `Hash` or `Struct` elements to strings
+
+### Object Lifetimes
+
+* Keep collections alive while Ruby uses their elements. This includes elements returned by `each`, `to_a`, `to_h`, `values`, `pop` and `delete`
+* Keep the elements of a `std::set` alive when using `&`, `|`, `-`, `^` and `merge`
+* Keep the memory used by `Buffer#data` and `vector.data` alive
+* Support `Return().keepAlive()` for attributes (#440) and for methods that return an `Array` or `Hash` (#441)
+* Support `ReturnBuffer().keepAlive()`
+* Ignore `Return().keepAlive()` when a method returns `nil` or a plain Ruby value, instead of raising an exception
+* Keep arguments marked with `keepAlive()` alive when the C++ function throws an exception (#185)
+* Fix returning the wrong object from the instance registry when two C++ objects have the same address (#444)
+* Fix freeing a C++ object twice because the instance registry lost track of its owner
+
+### Crashes
+
+* Fix calling C++ functions that take a reference to a pointer, such as `MyClass* const&`
+* Fix `vector.delete_at` and `vector[start, length]` with indexes and lengths that are out of range
+* Fix `size` on enumerators of subclasses
+* Fix passing built-in Ruby objects, such as a `Thread`, to `void*` parameters
+* Fix functions that use `NoGVL()` and throw an exception
+* Fix callbacks that use enums, `long` or `short`. Callbacks that use unsupported types now raise an exception
+* Fix converting a null `std::string*`. It is now `nil`
+* Fix returning a `std::variant` that contains a pointer, which freed an object owned by C++
+* Fix creating a `Buffer<std::string*>` from an array
+* Fix marking objects whose class is no longer bound
+* Fix writing to destroyed `Data_Type` instances
+
+### Memory Leaks
+
+* Fix memory leak when no overload or `std::variant` type matches the arguments (#439)
+* Fix memory leaks in `Buffer`
+* Fix memory leak when a collection of Ruby objects, such as `std::vector<Object>`, contains wrapped C++ objects
+* Fix memory leak when a string that contains a null byte is passed to a `char*` parameter
+
+### Collections and Buffers
+
+* Support `count` with an argument or a block
+* Support maps with pointer keys
+* Support STL classes that contain `const char*`
+* Support returning pointers to Ruby objects, such as `Hash*` and `String*`
+* Fix `first`, `last` and `[]` for vectors of `std::optional`, `std::variant`, `std::string_view` and `Object`
+* Fix `vector.insert` at the start and end of a vector
+* Fix `std::set` comparisons of equal sets and add `<=` and `>=`
+* Return the set from `std::set#merge`
+* Fix references returned by `std::set#to_a` (#454)
+* Return a copy of the memory from `Buffer#bytes`
+* Fix the size of buffers created from strings
+* Fix buffers of `long double`, `bool` and pointers
+
+### Other
+
+* Rethrow C++ exceptions from `detail::protect`
+* Fix `respond_to?` on smart pointers
+* Fix `rice-rbs` when given a relative path
+* Make `Init_Module_Registry` and `Init_Type_Registry` inline
+* Move the documentation to https://ruby-rice.github.io/rice
+
 ## 4.12.0 (2026-04-09)
 
 ### Bug Fixes

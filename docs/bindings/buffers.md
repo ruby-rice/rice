@@ -28,7 +28,7 @@ buffer = Rice::Buffer≺unsigned char≻.new(data)
 mat = Matrix.new(2, 2, buffer.data)
 ```
 
-It is your responsibility to manage the memory of the buffer. When the `buffer` variable goes out of scope, Ruby will garbage collect it which will free the underlying buffer. In most cases, the target API will immediately use the buffer so this is not a problem. In cases where a C++ API takes ownership of the buffer then make sure to call `release` on the buffer.
+The pointer returned by `data` keeps the buffer alive. Once Ruby no longer uses either of them, they are garbage collected which frees the underlying memory. In most cases, the target API will immediately use the buffer so this is not a problem. If the C++ object stores the pointer, then use `keepAlive()` on the [argument](memory_management.md#ruby-to-c). In cases where a C++ API takes ownership of the buffer then make sure to call `release` on the buffer.
 
 ```cpp
 mat = Matrix.new(2, 2, buffer.release)
@@ -98,10 +98,10 @@ Buffer's have the following Ruby API:
 
 * new(value) - Create a new buffer from a Ruby object such as an Array
 * new(value, size) - Create a new buffer from a Ruby object with a specified size
-* size - The size of the buffer in bytes
+* size - The number of elements in the buffer
 * to_s - A user friendly representation of the buffer
-* bytes - A Ruby string with a binary encoding. Buffer#size must be set
-* bytes(count) - A Ruby string with a binary encoding of the specified length
+* bytes - A Ruby string with a binary encoding that contains a copy of the buffer's memory. Buffer#size must be set. For an array of pointers, this is the pointers and not the objects they point to
+* bytes(count) - Same as #bytes, but copies the specified number of elements
 * to_ary - A Ruby array. Buffer#size must be set
 * to_ary(count) - A Ruby array of the specified length
 * `[](index)` - Get the item at the specified index

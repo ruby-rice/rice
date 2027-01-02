@@ -54,7 +54,7 @@ size_t sz = h.size();  // 2
 
 ---
 
-### `operator[](Key_T const& key) const` -> Proxy const
+### `operator[](Key_T const& key) const` -> Object
 
 Get the value for the given key (read-only).
 
@@ -68,12 +68,14 @@ Get the value for the given key (read-only).
 
 **Returns:**
 
-A const Proxy that can be implicitly converted to Object.
+The value as an Object.
 
 ```cpp
 Hash h;
 h["name"] = "Alice";
-Object value = h["name"];  // "Alice"
+
+const Hash& c = h;
+Object value = c["name"];  // "Alice"
 ```
 
 ---
@@ -104,7 +106,7 @@ h[Symbol("sym")] = 3;  // Symbol key
 
 ---
 
-### get<Value_T>(Key_T const& key) -> Value_T
+### get<Value_T>(Key_T const& key) const -> Value_T
 
 Get the value for the given key, converted to a specific C++ type.
 
@@ -138,33 +140,22 @@ std::string name = h.get<std::string>("name");  // "test"
 
 ## Proxy Class
 
-`Hash::Proxy` is a helper class that enables the `hash[key] = value` syntax.
-
-### operator Object() const
-
-Implicitly convert the proxy to an Object (retrieves the value).
+`Hash::Proxy` is a helper class that enables the `hash[key] = value` syntax. A Proxy is an [Object](object.md), so you can call any of Object's methods on it.
 
 ```cpp
 Hash h;
 h["key"] = "value";
-Object obj = h["key"];  // Implicit conversion
-```
 
----
-
-### value() const -> VALUE
-
-Explicitly get the underlying VALUE.
-
-**Returns:**
-
-The Ruby VALUE associated with the key.
-
-```cpp
-Hash h;
-h["key"] = 42;
+Object obj = h["key"];
+Object upper = h["key"].call("upcase");  // "VALUE"
 VALUE v = h["key"].value();
 ```
+
+A Proxy holds the value that the key had when the Proxy was created. Changing the hash later does not change the Proxy.
+
+**Note:**
+
+Creating a Proxy reads the hash. If the hash has a default block, then `hash[key] = value` calls it when the key is missing. To avoid that use `hash.call("[]=", key, value)`.
 
 ---
 
@@ -253,7 +244,7 @@ h["c"] = 3;
 
 // Range-based for loop
 for (auto entry : h) {
-  std::cout << entry.key << " => " << Object(entry.value) << std::endl;
+  std::cout << entry.key << " => " << entry.value << std::endl;
 }
 
 // Iterator-based loop
@@ -309,7 +300,7 @@ void example()
   // Iterate
   std::cout << "Contents:" << std::endl;
   for (auto entry : h) {
-    std::cout << "  " << entry.key << ": " << Object(entry.value) << std::endl;
+    std::cout << "  " << entry.key << ": " << entry.value << std::endl;
   }
 
   // Call Ruby methods

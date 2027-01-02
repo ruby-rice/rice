@@ -115,6 +115,8 @@ define_class<ListenerContainer>("ListenerContainer")
 
 With this change, when a listener is added to the container, the container keeps a reference to it and will call `rb_gc_mark` to keep it alive. This is exactly the same thing Ruby's collection classes, such as Arrays and Hashes, do. The `Listener` object will not be freed until the container itself goes out of scope.
 
+The container also keeps the reference if the method throws an exception, because the method may have stored the listener before that.
+
 ### Limitation: Removing Objects from Containers
 
 It is important to understand that `keepAlive` references are **not** released when objects are removed from containers. The reference persists until the container itself is garbage collected.
@@ -240,7 +242,9 @@ puts engine.power
 
 If a method returns a Ruby `Array` or `Hash`, then `Return().keepAlive()` applies to the C++ objects it contains. Each of them keeps the object that returned the `Array` or `Hash` alive.
 
-`Return().keepAlive()` has no effect when a method returns any other builtin type, such as an integer or string.
+`Return().keepAlive()` has no effect when a method returns any other builtin type, such as an integer or string. It also has no effect when a method returns a reference or pointer to a Rice `Object`, or to one of its subclasses such as `Array`, because the Ruby object already exists and does not depend on its owner.
+
+If a method returns a stored `Object` by value, do not use `Return().keepAlive()`. The owner keeps the Ruby object alive, so if the Ruby object also keeps the owner alive then neither is ever freed.
 
 ## C++ Referencing Ruby Objects
 
