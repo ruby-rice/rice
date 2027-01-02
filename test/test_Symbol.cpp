@@ -85,3 +85,17 @@ TESTCASE(use_symbol_in_wrapped_function)
 {
   define_global_function("test_symbol_arg", &testSymbolArg);
 }
+
+TESTCASE(string_to_symbol)
+{
+  Module m = define_module("TestingSymbol");
+  m.define_module_function("symbol_name", [](Symbol symbol) -> String
+  {
+    return String(symbol.str());
+  });
+  m.define_module_function("overloaded", [](const char*) -> String { return String("string"); });
+  m.define_module_function("overloaded", [](Symbol) -> String { return String("symbol"); });
+
+  Array result = m.module_eval(R"([symbol_name(:bob), symbol_name("bob"), overloaded("bob")])");
+  ASSERT_EQUAL("[\"bob\", \"bob\", \"string\"]", result.inspect().c_str());
+}

@@ -21,6 +21,7 @@ This release fixes many crashes, memory leaks and object lifetime bugs. A few me
 * Support `operator[]` on a `const Hash` and a `const Struct::Instance`
 * Support comparing an `Object` to a `VALUE` with `==` and `!=`
 * Convert `const char*` variables used as `Array`, `Hash` or `Struct` elements to strings
+* Convert strings passed to a `Symbol` parameter (#508)
 
 ### Object Lifetimes
 
