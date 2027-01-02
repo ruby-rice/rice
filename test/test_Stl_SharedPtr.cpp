@@ -790,6 +790,51 @@ TESTCASE(ManagedObjectWrongType)
     ASSERT_EQUAL(rb_eTypeError, ex.class_of()));
 }
 
+// A smart pointer that is not part of the STL
+namespace
+{
+  template<typename T>
+  class Handle
+  {
+  public:
+    using element_type = T;
+
+    explicit Handle(T* object) : object_(object)
+    {
+    }
+
+    T* get() const
+    {
+      return this->object_.get();
+    }
+
+  private:
+    std::shared_ptr<T> object_;
+  };
+}
+
+namespace Rice::detail
+{
+  template<typename T>
+  constexpr bool is_smart_pointer_v<Handle<T>> = true;
+}
+
+TESTCASE(CustomSmartPointer)
+{
+  Module m = defineLamps();
+  define_class<Handle<Lamp>>("LampHandle");
+
+  m.define_module_function("handle", []()
+    {
+      return Handle<Lamp>(new Lamp(25));
+    });
+
+  std::string code = R"(lamp = handle
+                        [pointer(lamp), reference(lamp), value(lamp)])";
+  Array result = m.instance_eval(code);
+  ASSERT_EQUAL("[25, 25, 25]", result.inspect().str());
+}
+
 // --- shared_ptr<const T> tests ---
 // When shared_ptr wraps a const T, the Wrapper::get() method must handle
 // the const-to-void* conversion. Without a cast, data_.get() returns

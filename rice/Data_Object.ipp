@@ -374,8 +374,15 @@ namespace Rice::detail
       switch (rb_type(value))
       {
         case RUBY_T_DATA:
-          return Data_Type<T>::is_descendant(value) ? Convertible::Exact : Convertible::None;
-          break;
+          if (Data_Type<T>::is_descendant(value))
+          {
+            return Convertible::Exact;
+          }
+          else if (isSmartPointerTo<intrinsic_type<T>>(value))
+          {
+            return Convertible::ManagedObject;
+          }
+          [[fallthrough]];
         default:
           return Convertible::None;
       }
@@ -425,8 +432,15 @@ namespace Rice::detail
       switch (rb_type(value))
       {
         case RUBY_T_DATA:
-          return Data_Type<T>::is_descendant(value) ? Convertible::Exact : Convertible::None;
-          break;
+          if (Data_Type<T>::is_descendant(value))
+          {
+            return Convertible::Exact;
+          }
+          else if (isSmartPointerTo<intrinsic_type<T>>(value))
+          {
+            return Convertible::ManagedObject;
+          }
+          [[fallthrough]];
         default:
           return Convertible::None;
       }
@@ -501,6 +515,7 @@ namespace Rice::detail
 
     using Intrinsic_T = intrinsic_type<T>;
     using Pointer_T = Pointer<remove_cv_recursive_t<T>>;
+    using Managed_T = std::conditional_t<std::is_fundamental_v<Intrinsic_T>, Pointer_T, Intrinsic_T>;
 
   public:
     From_Ruby() = default;
@@ -511,6 +526,7 @@ namespace Rice::detail
 
     double is_convertible(VALUE value)
     {
+      bool isOwner = this->arg_ && this->arg_->isOwner();
       bool isBuffer = dynamic_cast<ArgBuffer*>(this->arg_) ? true : false;
 
       switch (rb_type(value))
@@ -530,6 +546,10 @@ namespace Rice::detail
           else if (Data_Type<Pointer_T>::is_descendant(value) && !isBuffer)
           {
             return Convertible::Exact * 0.99;
+          }
+          else if (!isBuffer && !isOwner && isSmartPointerTo<Managed_T>(value))
+          {
+            return Convertible::ManagedObject;
           }
           [[fallthrough]];
         default:
@@ -558,6 +578,11 @@ namespace Rice::detail
           else if (Data_Type<Pointer_T>::is_descendant(value))
           {
             return detail::unwrap<T>(value, Data_Type<Pointer_T>::ruby_data_type(), isOwner);
+          }
+          // C++ cannot take ownership of an object that is managed by a smart pointer because it would be freed twice
+          else if (!isBuffer && !isOwner && isSmartPointerTo<Managed_T>(value))
+          {
+            return detail::unwrap<T>(value, Data_Type<Managed_T>::ruby_data_type(), false);
           }
           [[fallthrough]];
         }

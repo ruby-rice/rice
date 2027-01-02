@@ -57,44 +57,6 @@ namespace Rice
   }
 }
 
-// --------- Wrapper ---------
-namespace Rice::detail
-{
-  template<typename T>
-  Wrapper<std::shared_ptr<T>>::Wrapper(rb_data_type_t* rb_data_type, const std::shared_ptr<T>& data)
-    : WrapperBase(rb_data_type), data_(data)
-  {
-    using Intrinsic_T = intrinsic_type<T>;
-
-    if constexpr (std::is_fundamental_v<Intrinsic_T>)
-    {
-      inner_rb_data_type_ = Data_Type<Pointer<Intrinsic_T>>::ruby_data_type();
-    }
-    else
-    {
-      inner_rb_data_type_ = Data_Type<Intrinsic_T>::ruby_data_type();
-    }
-  }
-
-  template<typename T>
-  void* Wrapper<std::shared_ptr<T>>::get(rb_data_type_t* requestedType)
-  {
-    if (rb_typeddata_inherited_p(this->rb_data_type_, requestedType))
-    {
-      return &this->data_;
-    }
-    else if (rb_typeddata_inherited_p(this->inner_rb_data_type_, requestedType))
-    {
-      return (void*)this->data_.get();
-    }
-    else
-    {
-      throw Exception(rb_eTypeError, "wrong argument type (expected %s)",
-          requestedType->wrap_struct_name);
-    }
-  }
-}
-
 // --------- Type ---------
 namespace Rice::detail
 {

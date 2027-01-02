@@ -17,6 +17,10 @@ namespace Rice::detail
     WrapperBase(rb_data_type_t* rb_data_type);
     virtual ~WrapperBase() = default;
     virtual void* get(rb_data_type_t* requestedType) = 0;
+
+    // Is this a smart pointer that manages an object of the requested type?
+    virtual bool isManaging(rb_data_type_t* requestedType);
+
     bool isConst();
     rb_data_type_t* rb_data_type() const;
 
@@ -27,6 +31,13 @@ namespace Rice::detail
     void setOwner(bool value);
 
   protected:
+    // Returns data, or if it is a smart pointer the object it manages, depending on the requested type
+    template <typename T>
+    void* getData(T* data, rb_data_type_t* requestedType);
+
+    template <typename T>
+    static bool isManagedType(rb_data_type_t* requestedType);
+
     rb_data_type_t* rb_data_type_;
     bool isOwner_ = false;
     bool isConst_ = false;
@@ -46,6 +57,7 @@ namespace Rice::detail
     Wrapper(rb_data_type_t* rb_data_type, T&& data);
     ~Wrapper() = default;
     void* get(rb_data_type_t* requestedType) override;
+    bool isManaging(rb_data_type_t* requestedType) override;
 
   private:
     T data_;
@@ -58,6 +70,7 @@ namespace Rice::detail
     Wrapper(rb_data_type_t* rb_data_type, T& data);
     ~Wrapper();
     void* get(rb_data_type_t* requestedType) override;
+    bool isManaging(rb_data_type_t* requestedType) override;
 
   private:
     T& data_;
@@ -70,6 +83,7 @@ namespace Rice::detail
     Wrapper(rb_data_type_t* rb_data_type, T* data, bool isOwner);
     ~Wrapper();
     void* get(rb_data_type_t* requestedType) override;
+    bool isManaging(rb_data_type_t* requestedType) override;
 
   private:
     T* data_ = nullptr;
@@ -106,6 +120,10 @@ namespace Rice::detail
   WrapperBase* getWrapper(VALUE value);
 
   bool isWrapped(VALUE value);
+
+  // Does the Ruby object wrap a smart pointer that manages a T?
+  template <typename T>
+  bool isSmartPointerTo(VALUE value);
 }
 #endif // Rice__detail__Wrapper__hpp_
  

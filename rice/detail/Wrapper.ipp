@@ -50,6 +50,49 @@ namespace Rice::detail
     this->isOwner_ = value;
   }
 
+  inline bool WrapperBase::isManaging(rb_data_type_t*)
+  {
+    return false;
+  }
+
+  template <typename T>
+  inline bool WrapperBase::isManagedType(rb_data_type_t* requestedType)
+  {
+    if constexpr (is_smart_pointer_v<std::remove_cv_t<T>>)
+    {
+      // Rice wraps pointers to fundamental types, such as int*, with the Pointer class
+      using Element_T = intrinsic_type<typename T::element_type>;
+      using Managed_T = std::conditional_t<std::is_fundamental_v<Element_T>, Pointer<Element_T>, Element_T>;
+      return Data_Type<Managed_T>::is_bound() &&
+             rb_typeddata_inherited_p(Data_Type<Managed_T>::ruby_data_type(), requestedType);
+    }
+    else
+    {
+      return false;
+    }
+  }
+
+  template <typename T>
+  inline void* WrapperBase::getData(T* data, rb_data_type_t* requestedType)
+  {
+    if (rb_typeddata_inherited_p(this->rb_data_type_, requestedType))
+    {
+      return (void*)data;
+    }
+
+    if constexpr (is_smart_pointer_v<std::remove_cv_t<T>>)
+    {
+      if (isManagedType<T>(requestedType))
+      {
+        return (void*)data->get();
+      }
+    }
+
+    throw Exception(rb_eTypeError, "wrong argument type %s (expected %s)",
+                    this->rb_data_type_->wrap_struct_name,
+                    requestedType->wrap_struct_name);
+  }
+
   // ----  Wrapper -----
   template <typename T>
   inline Wrapper<T>::Wrapper(rb_data_type_t* rb_data_type, T& data) : WrapperBase(rb_data_type), data_(data)
@@ -65,16 +108,13 @@ namespace Rice::detail
   template <typename T>
   inline void* Wrapper<T>::get(rb_data_type_t* requestedType)
   {
-    if (rb_typeddata_inherited_p(this->rb_data_type_, requestedType))
-    {
-      return (void*)&this->data_;
-    }
-    else
-    {
-      throw Exception(rb_eTypeError, "wrong argument type %s (expected %s)",
-                      this->rb_data_type_->wrap_struct_name,
-                      requestedType->wrap_struct_name);
-    }
+    return this->getData(&this->data_, requestedType);
+  }
+
+  template <typename T>
+  inline bool Wrapper<T>::isManaging(rb_data_type_t* requestedType)
+  {
+    return this->template isManagedType<T>(requestedType);
   }
 
   // ----  Wrapper& -----
@@ -93,16 +133,13 @@ namespace Rice::detail
   template <typename T>
   inline void* Wrapper<T&>::get(rb_data_type_t* requestedType)
   {
-    if (rb_typeddata_inherited_p(this->rb_data_type_, requestedType))
-    {
-      return (void*)&this->data_;
-    }
-    else
-    {
-      throw Exception(rb_eTypeError, "wrong argument type %s (expected %s)",
-                      this->rb_data_type_->wrap_struct_name,
-                      requestedType->wrap_struct_name);
-    }
+    return this->getData(&this->data_, requestedType);
+  }
+
+  template <typename T>
+  inline bool Wrapper<T&>::isManaging(rb_data_type_t* requestedType)
+  {
+    return this->template isManagedType<T>(requestedType);
   }
 
   // ----  Wrapper* -----
@@ -136,16 +173,13 @@ namespace Rice::detail
   template <typename T>
   inline void* Wrapper<T*>::get(rb_data_type_t* requestedType)
   {
-    if (rb_typeddata_inherited_p(this->rb_data_type_, requestedType))
-    {
-      return (void*)this->data_;
-    }
-    else
-    {
-      throw Exception(rb_eTypeError, "wrong argument type %s (expected %s)",
-                      this->rb_data_type_->wrap_struct_name,
-                      requestedType->wrap_struct_name);
-    }
+    return this->getData(this->data_, requestedType);
+  }
+
+  template <typename T>
+  inline bool Wrapper<T*>::isManaging(rb_data_type_t* requestedType)
+  {
+    return this->template isManagedType<T>(requestedType);
   }
 
   // ----  Wrapper** -----
@@ -341,6 +375,19 @@ namespace Rice::detail
   inline bool isWrapped(VALUE value)
   {
     return rb_type(value) == RUBY_T_DATA && RTYPEDDATA_P(value) && RTYPEDDATA_TYPE(value)->data == RICE_DATA_TYPE;
+  }
+
+  template <typename T>
+  inline bool isSmartPointerTo(VALUE value)
+  {
+    if (!Data_Type<T>::is_bound() || !isWrapped(value))
+    {
+      return false;
+    }
+
+    // There is no wrapper if initialize did not run
+    WrapperBase* wrapper = getWrapper(value);
+    return wrapper && wrapper->isManaging(Data_Type<T>::ruby_data_type());
   }
 
   template <typename T>

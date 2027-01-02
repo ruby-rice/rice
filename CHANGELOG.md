@@ -46,6 +46,7 @@ This release fixes many crashes, memory leaks and object lifetime bugs. A few me
 * Fix returning a `std::variant` that contains a pointer, which freed an object owned by C++
 * Fix creating a `Buffer<std::string*>` from an array
 * Fix marking objects whose class is no longer bound
+* Fix `std::unique_ptr#reset`, which freed the object twice
 * Fix writing to destroyed `Data_Type` instances
 
 ### Memory Leaks
@@ -69,6 +70,11 @@ This release fixes many crashes, memory leaks and object lifetime bugs. A few me
 * Return a copy of the memory from `Buffer#bytes`
 * Fix the size of buffers created from strings
 * Fix buffers of `long double`, `bool` and pointers
+
+### Smart Pointers
+
+* Support passing `std::shared_ptr` and `std::unique_ptr` to methods that take the object they manage, including pointer parameters, overloaded methods and smart pointers that were created in Ruby
+* Support custom smart pointers by specializing `detail::is_smart_pointer_v`
 
 ### Other
 
