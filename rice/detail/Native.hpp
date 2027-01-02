@@ -90,6 +90,8 @@ namespace Rice::detail
     // Do we need to keep alive any arguments?
     template<typename Return_T>
     void checkKeepAlive(VALUE self, VALUE returnValue, std::vector<std::optional<VALUE>>& rubyValues);
+    void keepAliveArguments(VALUE self, std::vector<std::optional<VALUE>>& rubyValues);
+    void keepAliveArgumentsOnException(VALUE self, std::vector<std::optional<VALUE>>& rubyValues);
     static void keepAliveReturn(VALUE returnValue, VALUE self);
 
   private:

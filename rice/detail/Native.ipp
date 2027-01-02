@@ -195,15 +195,7 @@ namespace Rice::detail
   template<typename Return_T>
   void Native::checkKeepAlive(VALUE self, VALUE returnValue, std::vector<std::optional<VALUE>>& rubyValues)
   {
-    // Check function arguments
-    for (size_t i = 0; i < this->parameters_.size(); i++)
-    {
-      Arg* arg = parameters_[i]->arg();
-      if (arg->isKeepAlive())
-      {
-        getWrapper(self)->addKeepAlive(rubyValues[i].value());
-      }
-    }
+    this->keepAliveArguments(self, rubyValues);
 
     // Check return value. Skip references and pointers to Objects because they stop their Ruby objects from being
     // garbage collected. If self owns the Object, and the Ruby object kept self alive, neither would ever be freed.
@@ -213,6 +205,28 @@ namespace Rice::detail
       {
         keepAliveReturn(returnValue, self);
       }
+    }
+  }
+
+  inline void Native::keepAliveArguments(VALUE self, std::vector<std::optional<VALUE>>& rubyValues)
+  {
+    for (size_t i = 0; i < this->parameters_.size(); i++)
+    {
+      Arg* arg = parameters_[i]->arg();
+      if (arg->isKeepAlive())
+      {
+        getWrapper(self)->addKeepAlive(rubyValues[i].value());
+      }
+    }
+  }
+
+  // A C++ function can store an argument and then throw an exception, so its arguments must still be kept alive
+  inline void Native::keepAliveArgumentsOnException(VALUE self, std::vector<std::optional<VALUE>>& rubyValues)
+  {
+    // If a constructor throws an exception then there is no C++ object, and thus no wrapper
+    if (isWrapped(self) && getWrapper(self))
+    {
+      this->keepAliveArguments(self, rubyValues);
     }
   }
 

@@ -234,13 +234,21 @@ namespace Rice::detail
 
     VALUE result = Qnil;
 
-    if constexpr (NoGVL)
+    try
     {
-      result = this->invokeNoGVL(self, std::forward<Apply_Args_T>(nativeArgs));
+      if constexpr (NoGVL)
+      {
+        result = this->invokeNoGVL(self, std::forward<Apply_Args_T>(nativeArgs));
+      }
+      else
+      {
+        result = this->invoke(self, std::forward<Apply_Args_T>(nativeArgs));
+      }
     }
-    else
+    catch (...)
     {
-      result = this->invoke(self, std::forward<Apply_Args_T>(nativeArgs));
+      this->keepAliveArgumentsOnException(self, rubyValues);
+      throw;
     }
 
     // Check if any method arguments or return values need to have their lifetimes tied to the receiver
