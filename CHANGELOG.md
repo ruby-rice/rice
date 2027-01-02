@@ -43,6 +43,7 @@ This release fixes many crashes, memory leaks and object lifetime bugs. A few me
 * Fix functions that use `NoGVL()` and throw an exception
 * Fix calling a `std::function` that was created in Ruby and is stored by C++ (#496)
 * Fix callbacks that use enums, `long` or `short`. Callbacks that use unsupported types now raise an exception
+* Fix calling a copy of a proc that was returned by C++ (#497)
 * Fix converting a null `std::string*`. It is now `nil`
 * Fix passing empty smart pointers to methods that take a reference or value. It now raises an `ArgumentError`
 * Fix returning a `std::variant` that contains a pointer, which freed an object owned by C++

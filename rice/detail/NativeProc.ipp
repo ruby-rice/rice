@@ -22,12 +22,11 @@ namespace Rice::detail
   {
     NativeProc_T* nativeProc = NativeProc_T::define(std::forward<Proc_T>(proc));
 
-    // Create a Ruby proc to wrap it and pass the NativeProc as a callback parameter
-    VALUE result = rb_proc_new(NativeProc_T::resolve, (VALUE)nativeProc);
-
-    // Tie the lifetime of the NativeProc to the Ruby Proc
-    VALUE finalizer = rb_proc_new(NativeProc_T::finalizerCallback, (VALUE)nativeProc);
-    rb_define_finalizer(result, finalizer);
+    // Ruby keeps the callback parameter of a proc alive. Wrap the NativeProc in a Ruby object so that it is
+    // freed when the last proc that uses it is freed, because Ruby code can copy a proc by calling dup or clone.
+    VALUE wrapper = protect(rb_data_typed_object_wrap, rb_cObject, (void*)nativeProc, (const rb_data_type_t*)NativeProc_T::rubyDataType());
+    VALUE result = rb_proc_new(NativeProc_T::resolve, wrapper);
+    RB_GC_GUARD(wrapper);
 
     return result;
   }
@@ -39,19 +38,24 @@ namespace Rice::detail
     return cpp_protect([&]
     {
       std::map<std::string, VALUE> values = readRubyArgs(argc, argv);
-      NativeProc_T * native = (NativeProc_T*)callback_arg;
+      NativeProc_T* native = (NativeProc_T*)RTYPEDDATA_DATA(callback_arg);
       return (*native)(values, Qnil);
     });
   }
 
-  // Ruby calls this method if an instance of a NativeProc is owned by a Ruby proc. That happens when C++
-  // returns a function back to Ruby
+  // The type of the Ruby object that owns a NativeProc
   template<typename Proc_T>
-  VALUE NativeProc<Proc_T>::finalizerCallback(VALUE, VALUE callback_arg, int, const VALUE*, VALUE)
+  rb_data_type_t* NativeProc<Proc_T>::rubyDataType()
   {
-    NativeProc_T* native = (NativeProc_T*)callback_arg;
-    delete native;
-    return Qnil;
+    static rb_data_type_t result = []
+    {
+      rb_data_type_t type = {};
+      type.wrap_struct_name = "Rice::NativeProc";
+      type.function.dfree = [](void* data) { delete static_cast<NativeProc_T*>(data); };
+      type.flags = RUBY_TYPED_FREE_IMMEDIATELY;
+      return type;
+    }();
+    return &result;
   }
 
   template<typename Proc_T>
