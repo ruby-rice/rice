@@ -43,6 +43,7 @@ This release fixes many crashes, memory leaks and object lifetime bugs. A few me
 * Fix functions that use `NoGVL()` and throw an exception
 * Fix callbacks that use enums, `long` or `short`. Callbacks that use unsupported types now raise an exception
 * Fix converting a null `std::string*`. It is now `nil`
+* Convert null function pointers to and from `nil` (#498)
 * Fix passing empty smart pointers to methods that take a reference or value. It now raises an `ArgumentError`
 * Fix returning a `std::variant` that contains a pointer, which freed an object owned by C++
 * Fix creating a `Buffer<std::string*>` from an array

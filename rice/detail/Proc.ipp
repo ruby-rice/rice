@@ -29,6 +29,11 @@ namespace Rice::detail
 
     VALUE convert(Proc_T proc)
     {
+      if (!proc)
+      {
+        return Qnil;
+      }
+
       // Wrap the C+++ function pointer as a Ruby Proc
       return NativeProc<Proc_T>::createRubyProc(std::forward<Proc_T>(proc));
     }
@@ -48,6 +53,11 @@ namespace Rice::detail
 
     VALUE convert(Proc_T proc)
     {
+      if (!proc)
+      {
+        return Qnil;
+      }
+
       // Wrap the C+++ function pointer as a Ruby Proc
       return NativeProc<Proc_T>::createRubyProc(std::forward<Proc_T>(proc));
     }
@@ -68,7 +78,7 @@ namespace Rice::detail
 
     double is_convertible(VALUE value)
     {
-      if (protect(rb_obj_is_proc, value) == Qtrue)
+      if (value == Qnil || protect(rb_obj_is_proc, value) == Qtrue)
       {
         return Convertible::Exact;
       }
@@ -80,6 +90,11 @@ namespace Rice::detail
 
     Callback_T convert(VALUE value)
     {
+      if (value == Qnil)
+      {
+        return nullptr;
+      }
+
       using NativeCallback_T = NativeCallback<Callback_T>;
       NativeCallback_T* callback = new NativeCallback_T(value);
       return callback->callback();
